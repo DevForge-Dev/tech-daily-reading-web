@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>新バージョンなし5日連続 — 実験的『Code Mode』の仕組みと、前提になる agent teams を棚卸しする — デイリー技術深掘り 読み物</title><meta name="description" content="npm dist-tags 一次確認で latest=next=v2.1.332（11/24公開）据え置き、stable=v2.1.326。本体の新リリースは5日連続で無い。そこで直近の注目機能『Code Mode』——Claude が自分で JavaScript を書いてツール呼び出しを束ね、結果を受け渡し・絞り込む実験的機能（既定オフ）——と、v2.1.326 でそれと連携した agent teams を深掘りする。auto モードの審査単位がどう変わるか、権限・ガバナンス系の直近変更もあわせて整理する。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-11-29-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="新バージョンなし5日連続 — 実験的『Code Mode』の仕組みと、前提になる agent teams を棚卸しする — デイリー技術深掘り 読み物"><meta property="og:description" content="npm dist-tags 一次確認で latest=next=v2.1.332（11/24公開）据え置き、stable=v2.1.326。本体の新リリースは5日連続で無い。そこで直近の注目機能『Code Mode』——Claude が自分で JavaScript を書いてツール呼び出しを束ね、結果を受け渡し・絞り込む実験的機能（既定オフ）——と、v2.1.326 でそれと連携した agent teams を深掘りする。auto モードの審査単位がどう変わるか、権限・ガバナンス系の直近変更もあわせて整理する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-11-29-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>新バージョンなし5日連続 — 実験的『Code Mode』の仕組みと、前提になる agent teams を棚卸しする</h1> <p class="lede">npm dist-tags 一次確認で latest=next=v2.1.332（11/24公開）据え置き、stable=v2.1.326。本体の新リリースは5日連続で無い。そこで直近の注目機能『Code Mode』——Claude が自分で JavaScript を書いてツール呼び出しを束ね、結果を受け渡し・絞り込む実験的機能（既定オフ）——と、v2.1.326 でそれと連携した agent teams を深掘りする。auto モードの審査単位がどう変わるか、権限・ガバナンス系の直近変更もあわせて整理する。</p> <div class="meta"> <span>📅 2026年11月29日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>本日（JST 11/29・日）も Claude Code 本体の新バージョンは無い。npm レジストリの dist-tags を一次確認すると <strong>latest＝next＝v2.1.332</strong>（2026-11-24 公開）、<strong>stable＝v2.1.326</strong> で、いずれも前日から変化なし。v2.1.332 公開から5日間、本体の新リリースが止まっている。加えて公式 CHANGELOG（code.claude.com）の本文反映は依然 v2.1.312（10/27）までで、以降の機能詳細は二次トラッカー頼み。そこで今日は、直近リリースの目玉『<strong>Code Mode</strong>』と、その前提になる <strong>agent teams</strong> を棚卸しする。</p>
+
+<h4 id="sec-1">何が新しいか：Claude が“スクリプトを書いて”ツールを束ねる</h4>
+<p>Code Mode は、ツールを1件ずつ呼ぶ代わりに <strong>Claude が JavaScript を書いて複数のツール呼び出しを束ね</strong>、結果を次の呼び出しへ渡したり、返り値を絞り込んだりできる機能だ（実験的・既定オフ。公式ドキュメントは <code>code.claude.com/docs/en/code-mode</code>）。系譜は v2.1.323（11/12）で実験的に導入され、<strong>v2.1.326（11/16）で agent teams を有効にしたセッションでも使えるように</strong>なった。チーム有効済みセッションは Code Mode で開始し、チームメイトのうち <strong>in-process 型は Code Mode を使い、split-pane 型は Code Mode なしで開始</strong>する、という切り分けも示される。※本項は二次情報（remio／Retro AI Tracker）に基づく。版数・挙動は公式を正とする。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='196' fill='#faf5ff' rx='10'></rect>
+  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>サブエージェント と チームメイト（agent teams）</text>
+  <rect x='22' y='42' width='272' height='140' rx='8' fill='#fff' stroke='#c4b5fd' stroke-width='2'></rect>
+  <text x='158' y='63' text-anchor='middle' font-size='11.5' font-weight='bold' fill='#6d28d9'>サブエージェント</text>
+  <text x='36' y='88' font-size='10' fill='#334155'>・親に“報告するだけ”の下請け</text>
+  <text x='36' y='110' font-size='10' fill='#334155'>・親子の一方向、相互対話なし</text>
+  <text x='36' y='132' font-size='10' fill='#334155'>・使い捨ての並行作業向き</text>
+  <text x='36' y='154' font-size='10' fill='#334155'>・トークンは比較的軽い</text>
+  <text x='158' y='174' text-anchor='middle' font-size='9.5' fill='#7c3aed'>＝役割を“畳む”判断が要る</text>
+  <rect x='306' y='42' width='272' height='140' rx='8' fill='#fff' stroke='#a78bfa' stroke-width='2'></rect>
+  <text x='442' y='63' text-anchor='middle' font-size='11.5' font-weight='bold' fill='#5b21b6'>チームメイト</text>
+  <text x='320' y='88' font-size='10' fill='#334155'>・独立した完全な CC インスタンス</text>
+  <text x='320' y='110' font-size='10' fill='#334155'>・互いにメッセージ＝対立仮説で検証</text>
+  <text x='320' y='132' font-size='10' fill='#334155'>・依存追跡タスク＋メールボックス共有</text>
+  <text x='320' y='154' font-size='10' fill='#334155'>・in-process は Code Mode を使用</text>
+  <text x='442' y='174' text-anchor='middle' font-size='9.5' fill='#5b21b6'>＝その分トークンは増える</text>
+</svg><figcaption>図1：下請け型のサブエージェントと、対等に議論するチームメイト。Code Mode は in-process チームメイトと噛み合う。</figcaption></figure>
+
+<h4 id="sec-2">仕組み：auto モードは“呼び出し単位”から“スクリプト単位”の審査へ</h4>
+<p>権限設計で効いてくるのが審査の単位だ。従来の auto モードは個々のツール呼び出しごとに分類していたが、Code Mode の auto では <strong>実行前にスクリプト全体を自動分類器が審査</strong>する（実行中に算出された値は分類器から見えない）。一方で、<strong>個々の呼び出しは従来どおり deny/ask ルールと実行前フックを通る</strong>。つまり「スクリプト全体の事前審査」と「呼び出しごとの deny/ask・フック」の二段構えになる。有効化は settings.json の env に <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code>（teams 側）、Code Mode 自体は実験的・既定オフだ。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["Claude が JS スクリプトを書く"] --> B["auto: 実行前に分類器がスクリプト全体を審査"]
+  B --> C["スクリプト実行開始"]
+  C --> D["各ツール呼び出し"]
+  D --> E{"deny/ask ルール・実行前フック"}
+  E -->|許可| F["結果を次の呼び出しへ受け渡し/絞り込み"]
+  E -->|ask| G["ユーザー承認を待つ"]</pre><figcaption>図2：Code Mode(auto) の二段審査。スクリプト全体の事前分類に加え、呼び出しごとに deny/ask とフックが効く。</figcaption></figure>
+
+<h4 id="sec-3">権限・ガバナンス系の直近変更</h4>
+<p>あわせて直近リリースの権限まわりも押さえておく。<strong>v2.1.327（11/17）</strong>は <code>/install-github-app</code> がリポジトリに変更を加える前に確認ステップを追加。<strong>v2.1.329（11/19）</strong>はトラストダイアログに、そのフォルダのフックが<strong>どこで宣言されているか</strong>を示す警告を追加。<strong>v2.1.330（11/20）</strong>は Anthropic の Enterprise Admin Console で管理される組織へのサインインに対応し、<code>claude auth login</code> 後に組織設定が適用されるようになった。いずれも「承認と信頼境界を明示する」方向の変更だ（※二次情報・集約トラッカー）。</p>
+
+<h4 id="sec-4">実務での使いどころ・落とし穴・ひとこと</h4>
+<p>自分の運用に引きつけると、Code Mode は「ツールを何度も往復するより、一本のスクリプトで束ねて結果を絞る」パターンに効く——調査やログ集計の様な多段ツール処理で特に。ただし auto で回すなら、<strong>審査が“スクリプト全体の事前分類”になり、実行中に算出された値は分類器から見えない</strong>点が落とし穴だ。重要操作は deny/ask か実行前フックで必ず握り、Code Mode は既定オフのまま“ここぞ”で有効化するのが安全。新バージョンが無い日の学びは「機能より<strong>“審査の単位”が変わり得る</strong>」ことだ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://www.npmjs.com/package/@anthropic-ai/claude-code" target="_blank" rel="noopener noreferrer"> @anthropic-ai/claude-code（npm・一次） </a> </li><li> <a href="https://www.remio.ai/post/claude-code-v2-1-326-adds-code-mode-for-teams" target="_blank" rel="noopener noreferrer"> Claude Code v2.1.326 adds Code Mode for teams（remio） </a> </li><li> <a href="https://retroaitracker.com/claude/release-notes" target="_blank" rel="noopener noreferrer"> Claude Code Release Notes（Retro AI Tracker） </a> </li><li> <a href="https://addyosmani.com/blog/claude-code-agent-teams/" target="_blank" rel="noopener noreferrer"> Claude Code Agent Teams / Swarms（Addy Osmani） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しいか：Claude が“スクリプトを書いて”ツールを束ねる </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 仕組み：auto モードは“呼び出し単位”から“スクリプト単位”の審査へ </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 権限・ガバナンス系の直近変更 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 実務での使いどころ・落とし穴・ひとこと </a> </li> </ul> <div class="reading-box"> <div>📅 2026-11-29</div> <div>⏱ 読了 約4分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

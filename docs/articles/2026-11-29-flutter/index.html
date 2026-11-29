@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>stable 3.50.1 据え置き9日目 — CocoaPods 期限は“今日が最後の週末”、技法は CustomPainter の repaint 最適化 — デイリー技術深掘り 読み物</title><meta name="description" content="stable 3.50.1／Dart 3.14.0 は据え置き9日目で版は不動、次の節目は Dart 3.15 を載せた 3.51.0。CocoaPods 中央 Specs(trunk) の read-only 化（12/2・残り3日）まで、今日が移行作業に使える最後の週末。技法は CustomPainter——paint(Canvas,Size) に自前描画し、repaint: に Animation を渡すと build/layout を飛ばして paint だけ再実行、shouldRepaint で再描画要否を制御する。状態管理は hydrated_bloc、計測は DevTools Network view も押さえる。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-11-29-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="stable 3.50.1 据え置き9日目 — CocoaPods 期限は“今日が最後の週末”、技法は CustomPainter の repaint 最適化 — デイリー技術深掘り 読み物"><meta property="og:description" content="stable 3.50.1／Dart 3.14.0 は据え置き9日目で版は不動、次の節目は Dart 3.15 を載せた 3.51.0。CocoaPods 中央 Specs(trunk) の read-only 化（12/2・残り3日）まで、今日が移行作業に使える最後の週末。技法は CustomPainter——paint(Canvas,Size) に自前描画し、repaint: に Animation を渡すと build/layout を飛ばして paint だけ再実行、shouldRepaint で再描画要否を制御する。状態管理は hydrated_bloc、計測は DevTools Network view も押さえる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-11-29-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>stable 3.50.1 据え置き9日目 — CocoaPods 期限は“今日が最後の週末”、技法は CustomPainter の repaint 最適化</h1> <p class="lede">stable 3.50.1／Dart 3.14.0 は据え置き9日目で版は不動、次の節目は Dart 3.15 を載せた 3.51.0。CocoaPods 中央 Specs(trunk) の read-only 化（12/2・残り3日）まで、今日が移行作業に使える最後の週末。技法は CustomPainter——paint(Canvas,Size) に自前描画し、repaint: に Animation を渡すと build/layout を飛ばして paint だけ再実行、shouldRepaint で再描画要否を制御する。状態管理は hydrated_bloc、計測は DevTools Network view も押さえる。</p> <div class="meta"> <span>📅 2026年11月29日</span> <span>⏱ 約4分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="1"><p>リリース状況から。<strong>stable は 3.50.1／Dart 3.14.0（11/20 出荷）で据え置き9日目</strong>、beta は <code>3.51.0-0.2.pre</code>（Dart 3.15.0）。版番号は動かず、実務は <strong>stable 3.50.1 の継続 pin</strong> が妥当で、次の節目は <strong>Dart 3.15 を載せた 3.51.0 の beta→stable 昇格</strong>だ。ただし迫る期限がひとつ——<strong>CocoaPods 中央 Specs（trunk）が 12/2 に read-only 化</strong>（残り3日）。以降「no new versions or pods will be added to the trunk」で既存ビルドは動くが新規 pod 追加が止まり、<strong>SwiftPM が iOS/macOS の既定依存マネージャ</strong>へ（top 100 iOS プラグインは 61% 移行済み）。依存プラグインの <code>Package.swift</code> 対応棚卸しは、<strong>実質この週末がデッドライン</strong>だ。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='150' fill='#ecfeff' rx='10'></rect>
+  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#155e75'>CocoaPods trunk → SwiftPM 移行タイムライン</text>
+  <line x1='70' y1='72' x2='530' y2='72' stroke='#67e8f9' stroke-width='3'></line>
+  <circle cx='120' cy='72' r='8' fill='#0891b2'></circle>
+  <circle cx='480' cy='72' r='8' fill='#dc2626'></circle>
+  <text x='120' y='54' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#0e7490'>11/29（今日・日）</text>
+  <text x='120' y='96' text-anchor='middle' font-size='9.5' fill='#334155'>移行前に使える</text>
+  <text x='120' y='109' text-anchor='middle' font-size='9.5' fill='#334155'>最後の週末</text>
+  <text x='300' y='66' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#b45309'>残り3日</text>
+  <text x='480' y='54' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#b91c1c'>12/2（水）</text>
+  <text x='480' y='96' text-anchor='middle' font-size='9.5' fill='#334155'>trunk が read-only</text>
+  <text x='480' y='109' text-anchor='middle' font-size='9.5' fill='#334155'>SwiftPM が既定へ</text>
+  <text x='300' y='136' text-anchor='middle' font-size='10' fill='#0e7490'>既存ビルドは動くが新規 pod 追加は停止（top100 iOS プラグインは 61% 移行済み）</text>
+</svg><figcaption>図1：12/2 の trunk read-only 化まで残り3日。今日からが Package.swift 棚卸しの最後の週末。</figcaption></figure>
+
+<h4 id="sec-1">今日の技法：CustomPainter の repaint は“build/layout を飛ばす”</h4>
+<p>描画の最下層レイヤが <code>CustomPainter</code>＋<code>CustomPaint</code>（<code>dart:ui</code> Canvas）だ。<code>paint(Canvas, Size)</code> に図形・チャート・プログレス等を座標から自前描画し、<code>shouldRepaint(oldDelegate)</code> で再描画要否を返す。アニメの要点は駆動方法——公式いわく「最も効率的な再描画のトリガ」は、<strong>CustomPainter を継承して <code>repaint:</code> 引数に <code>Listenable</code>（<code>AnimationController</code> など）を渡す</strong>こと。すると CustomPaint/RenderCustomPaint がそれを購読し、<strong>アニメの tick ごとに build と layout フェーズを飛ばして paint だけが走る</strong>（<code>setState</code> 経由より軽い）。<code>shouldRepaint</code> は新旧 delegate が別情報なら true、同じなら false を返す設計で、無フィールドなら false 固定でよい。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["AnimationController を repaint: に渡す"] --> B["CustomPaint/RenderCustomPaint が購読"]
+  B --> C["アニメ tick ごとに通知"]
+  C --> D["build/layout フェーズを飛ばす"]
+  D --> E["paint(Canvas,Size) だけ再実行"]
+  F["新 delegate 供給時"] --> G{"shouldRepaint(oldDelegate)"}
+  G -->|true| E
+  G -->|false| H["paint は最適化で省略され得る"]</pre><figcaption>図2：repaint: に Animation を渡すと paint だけが tick 毎に走る。shouldRepaint が false なら描画を省略できる。</figcaption></figure>
+
+<h4 id="sec-2">仕組みの注意と、周辺（状態管理・計測）</h4>
+<p>paint の契約は「描画は与えられた領域（size）内に収める」こと——はみ出しは silently clipped の恐れがあるので先頭で <code>Canvas.clipRect</code> が推奨、<code>save</code>/<code>saveLayer</code> と <code>restore</code> の対応は厳守する。重い paint は <code>RepaintBoundary</code> で封じ込め、<code>saveLayer</code> は「jank を避けるため控えめに」。状態の永続化は <code>hydrated_bloc</code>（11.0.0・MIT）が定番で、<code>HydratedCubit&lt;T&gt;</code> に <code>toJson/fromJson</code> を override するだけで state を自動保存・再起動で復元できる（起動時に <code>HydratedBloc.storage = await HydratedStorage.build(...)</code>）。落とし穴は <code>storagePrefix</code> が既定 <code>runtimeType</code> で、<strong>難読化でキーが崩れて保存が失われる</strong>こと——リリースビルドでは <code>get storagePrefix =&gt; 'CounterCubit'</code> を override する。API 遅延の切り分けは <strong>DevTools の Network view</strong>がコード無しで <code>dart:io</code>/<code>dio</code>/WebSocket を記録し、<code>m:get t:json s:200</code> のようにフィルタできる。</p>
+
+<h4 id="sec-3">ひとこと</h4>
+<p>stable は 3.50.1 継続で慌てる必要はないが、今日やる価値があるのは <strong>12/2 の CocoaPods 期限に向けた SwiftPM 棚卸し</strong>——“今週末が最後”が効く一手だ。描画は CustomPainter の <strong>repaint: に Animation を渡して build/layout を飛ばす</strong>のが定石、と覚えておけば、Canvas アニメを軽量に積める。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://flutterreleases.com/flutter-versions/" target="_blank" rel="noopener noreferrer"> Flutter Versions（flutterreleases.com） </a> </li><li> <a href="https://flutter.dev/blog/saying-goodbye-to-cocoapods-swift-package-manager-is-soon-the-default-in-flutter" target="_blank" rel="noopener noreferrer"> Saying goodbye to CocoaPods（flutter.dev） </a> </li><li> <a href="https://api.flutter.dev/flutter/rendering/CustomPainter-class.html" target="_blank" rel="noopener noreferrer"> CustomPainter class（api.flutter.dev） </a> </li><li> <a href="https://pub.dev/packages/hydrated_bloc" target="_blank" rel="noopener noreferrer"> hydrated_bloc（pub.dev） </a> </li><li> <a href="https://docs.flutter.dev/tools/devtools/network" target="_blank" rel="noopener noreferrer"> Use the Network View（docs.flutter.dev） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 今日の技法：CustomPainter の repaint は“build/layout を飛ばす” </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 仕組みの注意と、周辺（状態管理・計測） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> ひとこと </a> </li> </ul> <div class="reading-box"> <div>📅 2026-11-29</div> <div>⏱ 読了 約4分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
