@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>stable 3.50.1 据え置き10日目 — Staggered animation を1本の AnimationController に Interval で束ねる（CocoaPods期限は残り2日） — デイリー技術深掘り 読み物</title><meta name="description" content="stable 3.50.1/Dart 3.14.0 は据え置き10日目。CocoaPods trunk の read-only 化（12/2）まで残り2日で、SwiftPM 移行の棚卸しは今週前半が最終局面。本日の技法は Staggered animation——複数の AnimationController を並べず、値を 0.0〜1.0 に保った1本のコントローラに、各プロパティの Tween を CurvedAnimation の Interval(開始,終了) で時間区間割当する。同区間を共有すれば同時進行。build() コスト削減や signals 7.1.0 との併せ技も整理する。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-11-30-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="stable 3.50.1 据え置き10日目 — Staggered animation を1本の AnimationController に Interval で束ねる（CocoaPods期限は残り2日） — デイリー技術深掘り 読み物"><meta property="og:description" content="stable 3.50.1/Dart 3.14.0 は据え置き10日目。CocoaPods trunk の read-only 化（12/2）まで残り2日で、SwiftPM 移行の棚卸しは今週前半が最終局面。本日の技法は Staggered animation——複数の AnimationController を並べず、値を 0.0〜1.0 に保った1本のコントローラに、各プロパティの Tween を CurvedAnimation の Interval(開始,終了) で時間区間割当する。同区間を共有すれば同時進行。build() コスト削減や signals 7.1.0 との併せ技も整理する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-11-30-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>stable 3.50.1 据え置き10日目 — Staggered animation を1本の AnimationController に Interval で束ねる（CocoaPods期限は残り2日）</h1> <p class="lede">stable 3.50.1/Dart 3.14.0 は据え置き10日目。CocoaPods trunk の read-only 化（12/2）まで残り2日で、SwiftPM 移行の棚卸しは今週前半が最終局面。本日の技法は Staggered animation——複数の AnimationController を並べず、値を 0.0〜1.0 に保った1本のコントローラに、各プロパティの Tween を CurvedAnimation の Interval(開始,終了) で時間区間割当する。同区間を共有すれば同時進行。build() コスト削減や signals 7.1.0 との併せ技も整理する。</p> <div class="meta"> <span>📅 2026年11月30日</span> <span>⏱ 約3分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>Flutter stable は <code>3.50.1</code>／Dart 3.14.0（11/20 出荷）で<strong>据え置き10日目</strong>、beta は <code>3.51.0-0.2.pre</code>／Dart 3.15.0。版番号は動いていないが、足元で効いてくるのが <strong>CocoaPods trunk が 12/2（水）に read-only 化</strong>する期限で、残り2日。以降は新規 pod 追加が止まり、iOS/macOS の既定依存マネージャは <strong>SwiftPM</strong> へ移る（top 100 iOS プラグインは 61% 移行済み）。依存プラグインの <code>Package.swift</code> 対応棚卸しは今週前半がデッドラインだ。本日の技法枠は <strong>Staggered animation（時差アニメ）</strong>。</p>
+
+<h4 id="sec-1">何が新しいか（技法）：1本のコントローラに Tween を束ねる</h4>
+<p>Staggered animation は「<strong>sequential or overlapping animations</strong>」——順次・部分/完全な重複・無変化の gap を自在に設計できる技法だ。肝は、複数の <code>AnimationController</code> を並べず<strong>1本に束ねる</strong>こと。コントローラの値は <strong>0.0〜1.0</strong> に保ち、各プロパティの <code>Tween</code> を <code>CurvedAnimation</code> の <strong><code>curve: Interval(開始, 終了)</code></strong> で<strong>時間区間に割り当てる</strong>。区間はコントローラ総時間に対する割合で、ずらして並べれば順送り、<strong>同じ区間を共有すれば同時進行</strong>になる。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 236' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='236' fill='#eff6ff' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#1d4ed8'>公式例：AnimationController(2000ms) に Interval を割当</text>
+  <line x1='150' y1='48' x2='150' y2='212' stroke='#cbd5e1' stroke-width='1'></line>
+  <line x1='560' y1='48' x2='560' y2='212' stroke='#cbd5e1' stroke-width='1'></line>
+  <text x='150' y='228' text-anchor='middle' font-size='9.5' fill='#64748b'>0.0</text>
+  <text x='560' y='228' text-anchor='middle' font-size='9.5' fill='#64748b'>1.0（＝controller value）</text>
+  <text x='142' y='66' text-anchor='end' font-size='10' fill='#334155'>opacity</text>
+  <rect x='150' y='56' width='41' height='16' rx='3' fill='#60a5fa'></rect><text x='196' y='68' font-size='8.5' fill='#1e40af'>0–.100</text>
+  <text x='142' y='92' text-anchor='end' font-size='10' fill='#334155'>width</text>
+  <rect x='201' y='82' width='51' height='16' rx='3' fill='#3b82f6'></rect><text x='257' y='94' font-size='8.5' fill='#1e40af'>.125–.250</text>
+  <text x='142' y='118' text-anchor='end' font-size='10' fill='#334155'>height</text>
+  <rect x='252' y='108' width='51' height='16' rx='3' fill='#2563eb'></rect><text x='308' y='120' font-size='8.5' fill='#1e40af'>.250–.375</text>
+  <text x='142' y='144' text-anchor='end' font-size='10' fill='#334155'>padding</text>
+  <rect x='252' y='134' width='51' height='16' rx='3' fill='#2563eb' opacity='0.6'></rect><text x='308' y='146' font-size='8.5' fill='#1e40af'>.250–.375（height と同区間＝同時）</text>
+  <text x='142' y='170' text-anchor='end' font-size='10' fill='#334155'>radius</text>
+  <rect x='303' y='160' width='51' height='16' rx='3' fill='#1d4ed8'></rect><text x='359' y='172' font-size='8.5' fill='#1e40af'>.375–.500</text>
+  <text x='142' y='196' text-anchor='end' font-size='10' fill='#334155'>color</text>
+  <rect x='354' y='186' width='103' height='16' rx='3' fill='#1e3a8a'></rect><text x='462' y='198' font-size='8.5' fill='#1e40af'>.500–.750</text>
+</svg><figcaption>図1：各プロパティの Interval を時間軸（0.0→1.0）に置くと、順送りと「同区間＝同時進行」が一目で分かる。</figcaption></figure>
+
+<h4 id="sec-2">書き方と再生</h4>
+<pre><code>Tween&lt;double&gt;(begin: 50, end: 150).animate(
+  CurvedAnimation(parent: controller,
+    curve: const Interval(0.125, 0.250, curve: Curves.ease)),
+);
+// 再生：forward→reverse、TickerCanceled を catch
+_controller.forward().orCancel;  // 完了後 reverse().orCancel</code></pre>
+<p>公式例は 2000ms のコントローラに opacity=<code>Interval(0,0.1)</code>・width=<code>(0.125,0.25)</code>・height=<code>(0.25,0.375)</code>…と割り当て、height と padding は同じ <code>(0.250,0.375)</code> を共有して一緒に動く。再生中のタップは無視して連鎖を完走させる設計だ。</p>
+
+<h4 id="sec-3">実務での使いどころ・注意点</h4>
+<p>opacity 単体を動かすときは <code>AnimatedBuilder</code> で全体を回すより <strong><code>FadeTransition</code></strong> を使い、毎フレームの子再構築を避ける。変化しない子は <code>child:</code> に逃がす——これは本日のパフォーマンス章の定石「<strong>build() を軽く保ち、setState は変化する部分木に局所化、再利用UIは関数より <code>StatelessWidget</code></strong>」と同じ発想で、<code>const</code> 化した同一インスタンスに出会うと再構築 traversal が止まる仕組みに乗る。状態管理側では、本日取り上げた <strong><code>signals</code> 7.1.0</strong>（fine-grained リアクティブ、<code>SignalBuilder</code> で購読箇所だけ surgical rebuild）のような細粒度層と組み合わせると、「値変化→局所再描画→Interval で演出」という流れが素直に書ける。区間を重ねすぎると可読性が落ちるので、各 <code>Interval</code> は<strong>表で管理</strong>しておくと設計変更に強い。</p>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>版番号は10日止まりでも、やることは2つ——<strong>12/2 までに SwiftPM 棚卸し</strong>を終わらせ、アニメは<strong>1本の AnimationController に Interval で Tween を束ねる</strong>。どちらも「今週のうちに手を動かす」価値がある。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://docs.flutter.dev/ui/animations/staggered-animations" target="_blank" rel="noopener noreferrer"> Staggered animations（docs.flutter.dev） </a> </li><li> <a href="https://api.flutter.dev/flutter/animation/Interval-class.html" target="_blank" rel="noopener noreferrer"> Interval class（api.flutter.dev） </a> </li><li> <a href="https://flutter.dev/blog/saying-goodbye-to-cocoapods-swift-package-manager-is-soon-the-default-in-flutter" target="_blank" rel="noopener noreferrer"> Saying goodbye to CocoaPods（flutter.dev） </a> </li><li> <a href="https://pub.dev/packages/signals" target="_blank" rel="noopener noreferrer"> signals（pub.dev） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しいか（技法）：1本のコントローラに Tween を束ねる </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 書き方と再生 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 実務での使いどころ・注意点 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-11-30</div> <div>⏱ 読了 約3分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
