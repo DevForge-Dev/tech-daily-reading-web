@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>6日ぶりの本体更新 v2.1.333 — /code-review が REVIEW.md 準拠に、ワークフローで1エージェントだけ停止、mods API 大幅拡張 — デイリー技術深掘り 読み物</title><meta name="description" content="npm 一次確認で latest＝next＝v2.1.333（11/30公開）、stable も v2.1.326→v2.1.330 へ昇格し、約6日続いた据え置きが解消。目玉は (1)/code-review の REVIEW.md 準拠、(2)ワークフローで実行中の1エージェントだけ停止、(3)/plugin の『Built-in』タブ、(4)mods(プラグイン)API の大幅拡張。加えて git status 遅延・トークン計測・HTTP MCP 切断など多数のハング修正。Barclays の全社展開や次期 Opus の未確認噂も添える。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-01-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="6日ぶりの本体更新 v2.1.333 — /code-review が REVIEW.md 準拠に、ワークフローで1エージェントだけ停止、mods API 大幅拡張 — デイリー技術深掘り 読み物"><meta property="og:description" content="npm 一次確認で latest＝next＝v2.1.333（11/30公開）、stable も v2.1.326→v2.1.330 へ昇格し、約6日続いた据え置きが解消。目玉は (1)/code-review の REVIEW.md 準拠、(2)ワークフローで実行中の1エージェントだけ停止、(3)/plugin の『Built-in』タブ、(4)mods(プラグイン)API の大幅拡張。加えて git status 遅延・トークン計測・HTTP MCP 切断など多数のハング修正。Barclays の全社展開や次期 Opus の未確認噂も添える。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-01-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>6日ぶりの本体更新 v2.1.333 — /code-review が REVIEW.md 準拠に、ワークフローで1エージェントだけ停止、mods API 大幅拡張</h1> <p class="lede">npm 一次確認で latest＝next＝v2.1.333（11/30公開）、stable も v2.1.326→v2.1.330 へ昇格し、約6日続いた据え置きが解消。目玉は (1)/code-review の REVIEW.md 準拠、(2)ワークフローで実行中の1エージェントだけ停止、(3)/plugin の『Built-in』タブ、(4)mods(プラグイン)API の大幅拡張。加えて git status 遅延・トークン計測・HTTP MCP 切断など多数のハング修正。Barclays の全社展開や次期 Opus の未確認噂も添える。</p> <div class="meta"> <span>📅 2026年12月1日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>本日（JST 12/1・火）、Claude Code 本体が約6日ぶりに更新された。npm レジストリの dist-tags を一次確認すると <strong>latest＝next＝v2.1.333</strong>（npm 公開 2026-11-30 19:04 UTC）、<strong>stable＝v2.1.330</strong>。前日は latest=v2.1.332・stable=v2.1.326 だったので、<strong>11/25〜29 続いた据え置きが解消し、stable も4バージョン前進</strong>した。公開履歴は v2.1.331(11/23)→v2.1.332(11/24)→v2.1.333(11/30)。※版数・タグは npm の一次確認値、機能は英語の公式 CHANGELOG を日本語要約。</p>
+
+<h4 id="sec-1">何が新しいか：審査・停止・プラグインの3点＋mods API 拡張</h4>
+<p>v2.1.333 の機能追加は4点。(1)<strong><code>/code-review</code> が既定ブランチ直下の <code>REVIEW.md</code> に従う</strong>——レビュー観点をリポジトリに置いて全実行で同じ基準を効かせられる。(2)<strong>ワークフローで、他を動かしたまま実行中の1エージェントだけを停止</strong>できる。(3)<code>/plugin</code> に組み込みプラグインをグループ別一覧する<strong>『Built-in』タブ</strong>。(4)mods（拡張/プラグイン）向け <strong>API の大幅拡張</strong>だ。加えて、git status が遅い時の最大10分ハング、大きなファイル・MCP 結果・@メンション・<code>/context</code> のトークン計測ハング、HTTP MCP のストリーム切断ハング、Linux での大量ファイル生成時のメモリ肥大・CPU 100% などの<strong>多数のハング/フリーズを修正</strong>している。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='196' fill='#faf5ff' rx='10'></rect>
+  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>v2.1.333 で拡張された mods(プラグイン) API</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#c4b5fd'></line>
+  <text x='118' y='55' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>名前空間</text>
+  <text x='392' y='55' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>追加された操作・イベント</text>
+  <line x1='16' y1='63' x2='584' y2='63' stroke='#ddd6fe'></line>
+  <text x='118' y='90' text-anchor='middle' font-size='11' font-weight='bold' fill='#0f172a'>$.fs</text>
+  <text x='222' y='90' font-size='10' fill='#334155'>compare-and-set / remove / rename / copy</text>
+  <line x1='16' y1='102' x2='584' y2='102' stroke='#ede9fe'></line>
+  <text x='118' y='128' text-anchor='middle' font-size='11' font-weight='bold' fill='#0f172a'>$.http / $.model</text>
+  <text x='222' y='128' font-size='10' fill='#334155'>.stream（HTTP/モデル応答のストリーミング）</text>
+  <line x1='16' y1='140' x2='584' y2='140' stroke='#ede9fe'></line>
+  <text x='118' y='166' text-anchor='middle' font-size='11' font-weight='bold' fill='#0f172a'>session / ui</text>
+  <text x='222' y='162' font-size='10' fill='#334155'>session.load / session.state イベント</text>
+  <text x='222' y='178' font-size='10' fill='#334155'>ui.render（描画）/ ui.key（キー入力）</text>
+  <line x1='16' y1='188' x2='584' y2='188' stroke='#ede9fe'></line>
+</svg><figcaption>図1：mods 向け API の主な追加。状態監視→UI 描画まで、モッドで作り込める範囲が広がった。</figcaption></figure>
+
+<h4 id="sec-2">仕組み：REVIEW.md で“レビュー基準をコード化”、ワークフローは部分停止へ</h4>
+<p>運用に効くのは <code>REVIEW.md</code> 準拠だ。従来 <code>/code-review</code> の観点はプロンプト頼みでブレがちだったが、<strong>既定ブランチ直下の <code>REVIEW.md</code> を自動で参照</strong>するようになり、「このリポジトリではここを見る」という基準をファイルとして固定できる。10 プロジェクトを横断する運用では、各リポジトリに <code>REVIEW.md</code> を置けばレビュー規約がプロジェクトごとに決定的になる。ワークフローの<strong>1エージェントだけ停止</strong>は、並行して走る複数エージェントの中で暴走した1本だけを畳み、他はそのまま継続できる——全体を止めずに事故を局所化する粒度の細かい制御だ。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart LR
+  A["/code-review を実行"] --> B["既定ブランチ直下の REVIEW.md を参照"]
+  B --> C["観点をファイルで固定＝全実行で同じ基準"]
+  C --> D["10PJ 横断でもレビュー規約が決定的に"]</pre><figcaption>図2：REVIEW.md 準拠で、レビュー観点がリポジトリ単位で再現可能になる。</figcaption></figure>
+
+<h4 id="sec-3">事例・噂：Barclays の全社展開と、次期 Opus の未確認情報</h4>
+<p>事例面では Anthropic 公式が、英銀 <strong>Barclays が Claude Code を2026年末までに開発者の50%、2027年までに大半のエンジニアへ</strong>拡大する見込みと発表した（Global Markets では受信クライアントメールの分類・振り分けを1日約12万通処理）。数値は発表値だ。一方、X 発で「次期 Opus（通称『5.6/Next』）を Claude Code 内でテストか」という<strong>未確認の噂</strong>もあるが、Anthropic は未発表、Models API は Opus 5.5 止まり、Claude Code 2.1.332 バイナリの Opus ID も 5.5 まで——<strong>独立検証はなく、数値の直接引用は避ける</strong>のが無難だ。</p>
+
+<h4 id="sec-4">実務での使いどころ・ひとこと</h4>
+<p>自分の運用で今日すぐ効くのは <strong>REVIEW.md の設置</strong>——定期タスクやエージェント運用で回すリポジトリに1枚置くだけで、<code>/code-review</code> の基準が安定する。mods API 拡張（<code>$.fs</code> の compare-and-set・<code>$.http.stream</code>・<code>session.load/state</code> 等）は、独自モッドで「状態を監視して UI を描く」系の作り込み余地を広げる。stable は v2.1.330 なので、安定運用は stable を pin しつつ、REVIEW.md とハング修正の恩恵だけ先取りするのが堅い。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://www.npmjs.com/package/@anthropic-ai/claude-code" target="_blank" rel="noopener noreferrer"> @anthropic-ai/claude-code（npm・一次） </a> </li><li> <a href="https://www.anthropic.com/news/barclays-scales-claude" target="_blank" rel="noopener noreferrer"> Barclays scales Claude（Anthropic） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しいか：審査・停止・プラグインの3点＋mods API 拡張 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 仕組み：REVIEW.md で“レビュー基準をコード化”、ワークフローは部分停止へ </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 事例・噂：Barclays の全社展開と、次期 Opus の未確認情報 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 実務での使いどころ・ひとこと </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-01</div> <div>⏱ 読了 約4分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
