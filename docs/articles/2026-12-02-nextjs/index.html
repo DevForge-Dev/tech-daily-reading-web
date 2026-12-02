@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>React Email + Resend でトランザクションメール — react: は関数呼び出し、SDKはthrowしない、配信の真実はWebhook（App Router） — デイリー技術深掘り 読み物</title><meta name="description" content="確認/リセット/領収書/通知などのトランザクションメールは本番 Next.js アプリの必需品だが、素の HTML メールは table 地獄・クライアント互換・インライン CSS 必須で React だけでは解けない。2026 年の標準は React Email（JSX→メール互換 HTML）× Resend（送信・React 統合がファーストクラス）。勘所は、react: に渡すのは JSX でなく関数呼び出し／送信は必ずサーバー側／SDK は throw せずタプルを返す／配信の真実は送信APIの200でなく Webhook。署名検証は生ボディが命。純CSSのテンプレで Server Component のまま成立する。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-02-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="React Email + Resend でトランザクションメール — react: は関数呼び出し、SDKはthrowしない、配信の真実はWebhook（App Router） — デイリー技術深掘り 読み物"><meta property="og:description" content="確認/リセット/領収書/通知などのトランザクションメールは本番 Next.js アプリの必需品だが、素の HTML メールは table 地獄・クライアント互換・インライン CSS 必須で React だけでは解けない。2026 年の標準は React Email（JSX→メール互換 HTML）× Resend（送信・React 統合がファーストクラス）。勘所は、react: に渡すのは JSX でなく関数呼び出し／送信は必ずサーバー側／SDK は throw せずタプルを返す／配信の真実は送信APIの200でなく Webhook。署名検証は生ボディが命。純CSSのテンプレで Server Component のまま成立する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-02-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>React Email + Resend でトランザクションメール — react: は関数呼び出し、SDKはthrowしない、配信の真実はWebhook（App Router）</h1> <p class="lede">確認/リセット/領収書/通知などのトランザクションメールは本番 Next.js アプリの必需品だが、素の HTML メールは table 地獄・クライアント互換・インライン CSS 必須で React だけでは解けない。2026 年の標準は React Email（JSX→メール互換 HTML）× Resend（送信・React 統合がファーストクラス）。勘所は、react: に渡すのは JSX でなく関数呼び出し／送信は必ずサーバー側／SDK は throw せずタプルを返す／配信の真実は送信APIの200でなく Webhook。署名検証は生ボディが命。純CSSのテンプレで Server Component のまま成立する。</p> <div class="meta"> <span>📅 2026年12月2日</span> <span>⏱ 約5分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="1"><p>サインアップ確認・パスワードリセット・領収書・通知といった<strong>トランザクションメール</strong>は、ほぼ全ての本番 Next.js アプリに必要になる。だが素の HTML メールは table レイアウト地獄・Gmail/Outlook 互換・インライン CSS 必須という独特の制約があり、React だけでは解けない。2026 年時点の事実上の標準は、<strong>React Email</strong>（メール用コンポーネント＋<code>render()</code>）で JSX からメール互換 HTML を作り、<strong>Resend</strong>（送信 API・React 統合がファーストクラス）で送る組み合わせだ。</p>
+
+<h4 id="sec-1">何が重要か：役割分担と「react: は関数呼び出し」</h4>
+<p>両者は独立している。<strong>React Email＝テンプレート</strong>（見た目を JSX で書く＋<code>render()</code> で HTML 文字列化＋ローカルプレビュー）、<strong>Resend＝配信インフラ</strong>（送信・ドメイン認証・ログ・Webhook）。Resend SDK の差別化点は <code>react:</code> パラメータで React Email コンポーネントを直接受け取れること。ただし渡すのは <strong>JSX（<code>&lt;Email/&gt;</code>）ではなく「関数呼び出し」<code>EmailTemplate({ firstName })</code></strong>——SDK 内部で <code>render()</code> される。手動で HTML を作るなら <code>html:</code> に <code>await render(&lt;Email/&gt;)</code> の結果を渡す。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='180' fill='#eff6ff' rx='10'></rect>
+  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#1e3a8a'>React Email と Resend の役割分担</text>
+  <rect x='28' y='46' width='240' height='112' rx='10' fill='#fff' stroke='#93c5fd' stroke-width='2'></rect>
+  <text x='148' y='70' text-anchor='middle' font-size='12' font-weight='bold' fill='#1d4ed8'>React Email（テンプレ）</text>
+  <text x='148' y='94' text-anchor='middle' font-size='10' fill='#334155'>JSX で見た目を記述</text>
+  <text x='148' y='114' text-anchor='middle' font-size='10' fill='#334155'>render() で HTML 文字列化</text>
+  <text x='148' y='134' text-anchor='middle' font-size='10' fill='#334155'>localhost でプレビュー</text>
+  <path d='M268 102 L332 102' stroke='#3b82f6' stroke-width='2.5' marker-end='url(#na)'></path>
+  <defs><marker id='na' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0 0 L6 3 L0 6 Z' fill='#3b82f6'></path></marker></defs>
+  <rect x='332' y='46' width='240' height='112' rx='10' fill='#fff' stroke='#93c5fd' stroke-width='2'></rect>
+  <text x='452' y='70' text-anchor='middle' font-size='12' font-weight='bold' fill='#1d4ed8'>Resend（配信インフラ）</text>
+  <text x='452' y='94' text-anchor='middle' font-size='10' fill='#334155'>送信・ドメイン認証(SPF/DKIM)</text>
+  <text x='452' y='114' text-anchor='middle' font-size='10' fill='#334155'>ログ・Webhook イベント</text>
+  <text x='452' y='134' text-anchor='middle' font-size='10' fill='#334155'>react: に関数呼び出しを渡す</text>
+</svg><figcaption>図1：テンプレ（React Email）と配信（Resend）は独立。Resend は react: でコンポーネント関数を直接受け取る。</figcaption></figure>
+
+<h4 id="sec-2">仕組みの要点：送信はサーバー、throwしない、真実はWebhook</h4>
+<p>実装で外せない勘所が3つ。(1)<strong>送信は必ずサーバー側</strong>——<code>RESEND_API_KEY</code> は秘匿情報なので Route Handler か Server Action から呼ぶ（Client Component から直叩きはキー漏洩）。(2)<strong>SDK は throw しない</strong>——<code>const { data, error } = await resend.emails.send(...)</code> のタプルを返すので <code>error</code> を必ず分岐する（try/catch はネットワーク層の失敗用に残す程度）。(3)<strong>配信の真実は Webhook</strong>——送信 API が 200 を返しても届いたとは限らず、bounce/complaint は後から起きる。Stripe の「成功判定は success_url でなく Webhook」と同じ発想だ。</p>
+
+<pre><code>'use server';
+import { resend } from '@/lib/resend';
+import Welcome from '@/emails/welcome';
+export async function sendWelcome(fd: FormData) {
+  const { data, error } = await resend.emails.send({
+    from: 'Acme <hello@yourdomain.com>', // 認証済みドメイン必須
+    to: String(fd.get('email')),
+    subject: 'ようこそ',
+    react: Welcome({ firstName: 'Keita' }), // JSXでなく関数呼び出し
+  });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, id: data?.id };
+}</code></pre>
+
+<h4 id="sec-3">Webhook の落とし穴：生ボディが命</h4>
+<p>配信イベントを受ける Webhook（<code>app/api/resend/webhook/route.ts</code>・POST）で最大の罠が署名検証だ。<strong><code>const payload = await req.text()</code> の生ボディが命</strong>——<code>req.json()</code> で再文字列化すると署名が壊れる。<code>resend.webhooks.verify({...})</code>（内部は Svix）か <code>svix</code> で検証し、ヘッダは <code>svix-id</code>/<code>svix-timestamp</code>/<code>svix-signature</code>。イベントは7種（<code>sent</code>/<code>delivered</code>/<code>delivery_delayed</code>/<code>bounced</code>/<code>complained</code>/<code>opened</code>/<code>clicked</code>）で、再送されうるので <strong>イベント ID を DB に記録して冪等化</strong>する。bounce は当該アドレスを無効化、complaint は配信停止、が定石だ。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["resend.emails.send()"] --> B["email.sent（API受理・200）"]
+  B --> C["email.delivered（相手サーバへ受渡し）"]
+  B --> D["email.bounced（恒久拒否）→ アドレス無効化"]
+  B --> E["email.complained（スパム報告）→ 配信停止"]
+  C --> F["opened / clicked"]</pre><figcaption>図2：送信API の200は「受理」にすぎない。配信の真実は Webhook イベントで受ける（bounce/complaint を最優先処理）。</figcaption></figure>
+
+<h4 id="sec-4">実務での使いどころ・ひとこと</h4>
+<p>送信元は本番で <strong>Resend に DNS 認証（SPF/DKIM）した独自ドメイン</strong>が必須（<code>onboarding@resend.dev</code> はテスト専用）。ユーザー操作をブロックしたくない重い送信は <code>after()</code> やキュー（QStash/Inngest）に逃がす。Resend クライアントは<strong>サーバーモジュールのトップレベルでシングルトン化</strong>し、リクエストごとに <code>new Resend()</code> しない。テンプレは純 JSX なのでローカルプレビュー（<code>npx react-email dev</code>）で送信せずデザインを詰められる。「<strong>react: は関数呼び出し・送信はサーバー・真実は Webhook</strong>」——この3点さえ押さえれば、App Router のメール基盤は素直に組める。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://resend.com/docs/send-with-nextjs" target="_blank" rel="noopener noreferrer"> Resend: Send with Next.js（公式） </a> </li><li> <a href="https://resend.com/docs/webhooks/verify-webhooks-requests" target="_blank" rel="noopener noreferrer"> Resend: Verify webhook requests（Svix 署名検証） </a> </li><li> <a href="https://react.email/docs/introduction" target="_blank" rel="noopener noreferrer"> React Email 公式ドキュメント </a> </li><li> <a href="https://resend.com/docs/dashboard/webhooks/event-types" target="_blank" rel="noopener noreferrer"> Resend: Webhook event types </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が重要か：役割分担と「react: は関数呼び出し」 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 仕組みの要点：送信はサーバー、throwしない、真実はWebhook </a> </li><li> <a href="#sec-3" data-toc="sec-3"> Webhook の落とし穴：生ボディが命 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 実務での使いどころ・ひとこと </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-02</div> <div>⏱ 読了 約5分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
