@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/3の話題リポジトリ — AIエージェント向けの極小CAD・形式検証スキル・&quot;平凡さ&quot;回避スキル（クリーン新星3本） — デイリー技術深掘り 読み物</title><meta name="description" content="今日のモメンタム枠3本を貫くのは「AIエージェント時代の実務ツール/スキル」だ。エージェントがツールとして呼べる極小のRust製3D/CADエンジン（forma）、プロンプトを形式検証済みの本番品質コードに変えると掲げるエージェントスキル（100x-engineer-skill）、AIが最初に出す平均的な案から意図的に遠ざける&#34;anti-slop&#34;スキル（antialgorithm）。いずれもMITのクリーン新星で、エージェントの「出力をどう信頼し・どう多様化し・どう道具として呼ぶか」という問いに別角度から答える。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-03-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/3の話題リポジトリ — AIエージェント向けの極小CAD・形式検証スキル・&#34;平凡さ&#34;回避スキル（クリーン新星3本） — デイリー技術深掘り 読み物"><meta property="og:description" content="今日のモメンタム枠3本を貫くのは「AIエージェント時代の実務ツール/スキル」だ。エージェントがツールとして呼べる極小のRust製3D/CADエンジン（forma）、プロンプトを形式検証済みの本番品質コードに変えると掲げるエージェントスキル（100x-engineer-skill）、AIが最初に出す平均的な案から意図的に遠ざける&#34;anti-slop&#34;スキル（antialgorithm）。いずれもMITのクリーン新星で、エージェントの「出力をどう信頼し・どう多様化し・どう道具として呼ぶか」という問いに別角度から答える。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-03-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/3の話題リポジトリ — AIエージェント向けの極小CAD・形式検証スキル・&quot;平凡さ&quot;回避スキル（クリーン新星3本）</h1> <p class="lede">今日のモメンタム枠3本を貫くのは「AIエージェント時代の実務ツール/スキル」だ。エージェントがツールとして呼べる極小のRust製3D/CADエンジン（forma）、プロンプトを形式検証済みの本番品質コードに変えると掲げるエージェントスキル（100x-engineer-skill）、AIが最初に出す平均的な案から意図的に遠ざける&quot;anti-slop&quot;スキル（antialgorithm）。いずれもMITのクリーン新星で、エージェントの「出力をどう信頼し・どう多様化し・どう道具として呼ぶか」という問いに別角度から答える。</p> <div class="meta"> <span>📅 2026年12月3日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>今日の github.com/trending 上位は GPU emu 系や「Download Free … for Windows」系の star-farm というグレーが占めた。その中から<strong>ライセンスが明快なクリーン新星</strong>を、増加率を主軸にモメンタム枠3本選んだ。3本を貫くのは<strong>「AIエージェント時代の実務ツール/スキル」</strong>という一本の線だ——エージェントが<strong>道具として呼べる</strong>極小CAD、エージェント生成コードを<strong>信頼できる</strong>形に寄せる検証スキル、エージェント出力の<strong>平凡さを回避</strong>するスキル。各リポジトリについて「解決したい課題」と「提供する機能」を明示する。★数・forks は実行時の GitHub Search API 実測で、当日 daily 未掲載のため日平均／増加率で評価する。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='190' fill='#f0fdf4' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='14' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'></line>
+  <text x='20' y='54' font-size='10' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text>
+  <text x='250' y='54' font-size='10' font-weight='bold' fill='#991b1b'>解決したい課題</text>
+  <text x='440' y='54' font-size='10' font-weight='bold' fill='#1e40af'>提供する機能</text>
+  <line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'></line>
+  <text x='20' y='88' font-size='9.5' fill='#0f172a'>wrong-nebula/forma</text>
+  <text x='20' y='101' font-size='8' fill='#64748b'>Rust ⭐約513</text>
+  <text x='250' y='94' font-size='8.5' fill='#334155'>肥大Blenderをエージェントが呼べない</text>
+  <text x='440' y='94' font-size='8.5' fill='#334155'>1.2MBのRust製3D/CAD＋MCP同梱</text>
+  <line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'></line>
+  <text x='20' y='136' font-size='9.5' fill='#0f172a'>DeadInternetStudios/</text>
+  <text x='20' y='147' font-size='9.5' fill='#0f172a'>100x-engineer-skill</text>
+  <text x='20' y='159' font-size='8' fill='#64748b'>JS ⭐約3,621</text>
+  <text x='250' y='142' font-size='8.5' fill='#334155'>AI生成コードを本番で信頼できない</text>
+  <text x='440' y='142' font-size='8.5' fill='#334155'>形式検証済みコードを掲げるスキル</text>
+  <line x1='16' y1='168' x2='584' y2='168' stroke='#dcfce7'></line>
+  <text x='20' y='184' font-size='9.5' fill='#0f172a'>mankidev/antialgorithm（Python ⭐約1,156）</text>
+  <text x='320' y='184' font-size='8.5' fill='#334155'>平均的な案→多様な案へ（anti-slopスキル）</text>
+</svg><figcaption>図1：3本の「課題→機能」を一望。エージェントの道具化・出力の信頼・出力の多様性という3つの論点に対応する。</figcaption></figure>
+
+<h4 id="sec-1">wrong-nebula/forma（Rust・⭐約513）</h4>
+<p><strong>解決したい課題：</strong>Blender は多機能だが肥大で、AIエージェントが「ツールとして呼ぶ」には重すぎる。<strong>提供する機能：</strong>わずか <strong>1.2MB のピュア Rust 製ヘッドレス Blender 再実装</strong>——3D の B-rep（境界表現）モデリングエンジン＋CLI＋<strong>MCP サーバーを同梱</strong>し、<strong>STEP/glTF/3MF</strong> の入出力に対応する。エージェントから呼べる極小・高速な設計で、「AIエージェントが CAD/3D を扱う」潮流にそのまま乗る。<strong>なぜ急上昇：</strong>作成当日（12-02）で⭐約513＝実質1日で500超（本日のクリーン新星で最速級、forks約39・MIT・topics に ai-agents/cad/mcp/step/gltf が揃う）。GPU emu や star-farm がSearch上位を埋める中で、ライセンス明快な希少なクリーン大型新星だ。</p>
+
+<h4 id="sec-2">DeadInternetStudios/100x-engineer-skill（JavaScript・⭐約3,621）</h4>
+<p><strong>解決したい課題：</strong>AIが生成したコードを「そのまま本番投入してよいか」を判断できない。<strong>提供する機能：</strong>元 Cursor エンジニアが作った、プロンプトを<strong>「形式検証済みの本番品質コード」に変える</strong>ことを掲げるエージェントスキル。<strong>Claude Code / Codex / Cursor 横断</strong>で配布され、topics に formal-verification/agent-skills を掲げる。<strong>なぜ急上昇：</strong>作成約10日で⭐約3,621（日平均約362★＝本日のクリーン新星で最速級、forks約378・MIT）。「生成コードを形式検証して本番投入可能にする」という切り口が AI コーディングの信頼性議論でバズった。ただし<strong>主張が大きく、open issues 0 と相まって実効性は要検証</strong>——スキルの中身がどこまで"形式検証"に踏み込むかは導入前に確かめたい。</p>
+
+<h4 id="sec-3">mankidev/antialgorithm（Python・⭐約1,156）</h4>
+<p><strong>解決したい課題：</strong>LLM はクリエイティブ作業（命名・アイデア・ロゴ・ポスター・UI）で<strong>最初に「最も平均的な案（slop）」を出しがち</strong>で、どれも似通ってしまう。<strong>提供する機能：</strong>その平均的な初手から<strong>意図的に遠ざける</strong>エージェントスキル。Claude Code/Codex プラグインとして動き、topics に naming/design/svg/creativity を持つ。<strong>なぜ急上昇：</strong>作成約19日で⭐約1,156（日平均約61★）。モメンタムは中程度だが、AI の<strong>"平凡さ回避（anti-slop）"</strong>という旬テーマで着実に拡散し、agent-skill のトレンド面に継続露出している（MIT）。</p>
+
+<h4 id="sec-4">まとめ：自分が試すなら</h4>
+<p>3本は<strong>エージェントの「道具化・信頼・多様性」</strong>という3つの論点に1本ずつ対応している。すぐ触って面白いのは <strong>forma</strong>——MCP 同梱なので Claude Code から 3D/CAD を「ツールとして」呼ぶ実験がそのままできる、Rust×3D の希少なクリーン新星だ。<strong>antialgorithm</strong> は命名・UI 案出しの"似たり寄ったり"に効くスキルとして、クリエイティブ作業で軽く試す価値がある。<strong>100x-engineer-skill</strong> は主張が大きいぶん、<strong>どこまで本当に形式検証しているのか</strong>を自分の小さなタスクで確かめてから判断するのが堅い。派手なスター数より、各スキルが「実際に何を検証/生成するのか」を見るのが今日の勘所だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/wrong-nebula/forma" target="_blank" rel="noopener noreferrer"> wrong-nebula/forma </a> </li><li> <a href="https://github.com/DeadInternetStudios/100x-engineer-skill" target="_blank" rel="noopener noreferrer"> DeadInternetStudios/100x-engineer-skill </a> </li><li> <a href="https://github.com/mankidev/antialgorithm" target="_blank" rel="noopener noreferrer"> mankidev/antialgorithm </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> wrong-nebula/forma（Rust・⭐約513） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> DeadInternetStudios/100x-engineer-skill（JavaScript・⭐約3,621） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> mankidev/antialgorithm（Python・⭐約1,156） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> まとめ：自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-03</div> <div>⏱ 読了 約4分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>本体は小休止（v2.1.334据え置き）— サブエージェント委譲の目安、格子暗号の4論文が公開確認、Satispayは毎月コミットの75%超をClaudeで — デイリー技術深掘り 読み物</title><meta name="description" content="npm 一次確認で latest＝next＝v2.1.334（12/1公開）・stable＝v2.1.331 と前日から変化なし、CHANGELOG 先頭も据え置きで本体は小休止。直近の目玉は v2.1.332 の「MCPサーバー発スキル(beta)」＋PreSkillShellCommandフック、v2.1.333 の mod/plugin API 大幅拡張。技術枠はサブエージェント運用で、委譲の目安は「10ファイル以上／3つ以上の独立作業」、逐次依存・同一ファイル編集・小タスクでは使わない。事例は前日「未確認」だったAnthropicの格子暗号解析が論文4本の公開として確認（耐量子ML-KEM/ML-DSAに理論攻撃だが実害なし＝galactic）、そしてSatispayが毎月コミットの75%超をClaudeで生成。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-03-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="本体は小休止（v2.1.334据え置き）— サブエージェント委譲の目安、格子暗号の4論文が公開確認、Satispayは毎月コミットの75%超をClaudeで — デイリー技術深掘り 読み物"><meta property="og:description" content="npm 一次確認で latest＝next＝v2.1.334（12/1公開）・stable＝v2.1.331 と前日から変化なし、CHANGELOG 先頭も据え置きで本体は小休止。直近の目玉は v2.1.332 の「MCPサーバー発スキル(beta)」＋PreSkillShellCommandフック、v2.1.333 の mod/plugin API 大幅拡張。技術枠はサブエージェント運用で、委譲の目安は「10ファイル以上／3つ以上の独立作業」、逐次依存・同一ファイル編集・小タスクでは使わない。事例は前日「未確認」だったAnthropicの格子暗号解析が論文4本の公開として確認（耐量子ML-KEM/ML-DSAに理論攻撃だが実害なし＝galactic）、そしてSatispayが毎月コミットの75%超をClaudeで生成。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-03-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>本体は小休止（v2.1.334据え置き）— サブエージェント委譲の目安、格子暗号の4論文が公開確認、Satispayは毎月コミットの75%超をClaudeで</h1> <p class="lede">npm 一次確認で latest＝next＝v2.1.334（12/1公開）・stable＝v2.1.331 と前日から変化なし、CHANGELOG 先頭も据え置きで本体は小休止。直近の目玉は v2.1.332 の「MCPサーバー発スキル(beta)」＋PreSkillShellCommandフック、v2.1.333 の mod/plugin API 大幅拡張。技術枠はサブエージェント運用で、委譲の目安は「10ファイル以上／3つ以上の独立作業」、逐次依存・同一ファイル編集・小タスクでは使わない。事例は前日「未確認」だったAnthropicの格子暗号解析が論文4本の公開として確認（耐量子ML-KEM/ML-DSAに理論攻撃だが実害なし＝galactic）、そしてSatispayが毎月コミットの75%超をClaudeで生成。</p> <div class="meta"> <span>📅 2026年12月3日</span> <span>⏱ 約6分</span> <span>🔗 出典 6 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>本日（JST 12/3・木）は本体が小休止。npm レジストリの dist-tags を一次確認すると <strong>latest＝next＝v2.1.334</strong>（12/1 公開）・<strong>stable＝v2.1.331</strong> で前日から変化がなく、英語公式 CHANGELOG の先頭エントリも v2.1.334 のまま。11月は v2.1.317(11/2)→v2.1.333(11/30) と高頻度リリースが続いていた反動で、ここ数日は版が動いていない。新情報が乏しい日なので、公式枠は現状確認と直近 CHANGELOG の整理にとどめ、本稿は<strong>サブエージェント運用</strong>を主題に据える。※版数・タグは npm の一次確認値。</p>
+
+<h4 id="sec-1">直近CHANGELOGの押さえどころ（v2.1.332 / 333）</h4>
+<p>当日の新規はないが、直近2本は効く。<strong>v2.1.332</strong> は <strong>MCPサーバーが提供するスキル（beta）</strong>を導入し、<code>/</code> メニューに <code>server:skill</code> 形式で表示。あわせて<strong>スキル内インラインシェルコマンドを拒否できる <code>PreSkillShellCommand</code> フック</strong>が入り、サーバー配布スキルの安全弁になった。<strong>v2.1.333</strong> は mod/plugin API を大幅拡張（<code>$.http.stream</code>・<code>$.model.stream</code>・<code>$.fs.remove/rename/copy</code>、<code>session.load/session.state</code> イベント、OTel の <code>plugin_event</code>）。細かいが要注意なのが <strong><code>--allowedTools</code>/<code>--tools</code> が単一引数のリスト指定（例 <code>"Read,Edit,Write"</code>）必須に変わった</strong>点で、スクリプトやCIの起動コマンドは要点検だ。</p>
+
+<h4 id="sec-2">技術枠：サブエージェント委譲の目安と「使わない場面」</h4>
+<p>公式ブログ「How and when to use subagents」と WEEL の日本語解説を突き合わせると、判断基準がはっきりする。サブエージェントは<strong>独自の context window を持つ隔離インスタンス</strong>で、重い検索・ログ・テスト出力をメイン会話に持ち込まず<strong>結果（概要）だけを返す</strong>。だから context を汚さず、並列化もできる。公式が挙げる委譲の目安は <strong>「10ファイル以上に触れる調査」または「3つ以上の独立作業」</strong>。逆に<strong>逐次依存の作業・同一ファイルの編集・小さなタスク・専門エージェントの作りすぎ・エージェント間通信が要る場合は避ける</strong>（通信が要るなら Agent Teams）。作成は <code>.claude/agents/</code> の Markdown 1枚（YAMLフロントマター、必須は name/description、任意で tools・model・permissionMode）で、<strong>description に発火条件を明記</strong>すると自動委譲が効く。CLAUDE.md に「レビューは常に読み取り専用サブエージェント」のような常設ポリシーを書けるのも実務的だ。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["作業を分割するか?"] --> B{"10ファイル以上 or 3つ以上の独立作業?"}
+  B -->|"はい"| C{"タスク間に依存/通信あり?"}
+  B -->|"いいえ"| E["メインで直接実行（委譲しない）"]
+  C -->|"独立・依存なし"| D["サブエージェントへ並列委譲"]
+  C -->|"逐次依存"| F["直列パイプライン（設計→実装→テスト）"]
+  C -->|"相互通信が必要"| G["Agent Teams"]</pre><figcaption>図1：委譲の判断フロー。規模（10ファイル/3独立作業）で委譲を決め、依存・通信の有無で並列/直列/Agent Teams を選ぶ。</figcaption></figure>
+
+<h4 id="sec-3">事例①：格子暗号の理論攻撃4論文が「公開確認」へ</h4>
+<p>前日ダイジェストで「報道・未確認・論文未公開」としていた件が、公開確認の段階に進んだ。Anthropic は 2026-11-30 に<strong>格子ベース暗号の理論論文4本（総計500ページ超・Lean 4 による証明を含む）</strong>を同社の形式数学 GitHub リポジトリに公開。導出は<strong>「未公開の内部 Claude モデル」</strong>の功績とされ、対象は NIST が標準化した耐量子方式 <strong>ML-KEM・ML-DSA</strong> の基盤である構造化格子問題（Ring-LWE/Module-LWE 系）。ただし十分大きい理論規模でのみ既知手法より効率的で、<strong>現行の標準パラメータでは既知攻撃より大幅に非効率＝実運用暗号への実害は無い</strong>。21名の専門家パネル CIRG は公開前に評価し、この攻撃を <strong>「galactic（＝非現実的に高コスト）」</strong>と形容、最小パラメータでも 2^1000 超の量子演算が必要とする。RSA・Bitcoin・Ethereum は非該当。CIRG は NIST 耐量子標準への移行継続と crypto-agility 維持を推奨している。※「Claude」一般の記載で Claude Code 固有の関与は不明、数値は各報道値。</p>
+
+<h4 id="sec-4">事例②：Satispay が毎月コミットの75%超をClaudeで生成</h4>
+<p>Anthropic の顧客事例より。イタリア最大級の独立決済ネットワーク <strong>Satispay</strong>（利用者600万人・加盟店45万超）は、<strong>毎月コミットされるコードの75%以上を Claude で生成</strong>していると報告。中核決済サービスの <strong>Java 8→Java 21+Spring 移行を見積り4週間→4日未満（10倍速）</strong>、データ変換 Lambda は3〜5日→1時間未満に短縮し、18か月分の更新ロードマップを7か月で完了した。Claude Code は管理端末経由で全エンジニアに配り、<strong>導入率90%超・30日で全社展開</strong>。人間レビュー前に Claude レビューを挟み、タスクに応じ Opus/Sonnet を使い分け、課金は<strong>シート単位でなく予算単位</strong>で管理する。CTO は「モデルはアクセラレーターであって権限者ではない（リポジトリに入るものはエンジニアが責任を持つ）」と述べる。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 176' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='176' fill='#faf5ff' rx='10'></rect>
+  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>Satispay：Claude 導入の効果（発表値）</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#c4b5fd'></line>
+  <text x='200' y='55' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>指標</text>
+  <text x='452' y='55' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>数値</text>
+  <line x1='16' y1='63' x2='584' y2='63' stroke='#ddd6fe'></line>
+  <text x='200' y='84' text-anchor='middle' font-size='10' fill='#334155'>毎月コミットに占めるClaude生成</text>
+  <text x='452' y='84' text-anchor='middle' font-size='11' font-weight='bold' fill='#0f172a'>75%超</text>
+  <line x1='16' y1='96' x2='584' y2='96' stroke='#ede9fe'></line>
+  <text x='200' y='117' text-anchor='middle' font-size='10' fill='#334155'>Java 8→21+Spring 移行</text>
+  <text x='452' y='117' text-anchor='middle' font-size='11' font-weight='bold' fill='#0f172a'>4週間→4日未満（10倍速）</text>
+  <line x1='16' y1='129' x2='584' y2='129' stroke='#ede9fe'></line>
+  <text x='200' y='150' text-anchor='middle' font-size='10' fill='#334155'>Claude Code 導入率 / 展開</text>
+  <text x='452' y='150' text-anchor='middle' font-size='11' font-weight='bold' fill='#0f172a'>90%超 / 30日で全社</text>
+  <line x1='16' y1='162' x2='584' y2='162' stroke='#ede9fe'></line>
+</svg><figcaption>図2：Satispay の導入効果（Anthropic 顧客事例の発表値）。予算単位課金・人間レビュー前のClaudeレビューが運用の肝。</figcaption></figure>
+
+<h4 id="sec-5">ひとことまとめ</h4>
+<p>版は据え置きなので安定運用は stable を pin で問題ない。今日の実益は運用設計側にある——<strong>委譲は「10ファイル/3独立作業」を目安に、依存があるなら直列、通信が要るなら Agent Teams</strong>。<code>--allowedTools</code> のリスト指定必須化は起動スクリプトを一度点検しておきたい。事例2件は、格子暗号＝「理論的だが実害なし（galactic）」、Satispay＝「75%超生成でも最終責任は人間」と、どちらも<strong>派手な数字の内側にある但し書き</strong>を押さえておくのが肝心だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://www.npmjs.com/package/@anthropic-ai/claude-code" target="_blank" rel="noopener noreferrer"> @anthropic-ai/claude-code（npm・一次） </a> </li><li> <a href="https://claude.com/blog/subagents-in-claude-code" target="_blank" rel="noopener noreferrer"> How and when to use subagents in Claude Code（Anthropic） </a> </li><li> <a href="https://weel.co.jp/media/tech/claudecode-subagent/" target="_blank" rel="noopener noreferrer"> WEEL: Claude Code のサブエージェントとは </a> </li><li> <a href="https://financefeeds.com/anthropics-unreleased-claude-ai-discovers-theoretical-attack-on-quantum-resistant-encryption/" target="_blank" rel="noopener noreferrer"> Anthropic&#39;s unreleased Claude discovers theoretical attack …（FinanceFeeds） </a> </li><li> <a href="https://claude.com/customers/satispay" target="_blank" rel="noopener noreferrer"> Satispay 導入事例（Anthropic） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 直近CHANGELOGの押さえどころ（v2.1.332 / 333） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 技術枠：サブエージェント委譲の目安と「使わない場面」 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 事例①：格子暗号の理論攻撃4論文が「公開確認」へ </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 事例②：Satispay が毎月コミットの75%超をClaudeで生成 </a> </li><li> <a href="#sec-5" data-toc="sec-5"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-03</div> <div>⏱ 読了 約6分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
