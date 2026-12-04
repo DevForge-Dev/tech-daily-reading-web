@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2日連続リリース v2.1.335→v2.1.336 — ターミナルから claude mcp add --web、Interrupt フック、Enterprise Admin Console 管理の hooks/ステータスライン、AWSが『AI Factories』でClaudeを初オンプレ提供 — デイリー技術深掘り 読み物</title><meta name="description" content="npm 一次確認で latest＝next＝v2.1.336（12/3公開）・stable＝v2.1.332。前日の小休止から一転、AWS re:Invent 期に合わせ 12/2 に v2.1.335、12/3 に v2.1.336 が連続公開。335 は claude mcp add --web・スラッシュ引数のTab補完・Interruptフック・/access・/claude-api harness-audit、336 は Enterprise Admin Console 管理の hooks/ステータスライン・Bedrock/GCP等の base URL 対応・dataviz の『simulated』明示・引退モデル非表示。事例は AWS が Claude を初めてオンプレ提供する『AI Factories』と、刷新版 Claude Projects の Team/Enterprise ベータ。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-04-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="2日連続リリース v2.1.335→v2.1.336 — ターミナルから claude mcp add --web、Interrupt フック、Enterprise Admin Console 管理の hooks/ステータスライン、AWSが『AI Factories』でClaudeを初オンプレ提供 — デイリー技術深掘り 読み物"><meta property="og:description" content="npm 一次確認で latest＝next＝v2.1.336（12/3公開）・stable＝v2.1.332。前日の小休止から一転、AWS re:Invent 期に合わせ 12/2 に v2.1.335、12/3 に v2.1.336 が連続公開。335 は claude mcp add --web・スラッシュ引数のTab補完・Interruptフック・/access・/claude-api harness-audit、336 は Enterprise Admin Console 管理の hooks/ステータスライン・Bedrock/GCP等の base URL 対応・dataviz の『simulated』明示・引退モデル非表示。事例は AWS が Claude を初めてオンプレ提供する『AI Factories』と、刷新版 Claude Projects の Team/Enterprise ベータ。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-04-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>2日連続リリース v2.1.335→v2.1.336 — ターミナルから claude mcp add --web、Interrupt フック、Enterprise Admin Console 管理の hooks/ステータスライン、AWSが『AI Factories』でClaudeを初オンプレ提供</h1> <p class="lede">npm 一次確認で latest＝next＝v2.1.336（12/3公開）・stable＝v2.1.332。前日の小休止から一転、AWS re:Invent 期に合わせ 12/2 に v2.1.335、12/3 に v2.1.336 が連続公開。335 は claude mcp add --web・スラッシュ引数のTab補完・Interruptフック・/access・/claude-api harness-audit、336 は Enterprise Admin Console 管理の hooks/ステータスライン・Bedrock/GCP等の base URL 対応・dataviz の『simulated』明示・引退モデル非表示。事例は AWS が Claude を初めてオンプレ提供する『AI Factories』と、刷新版 Claude Projects の Team/Enterprise ベータ。</p> <div class="meta"> <span>📅 2026年12月4日</span> <span>⏱ 約5分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>本日（JST 12/4・金）は前日の小休止から一転、本体が<strong>2日連続で更新</strong>された。npm レジストリの dist-tags を一次確認すると <strong>latest＝next＝v2.1.336</strong>（2026-12-03 18:09 UTC 公開）、安定版 <strong>stable＝v2.1.332</strong> で据え置き。前日ダイジェスト時点は latest=v2.1.334 で小休止していたが、<strong>AWS re:Invent 期に合わせて 12/2 に v2.1.335、12/3 に v2.1.336 が立て続けに出て、Enterprise/Bedrock 系の機能が一気に入った</strong>のが今日の構図だ。※版数・タグ・公開時刻は npm の一次確認値、機能は英語公式 CHANGELOG を日本語要約。</p>
+
+<h4 id="sec-1">v2.1.335：ターミナルからコネクタ登録と、中断を捕まえるフック</h4>
+<p>目玉は <strong><code>claude mcp add --web</code></strong>（有料プラン）。リモート MCP サーバーを Claude Code 設定ではなく<strong>claude.ai のコネクタとしてターミナルから登録</strong>できる——ただし URL が claude.ai コネクタディレクトリに掲載済みであることが条件だ（クラスメソッドの実機検証では、未掲載の AWS Knowledge MCP は登録できなかった）。加えて <code>/model</code>・<code>/effort</code>・<code>/mcp</code> 等スラッシュ引数の <strong>Tab 補完</strong>、ターンが中断されたときに発火し「人間・別セッション・システム」のどれが止めたかを伝える <strong><code>Interrupt</code> フックイベント</strong>、旧モデル向けハーネスを検出して差分提案する <code>/claude-api harness-audit</code>、参加中の検証プログラムを見る <code>/access</code> が入った。クラウドセッションがリポジトリの <code>.claude/skills</code> を読み込めるようにもなっている。</p>
+
+<h4 id="sec-2">v2.1.336：Enterprise 管理の統制と、架空値チャートの明示</h4>
+<p>翌日の 336 は<strong>Enterprise Admin Console 管理組織向け</strong>が中心。コンソールに保存した <strong>hooks・ステータスラインを Claude Code 側へ適用</strong>でき、<strong>Bedrock・Mantle・Google Cloud Agent Platform・Microsoft Foundry で base URL 指定に対応</strong>、<code>/login</code> で Bedrock プロキシの IdP サインイン、<code>/status</code> に AWS プロファイル行を追加。開発者に効くのは<strong>同梱 dataviz スキルが架空の数値から描いたチャートに「simulated」と明示</strong>するようになった点——デモ用のでっち上げ数値がそれと分かる。ほかに <code>/model</code> が使用中以外の引退モデルを一覧から除外、Auto モードがより多くの Bash/PowerShell を確認対象に。バグ修正は<strong>114件</strong>（数千行編集時のフリーズ、worktree セッション終了のハング 等）。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 212' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='212' fill='#faf5ff' rx='10'></rect>
+  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>2日連続リリースの主な追加（335 / 336）</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#c4b5fd'></line>
+  <text x='150' y='55' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>v2.1.335（12/2）</text>
+  <text x='450' y='55' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>v2.1.336（12/3）</text>
+  <line x1='300' y1='44' x2='300' y2='204' stroke='#ddd6fe'></line>
+  <line x1='16' y1='63' x2='584' y2='63' stroke='#ddd6fe'></line>
+  <text x='150' y='84' text-anchor='middle' font-size='9.5' fill='#334155'>claude mcp add --web（コネクタ登録）</text>
+  <text x='450' y='84' text-anchor='middle' font-size='9.5' fill='#334155'>Admin Console の hooks/ステータスライン適用</text>
+  <line x1='16' y1='96' x2='584' y2='96' stroke='#ede9fe'></line>
+  <text x='150' y='117' text-anchor='middle' font-size='9.5' fill='#334155'>Interrupt フック（中断主体を通知）</text>
+  <text x='450' y='117' text-anchor='middle' font-size='9.5' fill='#334155'>Bedrock/Mantle/GCP/Foundry に base URL</text>
+  <line x1='16' y1='129' x2='584' y2='129' stroke='#ede9fe'></line>
+  <text x='150' y='150' text-anchor='middle' font-size='9.5' fill='#334155'>スラッシュ引数の Tab 補完</text>
+  <text x='450' y='150' text-anchor='middle' font-size='9.5' fill='#334155'>dataviz が架空値に「simulated」明示</text>
+  <line x1='16' y1='162' x2='584' y2='162' stroke='#ede9fe'></line>
+  <text x='150' y='183' text-anchor='middle' font-size='9.5' fill='#334155'>/access・/claude-api harness-audit</text>
+  <text x='450' y='183' text-anchor='middle' font-size='9.5' fill='#334155'>/model が引退モデル非表示・修正114件</text>
+  <line x1='16' y1='195' x2='584' y2='195' stroke='#ede9fe'></line>
+</svg><figcaption>図1：335 は個人開発者の利便（コネクタ登録・補間・中断可視化）、336 は組織統制（Admin Console・各プロバイダ base URL）に寄った対照的な2本。</figcaption></figure>
+
+<h4 id="sec-3">事例：Claude が初めて「自社データセンター」で動く</h4>
+<p>AWS re:Invent（12/1 発表）の目玉として、AWS と Anthropic は<strong>企業が Claude を自社データセンターで初めて運用できる</strong>「AI Factories」を発表した。顧客 DC 内で Trainium チップや Nvidia GPU・ネットワーク/ストレージ/DB を AWS がフルマネージドで動かす形で、新ハードウェア <strong>Nitro v7</strong> がワークロードを隔離し、プロンプト・出力・アップロードファイルを含む顧客データに<strong>AWS も Anthropic もアクセスできない</strong>とされる——Amazon はこの隔離を、Anthropic がオンプレ提供に同意した理由として挙げる。あわせて自社 AWS 内で Claude ベースのエージェントを動かす <strong>Claude Managed Agents for Amazon Bedrock</strong>（東京含む14リージョン・プレビュー）も登場し、v2.1.335 の検証記事と直結する。もう一件、刷新版 <strong>Claude Projects</strong> が Team/Enterprise にベータ提供（11/30）——プロジェクトが並列スレッドの「コーディネーター」になり、Team は 12/9 に既定ON。※いずれも「Claude」全般の話で Claude Code 固有の記載は限定的。英語ソースの日本語要約・報道値。</p>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>2日で版が2つ進み、方向性は明快だ——<strong>335 は個人のターミナル体験、336 は組織のガバナンス</strong>。自分の環境ですぐ効くのは <code>claude mcp add --web</code>（掲載済みコネクタに限る）とスラッシュ引数の Tab 補完、そして <strong>dataviz の「simulated」明示</strong>（架空数値のチャートが一目で分かる）。基盤側の AI Factories／Managed Agents は「データが自社/自AWS から出ない」点が肝で、規制業種のオンプレ要件に効く布石として眺めておきたい。安定志向なら stable=v2.1.332 を pin のままで問題ない。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://www.npmjs.com/package/@anthropic-ai/claude-code" target="_blank" rel="noopener noreferrer"> @anthropic-ai/claude-code（npm・一次） </a> </li><li> <a href="https://dev.classmethod.jp/articles/20261203-cc-updates-v2-1-335/" target="_blank" rel="noopener noreferrer"> クラスメソッド: v2.1.335 の主要アップデート検証（#AWSreInvent） </a> </li><li> <a href="https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/" target="_blank" rel="noopener noreferrer"> AWS makes Anthropic Claude available on-premises（TechCrunch） </a> </li><li> <a href="https://superpowerdaily.com/posts/anthropic-brings-redesigned-claude-projects-to-team-and-enterprise-in-beta" target="_blank" rel="noopener noreferrer"> Redesigned Claude Projects to Team/Enterprise（Superpower Daily） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> v2.1.335：ターミナルからコネクタ登録と、中断を捕まえるフック </a> </li><li> <a href="#sec-2" data-toc="sec-2"> v2.1.336：Enterprise 管理の統制と、架空値チャートの明示 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 事例：Claude が初めて「自社データセンター」で動く </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-04</div> <div>⏱ 読了 約5分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

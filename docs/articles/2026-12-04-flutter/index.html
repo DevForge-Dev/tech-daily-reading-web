@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hero アニメーション（共有要素トランジション）— 同じtagのHeroを2画面に置くだけで要素が『飛ぶ』。beta が 3.51.0-0.3.pre（Dart 3.15.0）へ、CocoaPods trunk は read-only 発効済み — デイリー技術深掘り 読み物</title><meta name="description" content="stable 3.50.1／Dart 3.14.0 は据え置き、beta が 11/19 の 0.2.pre から 12/2 に 3.51.0-0.3.pre（Dart 3.15.0）へ更新＝3.51系 prerelease 3本目で beta→stable 昇格への前進。CocoaPods 中央Specs(trunk) の read-only は 12/2 発効済みで SwiftPM 既定局面が継続。技法は Hero：ソースと遷移先に同一 tag の Hero を1つずつ置くと Navigator push/pop で tag 一致ペアが overlay 上を飛ぶ。bounds は既定 MaterialRectArcTween（対角を弧状補間）、円↔矩形の形状変化は createRectTween を MaterialRectCenterArcTween に差し替える。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-04-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Hero アニメーション（共有要素トランジション）— 同じtagのHeroを2画面に置くだけで要素が『飛ぶ』。beta が 3.51.0-0.3.pre（Dart 3.15.0）へ、CocoaPods trunk は read-only 発効済み — デイリー技術深掘り 読み物"><meta property="og:description" content="stable 3.50.1／Dart 3.14.0 は据え置き、beta が 11/19 の 0.2.pre から 12/2 に 3.51.0-0.3.pre（Dart 3.15.0）へ更新＝3.51系 prerelease 3本目で beta→stable 昇格への前進。CocoaPods 中央Specs(trunk) の read-only は 12/2 発効済みで SwiftPM 既定局面が継続。技法は Hero：ソースと遷移先に同一 tag の Hero を1つずつ置くと Navigator push/pop で tag 一致ペアが overlay 上を飛ぶ。bounds は既定 MaterialRectArcTween（対角を弧状補間）、円↔矩形の形状変化は createRectTween を MaterialRectCenterArcTween に差し替える。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-04-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>Hero アニメーション（共有要素トランジション）— 同じtagのHeroを2画面に置くだけで要素が『飛ぶ』。beta が 3.51.0-0.3.pre（Dart 3.15.0）へ、CocoaPods trunk は read-only 発効済み</h1> <p class="lede">stable 3.50.1／Dart 3.14.0 は据え置き、beta が 11/19 の 0.2.pre から 12/2 に 3.51.0-0.3.pre（Dart 3.15.0）へ更新＝3.51系 prerelease 3本目で beta→stable 昇格への前進。CocoaPods 中央Specs(trunk) の read-only は 12/2 発効済みで SwiftPM 既定局面が継続。技法は Hero：ソースと遷移先に同一 tag の Hero を1つずつ置くと Navigator push/pop で tag 一致ペアが overlay 上を飛ぶ。bounds は既定 MaterialRectArcTween（対角を弧状補間）、円↔矩形の形状変化は createRectTween を MaterialRectCenterArcTween に差し替える。</p> <div class="meta"> <span>📅 2026年12月4日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>リリース状況から。公式 <code>releases_macos.json</code> の実体で <strong>stable は 3.50.1／Dart 3.14.0（11/20 出荷）で据え置き</strong>、<strong>beta が 11/19 の <code>3.51.0-0.2.pre</code> から 12/2 に <code>3.51.0-0.3.pre</code>（Dart 3.15.0）へ更新</strong>された（prerelease 3本目）。Dart は <code>3.15.0-118.1.beta</code> 系で言語機能そのものは据え置き＝これは 3.51.0 の beta→stable 昇格に向けた前進だ。節目だった <strong>CocoaPods 中央 Specs（trunk）の read-only 化は 12/2 で発効済み</strong>——以降 trunk への新規 pod 追加・更新は停止し、<strong>SwiftPM が iOS/macOS の既定依存マネージャ</strong>の局面が続く（opt-out は pubspec の <code>enable-swift-package-manager: false</code>）。実務は stable 3.50.1 の継続 pin が妥当だ。</p>
+
+<h4 id="sec-1">今日の技法：Hero アニメーション</h4>
+<p>公式は Hero を「a widget が2つのルート間を flies（飛ぶ）」＝<strong>shared element transition</strong>と定義する。一覧のサムネイルをタップすると、その画像が詳細画面の大きな位置へ連続的に移動する、あの遷移だ。必須条件はただ一つ——<strong>ソースルートと遷移先ルートに Hero を1つずつ置き、両方に同じ <code>tag</code> を割り当てる</strong>こと。「It's essential that both hero widgets are created with the same tag」で、tag は通常 underlying data を表すオブジェクトにする。トリガは <strong>Navigator の push/pop</strong>で、tag 一致ペアが見つかると自動で飛行が始まる。controller も <code>AnimationController</code> も不要で、Navigator が駆動する点が Transition 群（12/03）と大きく違う。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='210' fill='#ecfeff' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#155e75'>Hero の飛行：overlay 上を tag 一致ペアが移動</text>
+  <rect x='40' y='54' width='120' height='120' rx='8' fill='#fff' stroke='#67e8f9' stroke-width='1.5'></rect>
+  <text x='100' y='48' text-anchor='middle' font-size='9.5' fill='#0e7490'>一覧（source）</text>
+  <rect x='58' y='78' width='48' height='48' rx='6' fill='#0277bd'></rect>
+  <text x='82' y='148' text-anchor='middle' font-size='8.5' fill='#64748b'>tag:'photo-7'</text>
+  <rect x='440' y='54' width='120' height='120' rx='8' fill='#fff' stroke='#67e8f9' stroke-width='1.5'></rect>
+  <text x='500' y='48' text-anchor='middle' font-size='9.5' fill='#0e7490'>詳細（destination）</text>
+  <rect x='456' y='70' width='88' height='88' rx='6' fill='#0277bd'></rect>
+  <text x='500' y='170' text-anchor='middle' font-size='8.5' fill='#64748b'>tag:'photo-7'</text>
+  <path d='M106 100 Q300 30 456 112' stroke='#b45309' stroke-width='2' fill='none' stroke-dasharray='5 4' marker-end='url(#ha)'></path>
+  <defs><marker id='ha' markerWidth='9' markerHeight='9' refX='6' refY='3' orient='auto'><path d='M0 0 L6 3 L0 6 Z' fill='#b45309'></path></marker></defs>
+  <rect x='235' y='48' width='130' height='34' rx='6' fill='#cffafe' stroke='#0891b2'></rect>
+  <text x='300' y='69' text-anchor='middle' font-size='9' fill='#155e75'>overlay 上を飛行</text>
+  <text x='300' y='196' text-anchor='middle' font-size='9.5' fill='#155e75'>bounds の既定補間＝MaterialRectArcTween（対角を弧状に）。形状変化は MaterialRectCenterArcTween へ差替え</text>
+</svg><figcaption>図1：push/pop で tag 一致ペアが overlay へ移り、両ルートの上を飛ぶ。遷移先は hero 以外がフェードインして繋がる。</figcaption></figure>
+
+<h4 id="sec-2">飛行の仕組みと、標準 vs radial</h4>
+<p>飛行中の hero は<strong>overlay へ移動</strong>して両ルートの上に表示され、bounds は <code>createRectTween</code> の既定 <strong><code>MaterialRectArcTween</code></strong>（矩形の対角を弧状パスで補間）で動く。<code>child:</code> は <code>Material(color: transparent)</code>＋<code>InkWell</code> で包むのが定番（飛行中の ink/影の破綻回避）だ。<strong>標準</strong>は位置/サイズ違いの矩形へ飛ぶだけだが、<strong>radial</strong>（円↔矩形の形状変化）は「2つのクリップ形状（円と四角）の交差」をアニメさせる <code>RadialExpansion</code> で表現する。角どうしを補間するとアスペクト比が崩れるため、radial では <code>createRectTween</code> を <strong><code>MaterialRectCenterArcTween</code>（中心基準の補間）</strong>に差し替えるのがポイントだ。補助として <code>flightShuttleBuilder</code>（飛行中だけ別 widget を表示）、<code>placeholderBuilder</code>（元位置の空間保持）、<code>transitionOnUserGestures</code>（iOS スワイプバック中も走らせる・<strong>既定 false</strong>）がある。デバッグは <code>timeDilation = 5;</code> で減速して確認できる。</p>
+
+<h4 id="sec-3">レイヤの使い分け（go_router と併せて）</h4>
+<p>「同じ要素が両画面に居る」遷移は Hero が最短記述（controller 不要）。画面全体の遷移カーブ変更は <code>PageRouteBuilder</code>／<code>PageTransitionsTheme</code>、画面内の状態遷移は Transition 群や implicit が担当で、レイヤが違う。ナビゲーション自体は <code>go_router</code>（18.1.5・flutter.dev 公式・DL 5.14M）が担い、<code>GoRoute</code> で経路、<code>ShellRoute</code>/<code>StatefulShellRoute</code> で永続シェル（ボトムナビ）、<code>redirect</code> で認証ガードを宣言的に書く。Hero は MaterialPageRoute/go_router の push/pop にそのまま乗る。</p>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>版は据え置きだが <strong>beta が 3.51.0-0.3.pre（Dart 3.15.0）へ進み</strong>、昇格が近い。iOS/macOS は SwiftPM 既定の前提で <code>Package.swift</code> 対応を点検しておく局面だ。実装では、一覧→詳細のような遷移は <strong>同じ tag の Hero を2つ置くだけ</strong>で繋がる——controller は不要。形状が変わる radial だけ <strong><code>MaterialRectCenterArcTween</code> への差し替え</strong>を忘れなければ、アスペクト比の崩れも防げる。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://docs.flutter.dev/ui/animations/hero-animations" target="_blank" rel="noopener noreferrer"> Hero animations（docs.flutter.dev） </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/Hero-class.html" target="_blank" rel="noopener noreferrer"> Hero class（api.flutter.dev） </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（storage.googleapis.com・一次） </a> </li><li> <a href="https://pub.dev/packages/go_router" target="_blank" rel="noopener noreferrer"> go_router（pub.dev） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 今日の技法：Hero アニメーション </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 飛行の仕組みと、標準 vs radial </a> </li><li> <a href="#sec-3" data-toc="sec-3"> レイヤの使い分け（go_router と併せて） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-04</div> <div>⏱ 読了 約4分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
