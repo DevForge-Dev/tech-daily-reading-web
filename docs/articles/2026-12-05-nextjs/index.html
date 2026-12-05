@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CSSだけでスクロール発火アニメ — animation-trigger（Chrome 145）。IntersectionObserver不要・Server Componentのままリビール演出 — デイリー技術深掘り 読み物</title><meta name="description" content="Chrome 145（2025-12）で animation-trigger が実装。animation-timeline の『スクロール進捗をスクラブ』と違い、要素が範囲に入った瞬間に固定時間で1回再生する『リビール』向きのプロパティ。従来 IntersectionObserver＋JS でやっていたスクロールイン演出を、JSゼロ・宣言的CSSだけで書ける＝App Router では 'use client' 不要で Server Component のまま、JSバンドルも増えない。ただし Chrome 145+ のみ・experimental のため @supports でのプログレッシブ・エンハンスメント必須。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-05-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="CSSだけでスクロール発火アニメ — animation-trigger（Chrome 145）。IntersectionObserver不要・Server Componentのままリビール演出 — デイリー技術深掘り 読み物"><meta property="og:description" content="Chrome 145（2025-12）で animation-trigger が実装。animation-timeline の『スクロール進捗をスクラブ』と違い、要素が範囲に入った瞬間に固定時間で1回再生する『リビール』向きのプロパティ。従来 IntersectionObserver＋JS でやっていたスクロールイン演出を、JSゼロ・宣言的CSSだけで書ける＝App Router では 'use client' 不要で Server Component のまま、JSバンドルも増えない。ただし Chrome 145+ のみ・experimental のため @supports でのプログレッシブ・エンハンスメント必須。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-05-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>CSSだけでスクロール発火アニメ — animation-trigger（Chrome 145）。IntersectionObserver不要・Server Componentのままリビール演出</h1> <p class="lede">Chrome 145（2025-12）で animation-trigger が実装。animation-timeline の『スクロール進捗をスクラブ』と違い、要素が範囲に入った瞬間に固定時間で1回再生する『リビール』向きのプロパティ。従来 IntersectionObserver＋JS でやっていたスクロールイン演出を、JSゼロ・宣言的CSSだけで書ける＝App Router では &#39;use client&#39; 不要で Server Component のまま、JSバンドルも増えない。ただし Chrome 145+ のみ・experimental のため @supports でのプログレッシブ・エンハンスメント必須。</p> <div class="meta"> <span>📅 2026年12月5日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="0"><p><strong><code>animation-trigger</code></strong> は、スクロール位置が特定のオフセットを横切った瞬間に<strong>通常の時間ベースのアニメーションを『再生』させる</strong>新しいCSSプロパティで、Chrome 145（2025-12）で実装された。スクロール連動に長年欠けていた最後のピースとして注目されている。要点は既存の <code>animation-timeline</code>（2023〜）との役割の違いにある。</p>
+
+<h4 id="sec-1">スクラブ型（timeline）と発火型（trigger）は別物</h4>
+<p><strong><code>animation-timeline: view()/scroll()</code></strong> はスクロール進捗（0%→100%）をアニメ進捗に<strong>スクラブ</strong>で直結する——スクロールを止めれば止まり、戻せば逆再生する。パララックスや進捗バー向きだ。対して <strong><code>animation-trigger</code></strong> は、要素が範囲に入った『瞬間』をきっかけに <code>0.6s</code> などの<strong>固定時間で1回だけ再生</strong>する——スクロールを止めてもアニメは最後まで走る。『ビューポートに入ったらふわっと出す』リビール演出向きだ。つまり従来 <code>IntersectionObserver</code>＋JS でクラス付与していた処理を、<strong>JSゼロ・宣言的CSSだけ</strong>で書けるようになったのが本質になる。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='196' fill='#eff6ff' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#1e3a8a'>timeline（スクラブ）と trigger（発火）の違い</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#93c5fd'></line>
+  <text x='150' y='56' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#1e40af'>animation-timeline</text>
+  <text x='450' y='56' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#1e40af'>animation-trigger</text>
+  <line x1='300' y1='44' x2='300' y2='186' stroke='#bfdbfe'></line>
+  <line x1='16' y1='64' x2='584' y2='64' stroke='#bfdbfe'></line>
+  <text x='150' y='86' text-anchor='middle' font-size='9.5' fill='#334155'>進捗0→100%を直結（スクラブ）</text>
+  <text x='450' y='86' text-anchor='middle' font-size='9.5' fill='#334155'>範囲に入った瞬間に発火</text>
+  <line x1='16' y1='98' x2='584' y2='98' stroke='#dbeafe'></line>
+  <text x='150' y='120' text-anchor='middle' font-size='9.5' fill='#334155'>止めれば止まる／戻せば逆再生</text>
+  <text x='450' y='120' text-anchor='middle' font-size='9.5' fill='#334155'>固定時間で最後まで1回再生</text>
+  <line x1='16' y1='132' x2='584' y2='132' stroke='#dbeafe'></line>
+  <text x='150' y='154' text-anchor='middle' font-size='9.5' fill='#334155'>パララックス／進捗バー</text>
+  <text x='450' y='154' text-anchor='middle' font-size='9.5' fill='#334155'>スクロールイン・リビール</text>
+  <line x1='16' y1='166' x2='584' y2='166' stroke='#dbeafe'></line>
+  <text x='300' y='184' text-anchor='middle' font-size='9' fill='#1e3a8a'>trigger は IntersectionObserver+JS の置き換え＝宣言的CSSのみ</text>
+</svg><figcaption>図1：同じ『スクロール連動』でも、連続スクラブは timeline、入った瞬間の1回再生は trigger と役割が分かれる。</figcaption></figure>
+
+<h4 id="sec-2">3プロパティと action 値</h4>
+<p>仕組みは3つで成り立つ。<strong><code>timeline-trigger</code></strong>（トリガーを定義：どのスクロールタイムラインのどの範囲で発火するか。ショートハンド <code>&lt;name&gt; &lt;source&gt; &lt;activation-range&gt; [/ &lt;active-range&gt;]</code>）、<strong><code>animation-trigger</code></strong>（発火側：<code>&lt;name&gt; &lt;enter-action&gt; [&lt;exit-action&gt;]</code>）、任意の <strong><code>trigger-scope</code></strong>（トリガー名は既定グローバルなので、コンポーネントで使い回すならサブツリーに閉じる）。<code>&lt;animation-action&gt;</code> は <code>play</code>／<code>play-forwards</code>／<code>play-backwards</code>／<code>play-once</code>／<code>pause</code>／<code>replay</code>／<code>reset</code>。王道は入場 <code>play-forwards</code>＋退場 <code>play-backwards</code>（出して戻す）、リビールを1回限りにするなら <code>play-once</code>。範囲は <strong><code>activation-range</code> が <code>active-range</code> の内側に完全に含まれていないと発火しない</strong>点に注意（<code>contain / cover</code> の組み合わせが定番）。</p>
+
+<h4 id="sec-3">App Router での組み込みと落とし穴</h4>
+<p>完全にCSSのみで完結するため <strong><code>'use client'</code> は不要・Server Component のまま</strong>使え、ハイドレーション不要で JS バンドルも増えない。最大の落とし穴は未対応ブラウザ（Safari/Firefox は未対応、Chrome 145+ のみ・experimental）で<strong>『初期 opacity:0 のまま永久に見えない』事故</strong>だ。初期非表示は必ず <code>@supports</code> でガードし、<strong>デフォルトは見える状態</strong>にする（SEO・アクセシビリティ上も重要）。もう一つ、<code>animation-trigger</code> は <code>animation</code> ショートハンドのリセット対象なので、<strong><code>animation</code> より後に宣言</strong>しないと <code>none</code> に戻る。</p>
+
+<pre><code>@supports (animation-trigger: --t play) {
+  .card {
+    opacity: 0;                         /* 対応時のみ初期非表示 */
+    animation: reveal 0.6s ease-out both;
+    animation-trigger: --card-in play-forwards play-backwards; /* animation の後 */
+    timeline-trigger: --card-in view() contain / cover;
+    trigger-scope: --card-in;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @supports (animation-trigger: --t play) {
+    .card { animation: none; animation-trigger: none; opacity: 1; translate: none; }
+  }
+}</code></pre>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>要点は3つ。<strong>(1) スクロールで1回再生したいリビールは trigger、連続スクラブは timeline</strong> と役割で選ぶ。<strong>(2) App Router では Server Component のまま・JS不要</strong>でカード/リストのリビールが書ける。<strong>(3) 未対応ブラウザ対策が必須</strong>——初期非表示は <code>@supports</code> でガードし、<code>animation</code> の後に <code>animation-trigger</code> を置き、reduced-motion では最終状態を即表示。本番投入はプログレッシブ・エンハンスメント前提で。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://developer.chrome.com/blog/scroll-triggered-animations" target="_blank" rel="noopener noreferrer"> CSS scroll-triggered animations are coming!（Chrome for Developers） </a> </li><li> <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-trigger" target="_blank" rel="noopener noreferrer"> animation-trigger（MDN） </a> </li><li> <a href="https://css-tricks.com/almanac/properties/a/animation-trigger/" target="_blank" rel="noopener noreferrer"> animation-trigger（CSS-Tricks Almanac） </a> </li><li> <a href="https://drafts.csswg.org/animation-triggers-1/" target="_blank" rel="noopener noreferrer"> Animation Triggers Level 1（W3C Draft） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> スクラブ型（timeline）と発火型（trigger）は別物 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 3プロパティと action 値 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> App Router での組み込みと落とし穴 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-05</div> <div>⏱ 読了 約4分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
