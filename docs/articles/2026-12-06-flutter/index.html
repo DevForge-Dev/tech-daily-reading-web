@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>stable 3.50.2 へ hotfix（Dart 3.14.2）で据え置き終了 — 公式 animations の Material モーション4種、SQLiteリアクティブ永続化 drift、Sliver/CustomScrollView の遅延生成 — デイリー技術深掘り 読み物</title><meta name="description" content="公式 releases_macos.json の実体で stable が 3.50.1→3.50.2（Dart 3.14.0→3.14.2・release_date 12/4）に更新＝11/20以降続いた据え置きが終了、3.50系2本目のhotfix。beta 3.51.0-0.3.pre（Dart 3.15.0）は据え置き。技法は公式 animations パッケージ（Material motion 4種：Container transform/Shared axis/Fade through/Fade）。アーキテクチャは SQLite ベースのリアクティブ永続化 drift（.watch() で auto-updating stream）。性能は Sliver/CustomScrollView の単一viewport＋SliverChildBuilderDelegate の遅延生成。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-06-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="stable 3.50.2 へ hotfix（Dart 3.14.2）で据え置き終了 — 公式 animations の Material モーション4種、SQLiteリアクティブ永続化 drift、Sliver/CustomScrollView の遅延生成 — デイリー技術深掘り 読み物"><meta property="og:description" content="公式 releases_macos.json の実体で stable が 3.50.1→3.50.2（Dart 3.14.0→3.14.2・release_date 12/4）に更新＝11/20以降続いた据え置きが終了、3.50系2本目のhotfix。beta 3.51.0-0.3.pre（Dart 3.15.0）は据え置き。技法は公式 animations パッケージ（Material motion 4種：Container transform/Shared axis/Fade through/Fade）。アーキテクチャは SQLite ベースのリアクティブ永続化 drift（.watch() で auto-updating stream）。性能は Sliver/CustomScrollView の単一viewport＋SliverChildBuilderDelegate の遅延生成。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-06-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>stable 3.50.2 へ hotfix（Dart 3.14.2）で据え置き終了 — 公式 animations の Material モーション4種、SQLiteリアクティブ永続化 drift、Sliver/CustomScrollView の遅延生成</h1> <p class="lede">公式 releases_macos.json の実体で stable が 3.50.1→3.50.2（Dart 3.14.0→3.14.2・release_date 12/4）に更新＝11/20以降続いた据え置きが終了、3.50系2本目のhotfix。beta 3.51.0-0.3.pre（Dart 3.15.0）は据え置き。技法は公式 animations パッケージ（Material motion 4種：Container transform/Shared axis/Fade through/Fade）。アーキテクチャは SQLite ベースのリアクティブ永続化 drift（.watch() で auto-updating stream）。性能は Sliver/CustomScrollView の単一viewport＋SliverChildBuilderDelegate の遅延生成。</p> <div class="meta"> <span>📅 2026年12月6日</span> <span>⏱ 約6分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>リリース状況から。公式 <code>releases_macos.json</code> の実体で、<strong>stable が <code>3.50.1</code>→<code>3.50.2</code>（Dart 3.14.0→<strong>3.14.2</strong>・release_date 2026-12-04）に更新</strong>され、<strong>11/20以降続いた stable 据え置きが終了</strong>した。これは3.50系の<strong>2本目のhotfix</strong>（3.50.0→3.50.1→3.50.2）で、Dartは同一マイナーの<strong>patch（3.14.2）</strong>＝言語機能は3.14系のまま。<code>beta</code> は <code>3.51.0-0.3.pre</code>（Dart 3.15.0）で据え置き、次のメジャー節目は依然 <strong>3.51.0 の beta→stable 昇格</strong>だ。hotfix tracker #197342（tag 3.50.2）はvalidate/publishが全未チェックの「配布済みなのにtracker stale」構図が継続するため、出荷判定は <code>releases_macos.json</code>／SDK Archiveを一次情報とする。<strong>CocoaPods中央Specs(trunk)のread-only化は12/2発効済み</strong>で、SwiftPMがiOS/macOSの既定依存マネージャの局面が続く。実務は <strong>stable 3.50.2／Dart 3.14.2 へのpin更新</strong>が妥当（同一マイナーのpatchで移行リスク小）。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 128' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='128' fill='#ecfeff' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#155e75'>直近 stable 3本（hotfix 2本）</text>
+  <line x1='70' y1='76' x2='490' y2='76' stroke='#67e8f9' stroke-width='1.5'></line>
+  <circle cx='110' cy='76' r='4' fill='#0891b2'></circle><text x='110' y='62' text-anchor='middle' font-size='9' fill='#64748b'>11/11</text><text x='110' y='96' text-anchor='middle' font-size='10' font-weight='bold' fill='#0e7490'>3.50.0</text>
+  <circle cx='280' cy='76' r='4' fill='#0891b2'></circle><text x='280' y='62' text-anchor='middle' font-size='9' fill='#64748b'>11/20</text><text x='280' y='96' text-anchor='middle' font-size='10' font-weight='bold' fill='#0e7490'>3.50.1</text>
+  <circle cx='450' cy='76' r='5' fill='#0277bd'></circle><text x='450' y='62' text-anchor='middle' font-size='9' fill='#64748b'>12/04</text><text x='450' y='96' text-anchor='middle' font-size='11' font-weight='bold' fill='#0277bd'>3.50.2 ★</text>
+  <text x='300' y='118' text-anchor='middle' font-size='9' fill='#155e75'>Dart 3.14.0 → 3.14.2（patch）／beta は 3.51.0-0.3.pre・Dart 3.15.0 で据え置き</text>
+</svg><figcaption>図1：3.50系2本目のhotfix。3.14.2はpatchで言語機能は不変、次の節目はDart 3.15.0を載せた3.51.0の昇格。</figcaption></figure>
+
+<h4 id="sec-1">アニメーション：公式 animations の Material モーション4種</h4>
+<p>Flutterチーム公式（verified publisher <strong>flutter.dev</strong>・<code>3.0.0</code>・BSD-3・likes 6.9k・DL 1.36M）の <code>animations</code> パッケージは、<strong>Material Design motion system</strong> の実装で、昨日扱った <code>AnimatedSwitcher</code> が参照する <code>PageTransitionSwitcher</code>/<code>OpenContainer</code> の本体だ。4パターンは——<strong>Container transform</strong>（<code>OpenContainer&lt;T&gt;</code>＝カード/FAB/検索バーが「開いて」全画面になる。<code>closedBuilder</code>/<code>openBuilder</code> 必須、<code>transitionDuration</code> 既定300ms、<code>closedElevation</code> 1.0/<code>openElevation</code> 4.0、内部でNavigatorを駆動）、<strong>Shared axis</strong>（<code>SharedAxisTransition</code>＝軸を共有して移動＋フェード。<code>horizontal</code>/<code>vertical</code>/<code>scaled</code>）、<strong>Fade through</strong>（<code>FadeThroughTransition</code>＝退場フェードアウト→入場フェードイン＋拡大。関係の薄い切替＝ボトムナビ向け）、<strong>Fade</strong>（<code>FadeScaleTransition</code>＝dialog/menu/FABの出現・消失）。<code>PageTransitionSwitcher</code> は <code>AnimatedSwitcher</code> のMaterial版で、<code>transitionBuilder</code> が入場(primary)/退場(secondary)の<strong>2本のanimation</strong>を受け取り、その中で上記Transitionを返すのが基本形だ。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 162' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='162' fill='#ecfeff' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#155e75'>Material モーション4種の使い分け</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#a5f3fc'></line>
+  <text x='24' y='54' font-size='9.5' font-weight='bold' fill='#0e7490'>パターン</text>
+  <text x='250' y='54' font-size='9.5' font-weight='bold' fill='#0e7490'>ウィジェット</text>
+  <text x='440' y='54' font-size='9.5' font-weight='bold' fill='#0e7490'>使いどころ</text>
+  <line x1='16' y1='62' x2='584' y2='62' stroke='#cffafe'></line>
+  <text x='24' y='82' font-size='9' fill='#334155'>Container transform</text><text x='250' y='82' font-size='9' fill='#0277bd'>OpenContainer</text><text x='440' y='82' font-size='9' fill='#334155'>カード→詳細/FAB展開</text>
+  <text x='24' y='104' font-size='9' fill='#334155'>Shared axis</text><text x='250' y='104' font-size='9' fill='#0277bd'>SharedAxisTransition</text><text x='440' y='104' font-size='9' fill='#334155'>ナビ的関係・ステッパー</text>
+  <text x='24' y='126' font-size='9' fill='#334155'>Fade through</text><text x='250' y='126' font-size='9' fill='#0277bd'>FadeThroughTransition</text><text x='440' y='126' font-size='9' fill='#334155'>ボトムナビ切替</text>
+  <text x='24' y='148' font-size='9' fill='#334155'>Fade</text><text x='250' y='148' font-size='9' fill='#0277bd'>FadeScaleTransition</text><text x='440' y='148' font-size='9' fill='#334155'>dialog/menu/FAB</text>
+</svg><figcaption>図2：画面遷移はOpenContainer/PageTransitionSwitcher、要素内の出入りはFade系。単純クロスフェードは標準AnimatedSwitcher、共有要素はHeroと層が分かれる。</figcaption></figure>
+
+<h4 id="sec-2">アーキテクチャ：SQLiteリアクティブ永続化 drift</h4>
+<p><code>drift</code>（<code>2.35.4</code>・MIT・verified・likes 2.5k・DL 2.16M）は公式「a reactive persistence library built on SQLite」。key-value永続化（hive等）と違い<strong>リレーショナル(SQL)な永続化層</strong>で、<code>class Todos extends Table</code> の<strong>getterビルダーチェーン</strong>（<code>IntColumn get id =&gt; integer().autoIncrement();</code> 等）で列制約を型表現し、<code>@DriftDatabase(tables: [...])</code> を付けて <code>dart run build_runner build</code> で<strong>型安全コードを生成＝クエリ誤りをコンパイル時に検出</strong>する。接続は <code>driftDatabase(name:)</code> が最短、手動は <code>NativeDatabase.createInBackground(file)</code> を <code>LazyDatabase</code> でラップして<strong>別isolateでDB実行</strong>（重いクエリでUIスレッドを塞がない）。最大の武器は、任意のSQL/Dartクエリを <strong><code>.watch()</code> で auto-updating stream 化</strong>できること——テーブル変化でUIが自動更新され、<code>StreamBuilder</code>/Riverpod <code>StreamProvider</code> と直結する。マイグレーションは <code>schemaVersion</code>＋<code>MigrationStrategy</code>。構造化データ・複雑クエリ・リアクティブ購読が要るならdrift、単純な設定値は <code>shared_preferences</code> と使い分ける。</p>
+
+<h4 id="sec-3">パフォーマンス：Sliver/CustomScrollView の遅延生成</h4>
+<p><code>CustomScrollView(slivers: [...])</code> は「複数スクロール領域を<strong>1つのviewport</strong>に束ねる」ScrollViewで、<code>ListView</code> を <code>Column</code> で入れ子にするより<strong>可視範囲のsliverだけにlayout/paintを限定</strong>するため高速。要は <strong><code>SliverChildBuilderDelegate</code> の遅延生成</strong>で、子を「表示直前まで生成しない」（<code>ListView.builder</code>/<code>GridView.builder</code> が内部で使う＝大リストは必ずbuilder系を選ぶ）。各子は既定で <code>addRepaintBoundaries</code>/<code>addAutomaticKeepAlives</code>/<code>addSemanticIndexes</code> が<strong>全てtrue</strong>で自動ラップされるが、長大リストで全子keep-aliveは無駄にメモリを食うため不要なら <code>addAutomaticKeepAlives: false</code>。全子が同extentなら <code>SliverFixedExtentList</code> が「more efficient」。先読み量 <code>cacheExtent</code> は <strong><code>scrollCacheExtent</code> へdeprecation</strong>（小さくすると生成は減るが白抜けのトレードオフ）。</p>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>版は <strong>stable 3.50.2／Dart 3.14.2</strong> へ更新＝pinを上げてよいpatch。技法では、画面遷移にMaterialモーションを載せるなら公式 <code>animations</code> の <code>OpenContainer</code>/<code>PageTransitionSwitcher</code>、永続化で「リアクティブに購読したい」なら <code>drift</code> の <code>.watch()</code>、長大リストは <code>CustomScrollView</code>＋builder系delegateの遅延生成——この3つは独立した層なので、必要に応じて組み合わせるのが筋だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（storage.googleapis.com・一次） </a> </li><li> <a href="https://pub.dev/packages/animations" target="_blank" rel="noopener noreferrer"> animations（pub.dev・Material motion） </a> </li><li> <a href="https://pub.dev/packages/drift" target="_blank" rel="noopener noreferrer"> drift（pub.dev・SQLiteリアクティブ永続化） </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/CustomScrollView-class.html" target="_blank" rel="noopener noreferrer"> CustomScrollView class（api.flutter.dev） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> アニメーション：公式 animations の Material モーション4種 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> アーキテクチャ：SQLiteリアクティブ永続化 drift </a> </li><li> <a href="#sec-3" data-toc="sec-3"> パフォーマンス：Sliver/CustomScrollView の遅延生成 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-06</div> <div>⏱ 読了 約6分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
