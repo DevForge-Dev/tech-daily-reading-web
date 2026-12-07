@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-06T04:48:43.921Z",
+  "generatedAt": "2026-12-07T04:46:34.932Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,102 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-07-claude-code",
+      "date": "2026-12-07",
+      "topic": "Claude Code",
+      "title": "本体リリースは2日連続で小休止 — latest/next v2.1.337据え置き。未整理だったv2.1.337の破壊的変更（claude -p/SDKの終了コード、allowedMcpServers）と『Run in background』、NECのモダナイゼーション事例",
+      "lede": "npm一次確認で latest＝next＝v2.1.337（12/4公開）・stable＝v2.1.332 据え置き、12/1〜12/4の4日連続（re:Invent週）はいったん落ち着いた。本日は新規がないため、未整理だった v2.1.337 の中身——スキルの『Run in background』、auto モードで未検証アクションがあると `claude -p`/SDK が is_error・終了コード1 で落ちる破壊的変更、allowedMcpServers が自前 Artifacts を非ブロック化する破壊的変更——を公式 CHANGELOG で再確認し、年末版ベストプラクティスと NEC の事例を読む。",
+      "articleHtml": "<p>本日（JST 12/7・月）も<strong>Claude Code 本体の新規リリースなし</strong>で、前日に続き2日連続。npm レジストリの dist-tags を一次確認すると <strong>latest＝next＝v2.1.337</strong>（2026-12-04 公開）で据え置き、安定版 <strong>stable＝v2.1.332</strong>（11/24 公開）のまま。12/1〜12/4 に 334→335→336→337 と4日連続で出たあと、12/5 UTC 以降は新版が確認できていない。新規が乏しい日なので、ここで v2.1.337 の中身を正しく棚卸ししておく。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='196' fill='#faf5ff' rx='10'/>\n  <text x='300' y='24' text-anchor='middle' font-size='14' font-weight='bold' fill='#6b21a8'>v2.1.337 の要点：追加（青） と 破壊的変更（赤）</text>\n  <line x1='16' y1='36' x2='584' y2='36' stroke='#c4b5fd'/>\n  <rect x='18' y='46' width='270' height='138' fill='#eff6ff' rx='8' stroke='#bfdbfe'/>\n  <text x='32' y='66' font-size='10.5' font-weight='bold' fill='#1e40af'>追加（additive）</text>\n  <text x='32' y='88' font-size='9' fill='#334155'>・スキルの『Run in background』</text>\n  <text x='44' y='101' font-size='8' fill='#64748b'>（Desktop/クラウド/Remote Control）</text>\n  <text x='32' y='122' font-size='9' fill='#334155'>・mod のピクチャーカード</text>\n  <text x='44' y='135' font-size='8' fill='#64748b'>（Button に Box/Image を載せる）</text>\n  <text x='32' y='156' font-size='9' fill='#334155'>・hooks の MCP 詳細に built_in</text>\n  <rect x='312' y='46' width='270' height='138' fill='#fef2f2' rx='8' stroke='#fecaca'/>\n  <text x='326' y='66' font-size='10.5' font-weight='bold' fill='#991b1b'>破壊的（breaking）</text>\n  <text x='326' y='88' font-size='9' fill='#334155'>・claude -p / SDK が auto で</text>\n  <text x='338' y='101' font-size='8.4' fill='#64748b'>未検証アクション時 is_error・終了1</text>\n  <text x='338' y='114' font-size='8' fill='#64748b'>opt-out: ...DISABLE_UNCHECKED...=1</text>\n  <text x='326' y='140' font-size='9' fill='#334155'>・allowedMcpServers が自前</text>\n  <text x='338' y='153' font-size='8.4' fill='#64748b'>Artifacts をブロックしなくなる</text>\n  <text x='338' y='166' font-size='8' fill='#64748b'>遮断は deniedMcpServers/組織設定で</text>\n</svg><figcaption>図1：v2.1.337 は機能追加より「CI と権限の挙動が変わる」点が重い。終了コードと MCP 遮断の2つは要確認。</figcaption></figure>\n\n<p><strong>何が新しいか。</strong>追加では、実行中のスキルを Desktop・クラウド・Remote Control セッションでバックグラウンドに回せる『Run in background』が入った（フロントマター <code>background: false</code> で会話内に留められる／サードパーティ提供者は対象外）。mod ボタンに Box/Image を1コントロールとして載せるピクチャーカード、hooks が受け取る MCP サーバー詳細に <code>built_in</code>（Claude Desktop が自前サーバーに付与）も追加された。</p>\n\n<p><strong>落とし穴は破壊的変更の2つ。</strong>① <code>claude -p</code> と SDK 実行が auto モードでアクションを検証できなかったとき、<strong><code>is_error: true</code>・終了コード1</strong> で終わるようになった。CI でこれまで0扱いだったケースが赤になりうるので、<code>CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1</code> でのオプトアウト要否を先に判断する。② <code>allowedMcpServers</code> が Claude Code 自身の Artifacts サーバーを<strong>ブロックしなくなった</strong>。遮断したいなら <code>deniedMcpServers</code> か組織の Artifacts 設定を使う。許可リスト運用の前提が変わる点に注意。</p>\n\n<p><strong>運用の指針（年末版）。</strong>Qiita のベストプラクティス整理では、(1) CLAUDE.md は短く（コードを読めば分かることは書かない）、(2) テスト/Lint/型/<code>/verify</code> で「実装→検証→修正」ループを与える、(3) 絶対のルールは Hooks・拒否ルール・サンドボックスで<strong>強制</strong>（プロンプトや CLAUDE.md は守られる保証がない）、(4) auto モード既定化で「人が細かく管理」から「Claude に委任し分類器がリスク操作をレビュー」へ、という差分が挙げられている。既定 effort は medium、難所は <code>/effort</code> で引き上げ。</p>\n\n<p><strong>自分が試すなら。</strong>まず夜間の定期タスクのログで、終了コード変更による誤失敗や二重実行が起きていないか確認する（v2.1.337 ではバックグラウンドセッションの『Session not responding』誤判定の修正も入っている）。並行して、長い生成系スキルを『Run in background』に回して会話をブロックしない運用を1本試す。</p>\n\n<p><strong>事例。</strong>NEC が 12/4、Anthropic の <code>Code Modernization Plugin</code> と自社 SI 知見を組み合わせたモダナイゼーションサービス（BluStellar Modernization）を発表・12月提供開始。先行適用した日本総研でコーディング/テスト工程の工数 約70%減・期間3分の1（ベンダー公表値のため要検証）。AI 生成コードを Claude が自動チェックし、生成内容と根拠をログに残して人が事後検証できる証跡を作る設計。</p>\n\n<p><strong>ひとこと。</strong>「リリースが無い日」こそ、既に降ってきた破壊的変更を CI と権限設定に落とし込む日。終了コードと Artifacts 遮断の2点だけは今日のうちに自分の設定で確かめたい。</p>",
+      "sources": [
+        {
+          "title": "npm @anthropic-ai/claude-code",
+          "url": "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+        },
+        {
+          "title": "公式 CHANGELOG",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "クラスメソッド DevelopersIO: v2.1.337 解説",
+          "url": "https://dev.classmethod.jp/articles/20261205-cc-updates-v2-1-337/"
+        },
+        {
+          "title": "Qiita: 2026年末版ベストプラクティス",
+          "url": "https://qiita.com/skwt20/items/39a876ecf1c4a80261ae"
+        },
+        {
+          "title": "NEC プレスリリース（モダナイゼーション）",
+          "url": "https://jpn.nec.com/press/202612/20261204_01.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-nextjs",
+      "date": "2026-12-07",
+      "topic": "Next.js",
+      "title": "Server/Client境界とComposition — Server Componentを『import』せず children で Client に渡す『ドーナツ』パターン",
+      "lede": "App Router で最も多くの人がつまずくのが Server/Client の境界。『Client の中で Server Component を import できる』は誤解で、やると重いコードや秘密がクライアントへ漏れる／ビルドエラーになる。正解は Server Component を import せず、レンダリング済みの出力を children（prop）として Client の穴にはめ込む interleaving＝通称『ドーナツ』パターン。2つの module graph の仕組みと、境界を越えるもの／越えないものを整理する。",
+      "articleHtml": "<p>App Router の土台は「既定が Server Component、インタラクションが要る葉だけ Client Component」。だが実装で最も多い誤解が <strong>「Client Component の中で Server Component を <code>import</code> できる」</strong> という思い込みだ。やると <code>useState</code> を含む重いコードや秘密情報が丸ごとクライアントに漏れる／ビルドエラーになる。正解は、Server Component を <code>import</code> せず <strong>「レンダリング済みの出力」を <code>children</code>（または任意の prop）として渡す</strong>こと。Client Component が穴（スロット）になり、そこに Server の出力をはめ込む——通称<strong>ドーナツ（donut）パターン</strong>だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='210' fill='#f8fafc' rx='10'/>\n  <text x='300' y='24' text-anchor='middle' font-size='14' font-weight='bold' fill='#0f172a'>ドーナツ：Client の『穴』に Server の出力をはめ込む</text>\n  <rect x='150' y='44' width='300' height='150' rx='14' fill='#fef9c3' stroke='#fde047' stroke-width='2'/>\n  <text x='300' y='66' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#854d0e'>Modal（'use client'）= ドーナツ生地</text>\n  <text x='300' y='82' text-anchor='middle' font-size='8.4' fill='#a16207'>useState / onClick などの対話はここ</text>\n  <circle cx='300' cy='134' r='44' fill='#dbeafe' stroke='#60a5fa' stroke-width='2'/>\n  <text x='300' y='130' text-anchor='middle' font-size='9.5' font-weight='bold' fill='#1e40af'>Cart（Server）</text>\n  <text x='300' y='144' text-anchor='middle' font-size='8' fill='#1e3a8a'>= 穴に入る『出力』</text>\n  <text x='40' y='120' font-size='9' fill='#334155'>Page(Server)が</text>\n  <text x='40' y='134' font-size='9' fill='#334155'>&lt;Modal&gt;&lt;Cart/&gt;</text>\n  <text x='40' y='148' font-size='9' fill='#334155'>&lt;/Modal&gt; を書く</text>\n  <text x='300' y='204' text-anchor='middle' font-size='8.6' fill='#475569'>Cart は import されず『出力』として渡る → サーバーで描画・client bundle に入らない</text>\n</svg><figcaption>図1：Modal は owner(Page) が差し込んだ children を受け取るだけ。Cart の parent にはなるが import しないので、Cart はサーバーで動き続ける。</figcaption></figure>\n\n<p><strong>仕組み：2つの module graph。</strong>RSC はツリーを server graph と client graph に分ける。server graph は Client Component への「参照」と、渡された props をシリアライズして <strong>RSC Payload</strong> に書き出す。client graph は server graph を import しない——だから Server Component のコードはブラウザに届かない。なお <code>'use client'</code> が付いていても、直接アクセス時は一度サーバーで描画（SSR/prerender）され、ブラウザで hydrate される。「Client＝サーバーで動かない」ではなく「Client＝サーバーでも<strong>ブラウザでも</strong>動く」が正しい。</p>\n\n<p><strong>境界を越える2つのもの。</strong>①<strong>コード</strong>は <code>import</code> で越える（Client が import した物はすべて client bundle に入る）。②<strong>データ</strong>は props で越え、<strong>シリアライズ可能</strong>でなければならない。だから <code>onClick</code> などの関数 prop を Server→Client に渡すと例外になる。例外として <code>'use server'</code> を付けた Server Function は「参照」として越境でき、TypeScript プラグインは prop 名が <code>action</code> か <code>〜Action</code> で終わる関数 prop のみ許可する。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  P[\"Page (Server)\"] --> M[\"Modal ('use client')\"]\n  P --> C[\"Cart (Server)\"]\n  M -. \"children として出力を受け取る\" .-> C\n  M --> S[\"client bundle に入るのは Modal だけ\"]</pre><figcaption>図2：owner(Page) は Modal と Cart の両方を書くが、Modal は Cart を import しない。bundle に乗るのは Modal のみ。</figcaption></figure>\n\n<p><strong>落とし穴。</strong>(1) Compound component が境界を跨ぐと壊れる。Server が Client を import すると「client 参照」を受け取るため <code>Menu.Item</code> が <code>undefined</code> になり <code>Element type is invalid</code> が出る→静的メンバではなく named export で公開する。(2) Context Provider は <code>'use client'</code> 側で定義し、Server の layout で <code>{children}</code> をラップ。できるだけ深く置くと静的部分の最適化が効く。(3) オブジェクトを丸ごと渡さず、<code>post.likes</code> など使うフィールドだけ渡す（シリアライズコストと情報漏洩を抑える）。(4) 秘密は <code>server-only</code> を import してクライアント混入をビルド時に弾く。</p>\n\n<p><strong>自分が試すなら。</strong>既存の Client Component が重い理由を調べ、対話に関係しない子（データ表示やレイアウト）を <code>children</code> スロット経由の Server Component に押し下げて bundle を削る。Next.js 16 / Cache Components でも RSC のこのモデルは不変なので、学び直す価値が高い基礎だ。</p>\n\n<p><strong>ひとこと。</strong>「Client に Server を入れたい」と思ったら import ではなく穴（children）。これだけ覚えれば、境界まわりのバグの大半は避けられる。</p>",
+      "sources": [
+        {
+          "title": "The Server and Client Boundary（公式ガイド）",
+          "url": "https://nextjs.org/docs/app/guides/server-and-client-boundary"
+        },
+        {
+          "title": "Composition Patterns（Rendering）",
+          "url": "https://nextjs.org/docs/app/building-your-application/rendering/composition-patterns"
+        },
+        {
+          "title": "use client ディレクティブ",
+          "url": "https://nextjs.org/docs/app/api-reference/directives/use-client"
+        },
+        {
+          "title": "Data Security — server→client のデータ受け渡し",
+          "url": "https://nextjs.org/docs/app/guides/data-security"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-flutter",
+      "date": "2026-12-07",
+      "topic": "Flutter",
+      "title": "Dart 3.15 の言語変更を先取り — `this` の型プロモーション、import/export の combinator は1個まで、新API群（stable 3.50.2・beta 3.51.0-0.3.pre 据え置き）",
+      "lede": "stable は 3.50.2 / Dart 3.14.2（12/4以降）、beta は 3.51.0-0.3.pre / Dart 3.15.0（12/2以降）で版は 12/6 から不動。次の節目は Dart 3.15 を載せた 3.51.0 の beta→stable 昇格で、昇格時に stable へ入る Dart 3.15 の言語/ライブラリ変更——`this` の型プロモーション、join point でのプロモーション維持、combinator は1個まで（複数はコンパイルエラー）、double.maxSafeInteger や imul32 などの新API——を深掘りする。",
+      "articleHtml": "<p>Flutter の版は昨日（12/6）から不動。現況は公式 <code>releases_macos.json</code> 実体で <strong>stable 3.50.2 / Dart 3.14.2</strong>（release_date 2026-12-04）・<strong>beta 3.51.0-0.3.pre / Dart 3.15.0</strong>（2026-12-02・prerelease 3本目）。stable 利用者は 3.50.2 で安定運用（pin も 3.50.2 が妥当）。注目すべきは<strong>次の節目＝Dart 3.15 を載せた 3.51.0 の beta→stable 昇格</strong>で、昇格時に stable へ入る Dart 3.15 の言語変更を今日は先取りする（検証には <code>sdk: '^3.15.0'</code> 制約下の beta が必要）。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='150' fill='#ecfeff' rx='10'/>\n  <text x='300' y='24' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#155e75'>this の型プロモーション（Dart 3.15）</text>\n  <rect x='24' y='42' width='260' height='90' rx='8' fill='#fff1f2' stroke='#fda4af'/>\n  <text x='40' y='62' font-size='9.5' font-weight='bold' fill='#9f1239'>これまで（〜3.14）</text>\n  <text x='40' y='84' font-size='8.6' fill='#334155'>final self = this;</text>\n  <text x='40' y='100' font-size='8.6' fill='#334155'>if (self is Circle)</text>\n  <text x='40' y='116' font-size='8.6' fill='#334155'>  print(self.radius);</text>\n  <rect x='316' y='42' width='260' height='90' rx='8' fill='#f0fdf4' stroke='#86efac'/>\n  <text x='332' y='62' font-size='9.5' font-weight='bold' fill='#166534'>3.15 から</text>\n  <text x='332' y='84' font-size='8.6' fill='#334155'>if (this is Circle)</text>\n  <text x='332' y='100' font-size='8.6' fill='#334155'>  print('radius $radius');</text>\n  <text x='332' y='118' font-size='8' fill='#64748b'>this のローカルコピー不要（lint が検出）</text>\n</svg><figcaption>図1：this への型テスト/null チェックが this を昇格。暗黙の this メンバアクセスも対象で、不要になった alias は新 lint unnecessary_this_alias が検出し dart fix で除去できる。</figcaption></figure>\n\n<p><strong>言語変更の要点。</strong>(1) <strong><code>this</code> の型プロモーション</strong>＝<code>this</code> への型テスト/null チェックが <code>this</code> を昇格（暗黙の <code>this</code> メンバアクセスも対象）。<code>if (this is Circle) print('radius $radius');</code> が通る。(2) <strong>join point でのプロモーション維持</strong>＝<code>if</code> の両分岐で共有された昇格が合流後も維持される。(3) <strong>import/export の combinator は1個まで</strong>＝<code>show</code>/<code>hide</code> を複数付けると、言語バージョン 3.15 以降は<strong>コンパイルエラー</strong>（SDK #2824）。既存コードを 3.15 に上げる際の数少ない移行注意点。</p>\n\n<p><strong>ライブラリ追加。</strong><code>dart:core</code> に <code>double.maxSafeInteger</code>（9007199254740991）/<code>double.minSafeInteger</code>、<code>dart:math</code> に <code>imul32(int a, int b)</code>（32bit 符号付き wrap 乗算）、<code>dart:js_interop</code> に bitwise 演算一式（<code>leftShift</code>/<code>rightShift</code>/<code>bitwiseAnd</code>/… ）＋<code>jsThrow</code>（Dart ラッパ無しで throw）、<code>dart:typed_data</code> の <code>Int32x4</code> に <code>*</code>（レーン単位 32bit 乗算）。JS 相互運用や数値演算を書く層に効く。</p>\n\n<p><strong>実務の使いどころ。</strong>いまは stable 3.50.2 / Dart 3.14.2 で安定運用し、pin もそこに置くのが妥当。3.15 の言語機能を先取り検証するなら、別環境で beta を 3.51.0-0.3.pre に更新し <code>sdk: '^3.15.0'</code> 制約下で確認する。移行で唯一ハマりやすいのは combinator の複数指定——昇格前に <code>show</code>/<code>hide</code> の重ね掛けが無いか grep しておくと安全。</p>\n\n<p><strong>ひとこと。</strong><code>this</code> プロモーションは地味だが、状態機械やポリモーフィックな <code>build</code> 内の分岐で <code>final self = this;</code> 定型文がまるごと消える。昇格を待つ間に、消せる alias の棚卸しをしておきたい。</p>",
+      "sources": [
+        {
+          "title": "releases_macos.json（storage.googleapis.com）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        },
+        {
+          "title": "Dart SDK CHANGELOG（3.15）",
+          "url": "https://github.com/dart-lang/sdk/blob/main/CHANGELOG.md"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-github-trending",
+      "date": "2026-12-07",
+      "topic": "GitHub Trending",
+      "title": "12/7の話題リポジトリ — DeepMind公式のLean形式化(formal-papers)・TypeScriptで書く→ネイティブ化のTUI(vercel-labs/tui)・内蔵Wi-FiだけでAirDrop(nekodrop)",
+      "lede": "その日 GitHub で急伸したモメンタム枠3本。貫くのは『AI時代の、信頼・作り方・相互運用の新しい形』——AI生成の数学をLean 4で機械検証する、宣言的UIを端末に持ち込みネイティブ単体バイナリにする、閉じた近距離転送をハードの制約を越えて喋らせる。各リポジトリの『解決したい課題』と『提供する機能』を明示する。言語は Lean / TypeScript / C# と分散。",
+      "articleHtml": "<p>当日の <code>github.com/trending?since=daily</code> は老舗・汎用キャッシュが占めたため、GitHub Search API の純新規（created≥11/30）を日平均★/増加率で評価し、クリーンな急伸3本をモメンタム枠として選んだ（当日 daily 未掲載のため gain は『—』、日平均★で代替評価）。3本を貫くのは<strong>「AI 時代の、信頼・作り方・相互運用の新しい形」</strong>——AI が生成した数学をどう信頼するか、宣言的 UI をどう端末に持ち込むか、閉じた転送規格をどうハードの制約を越えて喋らせるか。各リポジトリの「解決したい課題」と「提供する機能」を明示する。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 204' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='204' fill='#f0fdf4' rx='10'/>\n  <text x='300' y='24' text-anchor='middle' font-size='14' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text>\n  <line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'/>\n  <text x='20' y='54' font-size='9.5' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text>\n  <text x='236' y='54' font-size='9.5' font-weight='bold' fill='#991b1b'>解決したい課題</text>\n  <text x='430' y='54' font-size='9.5' font-weight='bold' fill='#1e40af'>提供する機能</text>\n  <line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'/>\n  <text x='20' y='86' font-size='8.5' fill='#0f172a'>google-deepmind/formal-papers</text>\n  <text x='20' y='99' font-size='7.5' fill='#64748b'>Lean ⭐約844</text>\n  <text x='236' y='92' font-size='8.2' fill='#334155'>AI生成の数学をどう信頼するか</text>\n  <text x='430' y='92' font-size='8.2' fill='#334155'>Lean 4で機械検証した形式化集</text>\n  <line x1='16' y1='108' x2='584' y2='108' stroke='#dcfce7'/>\n  <text x='20' y='132' font-size='9' fill='#0f172a'>vercel-labs/tui</text>\n  <text x='20' y='145' font-size='7.5' fill='#64748b'>TypeScript ⭐約505</text>\n  <text x='236' y='138' font-size='8.2' fill='#334155'>端末UIを書くのが煩雑・配布も重い</text>\n  <text x='430' y='138' font-size='8.2' fill='#334155'>宣言的TUI→単一ネイティブ化</text>\n  <line x1='16' y1='154' x2='584' y2='154' stroke='#dcfce7'/>\n  <text x='20' y='178' font-size='9' fill='#0f172a'>zheznanohana/nekodrop</text>\n  <text x='20' y='191' font-size='7.5' fill='#64748b'>C# ⭐約2.0k</text>\n  <text x='236' y='184' font-size='8.2' fill='#334155'>AirDrop等は機器/OSの壁で使えない</text>\n  <text x='430' y='184' font-size='8.2' fill='#334155'>内蔵Wi-Fiだけで6規格を中継</text>\n  <line x1='16' y1='198' x2='584' y2='198' stroke='#dcfce7'/>\n</svg><figcaption>図1：3本の「課題→機能」を一望。信頼／作り方／相互運用と切り口は違うが、いずれも『既存の壁をソフトウェアで越える』試みである。</figcaption></figure>\n\n<h4>google-deepmind/formal-papers（Lean・⭐約844）</h4>\n<p><strong>解決したい課題：</strong>AI が生成した数学・CS の結果を、人はどこまで信頼できるのか。証明が正しいかを人手で確かめるのは高コストで、誤りの混入も避けにくい。<strong>提供する機能：</strong>研究論文の数学/CS 結果を <strong>Lean 4 で機械検証（machine-checked）</strong>した形式化を集めた Google DeepMind 公式のオープンコレクション。再利用可能な定義/定理ライブラリ PaperLib（Mathlib/TauCeti/cslib 基盤）の上に構築され、論文単位で sparse-checkout し <code>lake exe cache get</code> で単体ビルド/検証できる。形式化は AI が自律生成し、Lean 4 カーネルが <code>sorry</code> 無しで検証（ただし定義/定理文の誤りは残りうると明記）、未証明の既知定理は <code>@[megatheorem]</code> 付き private axiom で追跡し、後で証明され次第 axiom を解消する。<strong>なぜ急上昇：</strong>作成約3日で⭐約844（日平均約281★）＝DeepMind 公式 org の新規として本週屈指。『AI 生成の数学をどう信頼するか』という旬の論点に、希少な Lean 言語で真正面から答えた点が刺さった。Apache-2.0。</p>\n\n<h4>vercel-labs/tui（TypeScript・⭐約505）</h4>\n<p><strong>解決したい課題：</strong>ターミナルアプリ（TUI）はキー入力・ペースト・マウス・Unicode 幅・差分描画など低レベル処理が煩雑で、配布も重い。<strong>提供する機能：</strong>TUI を <strong>TypeScript で宣言的に書き、ネイティブ実行ファイルにコンパイル</strong>できる Vercel Labs 製の実験ライブラリ。状態から画面全体を描く <code>view</code> 関数を <code>runApp</code> で走らせれば、キー/ペースト/マウス/Unicode 幅/画面差分描画はライブラリ側が面倒を見る。同じコードが Node.js 24+ で動き、<code>scriptc</code> で単一ネイティブバイナリにもなる（ビルドに clang/linker 要）、<code>npx tui</code> で同梱サンプルを即試用。<strong>なぜ急上昇：</strong>作成約2日で⭐約505（日平均約250★）。『React 的な宣言 UI を端末で、しかもネイティブ単体化』という切り口と、花火/錦鯉/FPS/地球儀など派手なサンプル GIF が拡散を後押しした。実験段階で 1.0 前に API 変更あり・Apache-2.0。</p>\n\n<h4>zheznanohana/nekodrop（C#・⭐約2.0k）</h4>\n<p><strong>解決したい課題：</strong>AirDrop など近距離転送は、機器や OS の壁（Windows に AirDrop が無い、USB 子機や仮想マシンや Mac が要る等）で手軽に使えない。<strong>提供する機能：</strong>ノート PC <strong>内蔵の無線 LAN カードだけ</strong>（Intel/Realtek RTL8852CE/MediaTek MT7902 など）で、Windows 上からネイティブに AirDrop を送受信できるツール。USB 子機/VM/Mac 不要・セキュアブート無効化不要で、Wi-Fi も通常どおり使える（AWDL 併用）。さらに 安卓互传联盟・小米互传・Google Quick Share・華為分享・LocalSend を含む計6種の近距離転送プロトコルを横断中継する。<strong>なぜ急上昇：</strong>作成以来⭐約2.0k（日平均約104★）、当日 trendshift で『#4 Repository of the Day』を獲得＝明確に話題化中。『内蔵 Wi-Fi カードだけで AirDrop の AWDL を喋らせる』発想と手軽さ、実機デモ GIF、多言語 README が後押し。GPL-2.0（消費者ツール利用は問題なし）。</p>\n\n<p><strong>自分が試すなら。</strong>手元で一番効くのは nekodrop——Windows↔iPhone/Android のファイル受け渡しを、追加ハード無しで片付けられるか実機で1往復試す。formal-papers は『AI 生成＋形式検証』の設計（megatheorem での未証明追跡、<code>#print axioms</code> 依存記録）が、将来 AI にコードや証明を書かせるときの信頼設計の参考になる。tui は社内 CLI を1本、宣言的 UI で書き直してネイティブ配布を試す題材に良い。</p>\n\n<p><strong>ひとこと。</strong>信頼（formal-papers）・作り方（tui）・相互運用（nekodrop）。方向は違えど、どれも「これまで壁だった所をソフトウェアで越える」話で、AI 時代らしい3本だった。</p>",
+      "sources": [
+        {
+          "title": "google-deepmind/formal-papers",
+          "url": "https://github.com/google-deepmind/formal-papers"
+        },
+        {
+          "title": "vercel-labs/tui",
+          "url": "https://github.com/vercel-labs/tui"
+        },
+        {
+          "title": "zheznanohana/nekodrop",
+          "url": "https://github.com/zheznanohana/nekodrop"
+        }
+      ]
+    },
     {
       "id": "2026-12-06-claude-code",
       "date": "2026-12-06",
