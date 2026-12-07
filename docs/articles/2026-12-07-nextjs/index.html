@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Server/Client境界とComposition — Server Componentを『import』せず children で Client に渡す『ドーナツ』パターン — デイリー技術深掘り 読み物</title><meta name="description" content="App Router で最も多くの人がつまずくのが Server/Client の境界。『Client の中で Server Component を import できる』は誤解で、やると重いコードや秘密がクライアントへ漏れる／ビルドエラーになる。正解は Server Component を import せず、レンダリング済みの出力を children（prop）として Client の穴にはめ込む interleaving＝通称『ドーナツ』パターン。2つの module graph の仕組みと、境界を越えるもの／越えないものを整理する。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-07-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Server/Client境界とComposition — Server Componentを『import』せず children で Client に渡す『ドーナツ』パターン — デイリー技術深掘り 読み物"><meta property="og:description" content="App Router で最も多くの人がつまずくのが Server/Client の境界。『Client の中で Server Component を import できる』は誤解で、やると重いコードや秘密がクライアントへ漏れる／ビルドエラーになる。正解は Server Component を import せず、レンダリング済みの出力を children（prop）として Client の穴にはめ込む interleaving＝通称『ドーナツ』パターン。2つの module graph の仕組みと、境界を越えるもの／越えないものを整理する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-07-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>Server/Client境界とComposition — Server Componentを『import』せず children で Client に渡す『ドーナツ』パターン</h1> <p class="lede">App Router で最も多くの人がつまずくのが Server/Client の境界。『Client の中で Server Component を import できる』は誤解で、やると重いコードや秘密がクライアントへ漏れる／ビルドエラーになる。正解は Server Component を import せず、レンダリング済みの出力を children（prop）として Client の穴にはめ込む interleaving＝通称『ドーナツ』パターン。2つの module graph の仕組みと、境界を越えるもの／越えないものを整理する。</p> <div class="meta"> <span>📅 2026年12月7日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="1"><p>App Router の土台は「既定が Server Component、インタラクションが要る葉だけ Client Component」。だが実装で最も多い誤解が <strong>「Client Component の中で Server Component を <code>import</code> できる」</strong> という思い込みだ。やると <code>useState</code> を含む重いコードや秘密情報が丸ごとクライアントに漏れる／ビルドエラーになる。正解は、Server Component を <code>import</code> せず <strong>「レンダリング済みの出力」を <code>children</code>（または任意の prop）として渡す</strong>こと。Client Component が穴（スロット）になり、そこに Server の出力をはめ込む——通称<strong>ドーナツ（donut）パターン</strong>だ。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='210' fill='#f8fafc' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='14' font-weight='bold' fill='#0f172a'>ドーナツ：Client の『穴』に Server の出力をはめ込む</text>
+  <rect x='150' y='44' width='300' height='150' rx='14' fill='#fef9c3' stroke='#fde047' stroke-width='2'></rect>
+  <text x='300' y='66' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#854d0e'>Modal（'use client'）= ドーナツ生地</text>
+  <text x='300' y='82' text-anchor='middle' font-size='8.4' fill='#a16207'>useState / onClick などの対話はここ</text>
+  <circle cx='300' cy='134' r='44' fill='#dbeafe' stroke='#60a5fa' stroke-width='2'></circle>
+  <text x='300' y='130' text-anchor='middle' font-size='9.5' font-weight='bold' fill='#1e40af'>Cart（Server）</text>
+  <text x='300' y='144' text-anchor='middle' font-size='8' fill='#1e3a8a'>= 穴に入る『出力』</text>
+  <text x='40' y='120' font-size='9' fill='#334155'>Page(Server)が</text>
+  <text x='40' y='134' font-size='9' fill='#334155'>&lt;Modal&gt;&lt;Cart/&gt;</text>
+  <text x='40' y='148' font-size='9' fill='#334155'>&lt;/Modal&gt; を書く</text>
+  <text x='300' y='204' text-anchor='middle' font-size='8.6' fill='#475569'>Cart は import されず『出力』として渡る → サーバーで描画・client bundle に入らない</text>
+</svg><figcaption>図1：Modal は owner(Page) が差し込んだ children を受け取るだけ。Cart の parent にはなるが import しないので、Cart はサーバーで動き続ける。</figcaption></figure>
+
+<p><strong>仕組み：2つの module graph。</strong>RSC はツリーを server graph と client graph に分ける。server graph は Client Component への「参照」と、渡された props をシリアライズして <strong>RSC Payload</strong> に書き出す。client graph は server graph を import しない——だから Server Component のコードはブラウザに届かない。なお <code>'use client'</code> が付いていても、直接アクセス時は一度サーバーで描画（SSR/prerender）され、ブラウザで hydrate される。「Client＝サーバーで動かない」ではなく「Client＝サーバーでも<strong>ブラウザでも</strong>動く」が正しい。</p>
+
+<p><strong>境界を越える2つのもの。</strong>①<strong>コード</strong>は <code>import</code> で越える（Client が import した物はすべて client bundle に入る）。②<strong>データ</strong>は props で越え、<strong>シリアライズ可能</strong>でなければならない。だから <code>onClick</code> などの関数 prop を Server→Client に渡すと例外になる。例外として <code>'use server'</code> を付けた Server Function は「参照」として越境でき、TypeScript プラグインは prop 名が <code>action</code> か <code>〜Action</code> で終わる関数 prop のみ許可する。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  P["Page (Server)"] --> M["Modal ('use client')"]
+  P --> C["Cart (Server)"]
+  M -. "children として出力を受け取る" .-> C
+  M --> S["client bundle に入るのは Modal だけ"]</pre><figcaption>図2：owner(Page) は Modal と Cart の両方を書くが、Modal は Cart を import しない。bundle に乗るのは Modal のみ。</figcaption></figure>
+
+<p><strong>落とし穴。</strong>(1) Compound component が境界を跨ぐと壊れる。Server が Client を import すると「client 参照」を受け取るため <code>Menu.Item</code> が <code>undefined</code> になり <code>Element type is invalid</code> が出る→静的メンバではなく named export で公開する。(2) Context Provider は <code>'use client'</code> 側で定義し、Server の layout で <code>{children}</code> をラップ。できるだけ深く置くと静的部分の最適化が効く。(3) オブジェクトを丸ごと渡さず、<code>post.likes</code> など使うフィールドだけ渡す（シリアライズコストと情報漏洩を抑える）。(4) 秘密は <code>server-only</code> を import してクライアント混入をビルド時に弾く。</p>
+
+<p><strong>自分が試すなら。</strong>既存の Client Component が重い理由を調べ、対話に関係しない子（データ表示やレイアウト）を <code>children</code> スロット経由の Server Component に押し下げて bundle を削る。Next.js 16 / Cache Components でも RSC のこのモデルは不変なので、学び直す価値が高い基礎だ。</p>
+
+<p><strong>ひとこと。</strong>「Client に Server を入れたい」と思ったら import ではなく穴（children）。これだけ覚えれば、境界まわりのバグの大半は避けられる。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://nextjs.org/docs/app/guides/server-and-client-boundary" target="_blank" rel="noopener noreferrer"> The Server and Client Boundary（公式ガイド） </a> </li><li> <a href="https://nextjs.org/docs/app/building-your-application/rendering/composition-patterns" target="_blank" rel="noopener noreferrer"> Composition Patterns（Rendering） </a> </li><li> <a href="https://nextjs.org/docs/app/api-reference/directives/use-client" target="_blank" rel="noopener noreferrer"> use client ディレクティブ </a> </li><li> <a href="https://nextjs.org/docs/app/guides/data-security" target="_blank" rel="noopener noreferrer"> Data Security — server→client のデータ受け渡し </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
