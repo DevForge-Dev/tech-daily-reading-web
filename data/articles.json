@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-07T04:46:34.932Z",
+  "generatedAt": "2026-12-08T04:47:55.983Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,114 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-08-claude-code",
+      "date": "2026-12-08",
+      "topic": "Claude Code",
+      "title": "v2.1.339 が next 先行で公開 — auto mode は『拒否より確認』へ、/model に Haiku 5.5・Code Mode 拡充",
+      "lede": "最新実験版 v2.1.339 が next タグで前進。auto mode の安全チェック『終了』予告、/model に Haiku 5.5、Code Mode に Remote Control/background/fork。latest/stable は据え置き。",
+      "articleHtml": "<p>背景：Claude Code はほぼ毎週のように小刻みな更新が続くが、通常インストールの既定チャネル（<code>latest</code>）は数日単位でしか動かない。今日時点では npm の dist-tags が <code>next=v2.1.339</code>（2026-12-07 19:41 UTC 公開）に前進した一方、<code>latest</code> は v2.1.337、<code>stable</code> は v2.1.332 のまま。つまり最新の実験版は出たが、普段使いの既定版はまだ据え置きという状態だ（v2.1.338 は npm 公開を確認できず欠番）。</p><figure class='fig'><svg viewBox='0 0 600 170' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='npm dist-tags の各チャネルとバージョン'>\n<rect x='0' y='0' width='600' height='170' fill='#f7faff'/>\n<text x='16' y='26' font-family='sans-serif' font-size='13' font-weight='bold' fill='#1a3b6b'>npm dist-tags（2026-12-08 一次確認）</text>\n<rect x='16' y='40' width='568' height='32' rx='8' fill='#eef2f7' stroke='#c7d2e0'/>\n<text x='28' y='60' font-family='sans-serif' font-size='12' fill='#5a6b82'>stable</text>\n<text x='120' y='60' font-family='monospace' font-size='12' fill='#1a3b6b'>v2.1.332</text>\n<text x='320' y='60' font-family='sans-serif' font-size='11' fill='#8a97a8'>2026-11-24 公開・据え置き</text>\n<rect x='16' y='80' width='568' height='32' rx='8' fill='#eef2f7' stroke='#c7d2e0'/>\n<text x='28' y='100' font-family='sans-serif' font-size='12' fill='#5a6b82'>latest</text>\n<text x='120' y='100' font-family='monospace' font-size='12' fill='#1a3b6b'>v2.1.337</text>\n<text x='320' y='100' font-family='sans-serif' font-size='11' fill='#8a97a8'>既定チャネル・据え置き</text>\n<rect x='16' y='120' width='568' height='34' rx='8' fill='#fff1e6' stroke='#e08a3f' stroke-width='2'/>\n<text x='28' y='141' font-family='sans-serif' font-size='12' font-weight='bold' fill='#b5611f'>next</text>\n<text x='120' y='141' font-family='monospace' font-size='13' font-weight='bold' fill='#b5611f'>v2.1.339</text>\n<text x='320' y='141' font-family='sans-serif' font-size='11' fill='#b5611f'>12-07 19:41 UTC 公開（前進）・338は欠番</text>\n</svg><figcaption>図1：next のみ v2.1.339 へ前進。latest/stable は据え置きで、通常インストールの既定版はまだ上がっていない。</figcaption></figure><h4>何が新しいか</h4><p>v2.1.339 の CHANGELOG（改善10・バグ修正69件を含む大型更新）で最も目を引くのは auto mode 周りだ。「auto mode の組み込み安全チェックが<strong>終了する</strong>」旨の警告が追加され、安全チェックを実行できない場面では、従来の<strong>一律拒否</strong>から<strong>ユーザーに確認する</strong>方向へ挙動が変わった。モデル面では <code>/model</code> に Haiku 5.5 が Bedrock・Vertex・Foundry 向けに追加。Code Mode には Remote Control・<code>/background</code>・<code>/fork</code> が入り、Remote Control セッションでは実行中コマンドの live output が見られるようになった。会話を開始時と別のアカウント/組織で続ける前にはターミナルで確認プロンプトが出る（<code>CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1</code> で無効化可）。配布面では全プラットフォームのバイナリが事前（AOT）コンパイルに変わった。VSCode には suggested tasks・Ctrl+F の Find in chat・セッション名変更も加わった。</p><h4>自分が試すなら</h4><p>既定の latest はまだ v2.1.337 なので、新機能を触るなら next チャネルへ切り替える。複数PJを横断する自分の運用だと、Code Mode の <code>/background</code>・<code>/fork</code> と Remote Control の live output が効きそう。別アカウント確認プロンプトは、複数組織を行き来するときの取り違え事故を防ぐ安全柵として歓迎。</p><h4>注意点</h4><p>別件で、ある開発者が「Claude Code の自動フィードバック下書きがユーザーのトークンを消費している」と主張し、Hacker News で335点を集めた。Anthropic のドキュメントは SendFeedback がツール連続失敗や誤り検知で自動的に下書きを作る挙動自体は認めているが、それがどう課金されるか・何トークン使うかは<strong>未記載</strong>で、トークン消費の主張は<strong>未確認</strong>。下書きはローカル保存で、送信を選ぶまで Anthropic には送られない。気になるなら <code>/config</code> か環境変数 <code>CLAUDE_CODE_SEND_FEEDBACK=0</code> で無効化できる。</p><p><strong>まとめ：</strong>next 先行で auto mode の安全設計が「拒否より確認」へ寄り、Haiku 5.5 追加と Code Mode 強化。latest は据え置き中なので、本番運用はもう少し様子見でよい。</p>",
+      "sources": [
+        {
+          "title": "npm @anthropic-ai/claude-code",
+          "url": "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+        },
+        {
+          "title": "公式 CHANGELOG",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "aiparabellum: What's New (11/30-12/6)",
+          "url": "https://aiparabellum.com/whats-new-in-claude-code-nov-30-dec-6/"
+        },
+        {
+          "title": "labmemo: Claude Code アップデート 2026年12月",
+          "url": "https://labmemo.com/claude-code-updates-2026-12/"
+        },
+        {
+          "title": "Zeniteq: 自動フィードバック下書きの主張",
+          "url": "https://www.zeniteq.com/news/developer-alleges-claude-code-spends-tokens-on-feedback-l95505"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-nextjs",
+      "date": "2026-12-08",
+      "topic": "Next.js",
+      "title": "ネイティブCSSカルーセル — ::scroll-button()/::scroll-marker で JSゼロの前後ボタン＋ドット、Server Componentのまま",
+      "lede": "CSS Overflow 5 の擬似要素で、定番のカルーセルUIが追加JSゼロ・純CSSで成立。App Router では 'use client' 不要・ハイドレーション不要で実装できる。",
+      "articleHtml": "<p>背景：カルーセルは「ほぼ全サイトに要るのに、アクセシブルに作ると最もつらいUI」の筆頭だった。前後ボタンの有効/無効、現在地ドット、キーボード操作、スクリーンリーダー対応を自前JSで積むと数百行になりがちで、App Router でも <code>'use client'</code> なスライダー（embla/keen-slider/swiper 等）に閉じ込めるのが定番だった。</p><h4>何が新しいか</h4><p>CSS Overflow Module Level 5 のカルーセル向け擬似要素が、この定番UIを<strong>純CSS</strong>で成立させる。<code>::scroll-button(left/right)</code> がスクローラに前後ボタンを生成し（端で自動的に <code>:disabled</code>）、プロパティ <code>scroll-marker-group: after</code> がドット群コンテナを、<code>li::scroll-marker</code> が各スライドのドットを生成、<code>:target-current</code> で現在地を塗り分ける。しかもブラウザがボタン/マーカーに<strong>ロール・tab順・tablist相当の状態を自動付与</strong>するため、アクセシビリティの大半を標準実装が肩代わりする。</p><figure class='fig'><svg viewBox='0 0 600 230' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='ネイティブCSSカルーセルの構成'>\n<rect x='0' y='0' width='600' height='230' fill='#f5fbf7'/>\n<text x='16' y='26' font-family='sans-serif' font-size='13' font-weight='bold' fill='#1f6b45'>純CSSカルーセルの構成（擬似要素）</text>\n<rect x='70' y='48' width='460' height='96' rx='10' fill='#ffffff' stroke='#bfe3cf'/>\n<text x='80' y='64' font-family='monospace' font-size='10' fill='#6b7a72'>ul: overflow-x:auto; scroll-snap-type:x mandatory</text>\n<rect x='92' y='74' width='120' height='58' rx='6' fill='#e6f5ec' stroke='#9fd3b4'/>\n<rect x='232' y='74' width='120' height='58' rx='6' fill='#e6f5ec' stroke='#9fd3b4'/>\n<rect x='372' y='74' width='120' height='58' rx='6' fill='#e6f5ec' stroke='#9fd3b4'/>\n<text x='140' y='108' font-family='sans-serif' font-size='11' fill='#1f6b45'>slide</text>\n<text x='280' y='108' font-family='sans-serif' font-size='11' fill='#1f6b45'>slide</text>\n<text x='420' y='108' font-family='sans-serif' font-size='11' fill='#1f6b45'>slide</text>\n<circle cx='34' cy='96' r='18' fill='#1f6b45'/>\n<text x='34' y='101' font-family='sans-serif' font-size='14' fill='#fff' text-anchor='middle'>&#9664;</text>\n<circle cx='566' cy='96' r='18' fill='#1f6b45'/>\n<text x='566' y='101' font-family='sans-serif' font-size='14' fill='#fff' text-anchor='middle'>&#9654;</text>\n<text x='20' y='140' font-family='monospace' font-size='9' fill='#6b7a72'>::scroll-button(left)</text>\n<text x='500' y='140' font-family='monospace' font-size='9' fill='#6b7a72'>(right)</text>\n<circle cx='270' cy='172' r='7' fill='#1f6b45'/>\n<circle cx='300' cy='172' r='7' fill='none' stroke='#9fd3b4' stroke-width='2'/>\n<circle cx='330' cy='172' r='7' fill='none' stroke='#9fd3b4' stroke-width='2'/>\n<text x='300' y='200' font-family='monospace' font-size='10' fill='#6b7a72' text-anchor='middle'>scroll-marker-group: after ＋ li::scroll-marker</text>\n<text x='300' y='216' font-family='sans-serif' font-size='10' fill='#1f6b45' text-anchor='middle'>塗り潰し＝:target-current（現在地）</text>\n</svg><figcaption>図1：スクローラ本体＋前後ボタン＋ドット群。ロール・tab順・tablist相当の状態はブラウザが自動付与する。</figcaption></figure><h4>App Router での効き目</h4><p>肝は <code>'use client'</code> 不要という点。純CSSなので Server Component のまま動き、ハイドレーション不要・JSバンドル増加ゼロで実装できる。擬似要素は生成元要素に紐づくので CSS Modules のハッシュ化クラスでも効く。最小形は次の通り。</p><pre><code>ul { overflow-x:auto; scroll-snap-type:x mandatory; scroll-marker-group:after; }\nli { scroll-snap-align:center; scroll-snap-stop:always; }\nul::scroll-button(left)  { content:\"◄\" / \"前へ\"; }\nul::scroll-button(right) { content:\"►\" / \"次へ\"; }\nli::scroll-marker          { content: attr(data-acc-name); }\nli::scroll-marker:target-current { background: currentColor; }</code></pre><h4>注意点・落とし穴</h4><p>対応状況は Chrome/Edge 135+ と Safari 19+ がフル、Firefox はフラグ裏で部分対応、MDN ステータスは依然 Limited availability（Baseline未達）。本番では必ず <code>@supports</code> で囲い「ボタン/ドットが無くても素でスクロールでき、中身が全部読める」ことを担保する＝プログレッシブ・エンハンスメント前提にする。ボタンもマーカーも <code>content</code> が <code>none</code> だと<strong>そもそも生成されない</strong>（打ち間違いではなく仕様）。マーカーの <code>content:\"\"</code>（空文字）は WCAG 4.1.2 違反になるので <code>attr(data-acc-name)</code> 等で必ずアクセシブル名を与える。ボタンの alt は <code>content:\"►\" / \"Next\"</code> の2引数形式（表示字 / 読み上げ名）で付ける。<code>prefers-reduced-motion: reduce</code> では <code>scroll-behavior: auto</code> に戻す（多くのサンプルが忘れがち）。</p><p><strong>まとめ：</strong>「新ブラウザは純CSSカルーセル／古い環境は素スクロール」の割り切りが現実解。既存の 'use client' スライダーを置き換えれば、JSバンドルとハイドレーションコストを丸ごと削れる。</p>",
+      "sources": [
+        {
+          "title": "Chrome for Developers — Carousels with CSS",
+          "url": "https://developer.chrome.com/blog/carousels-with-css"
+        },
+        {
+          "title": "MDN — Creating CSS carousels",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Overflow/Carousels"
+        },
+        {
+          "title": "MDN — ::scroll-button()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/::scroll-button"
+        },
+        {
+          "title": "MDN — scroll-marker-group",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-marker-group"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-flutter",
+      "date": "2026-12-08",
+      "topic": "Flutter",
+      "title": "Flutter 3.50 で Material/Cupertino が正式 deprecated — 独立パッケージ material_ui/cupertino_ui へ、移行は dart fix 一発",
+      "lede": "SDK内蔵のMaterial/Cupertinoが独立パッケージ(1.0.0・週次リリース)に切り出され3.50で正式deprecated。移行は dart fix --apply --code=migrate_design_widgets。",
+      "articleHtml": "<p>背景：Flutter の Material/Cupertino ウィジェットは長らく SDK 内蔵で、widget の更新・修正・新コンポーネント追加が四半期ごとの SDK リリースに縛られていた。この縛りを外すのが今回の decoupling だ。</p><h4>何が新しいか</h4><p>Flutter 3.50 で <code>package:flutter/material.dart</code>・<code>package:flutter/cupertino.dart</code> が<strong>正式 deprecated</strong> になり、独立パッケージ <code>material_ui</code>／<code>cupertino_ui</code>（pub.dev・1.0.0）として切り出された。opt-in は 3.47 から、コードは 3.44 で凍結済み（1.0.0 は凍結コードと一致）。狙いはデザインライブラリを engine/framework から分離して<strong>独立リリース（週次予定）</strong>とし、<code>flutter/packages</code> 経由でコミュニティ貢献を速め、スタイル中立なコアウィジェット catalog の土台を作ること。現況の版は stable 3.50.2（Dart 3.14.2）・beta 3.51.0-0.3.pre で 12/06 から据え置き、次の節目は Dart 3.15 を載せた 3.51.0 の beta→stable 昇格。</p><figure class='fig'><pre class='mermaid'>flowchart LR\n  A[\"package:flutter/material.dart（内蔵・3.50でdeprecated）\"] --> B[\"dart fix --apply --code=migrate_design_widgets\"]\n  B --> C[\"package:material_ui/material_ui.dart（独立1.0.0・週次リリース）\"]\n  A -. \"flutter_localizations と同時importで ambiguous_import\" .-> E[\"show GlobalWidgetsLocalizations で制限\"]\n</pre><figcaption>図1：内蔵Materialから独立material_uiパッケージへの移行経路と、localizationの衝突回避。</figcaption></figure><h4>移行手順</h4><p>推奨は自動移行の <code>dart fix --apply --code=migrate_design_widgets</code> で import を一括書き換えること。pubspec 未更新なら <code>flutter pub add material_ui</code> / <code>flutter pub add cupertino_ui</code>。手動なら import を <code>package:material_ui/material_ui.dart</code>・<code>package:cupertino_ui/cupertino_ui.dart</code> へ。パッケージ作者にとっては破壊的変更＝メジャーバージョン上げ扱いになる。</p><h4>注意点・落とし穴</h4><p><code>flutter_localizations</code> が deprecated な <code>GlobalMaterialLocalizations</code>/<code>GlobalCupertinoLocalizations</code> を export し続けるため、同時 import で <code>ambiguous_import</code> が出る。<code>show GlobalWidgetsLocalizations</code> で制限し、delegate は <code>GlobalMaterialLocalizations.delegates</code> に差し替える。旧ライブラリ依存の pkg が残るなら <code>MaterialApp.builder</code> の <code>MaterialUiCompatibilityBridge</code> でブリッジする（theme/localization のみ伝播、公開APIの型不一致は不可）。3.50 の <code>flutter gen-l10n</code> はまだ deprecated delegate を生成する（Issue 191072 / PR 194500 待ち）。</p><h4>その他の注目</h4><p>状態管理では Riverpod 3.0（<code>riverpod</code> 3.5.0）が API 大統一の節目に。<code>AutoDisposeNotifier</code>/<code>FamilyNotifier</code> が <code>Notifier</code> に、各種 Ref が <code>Ref</code> に集約され、失敗 provider の自動リトライ（指数バックオフ・既定最大10回・200ms〜6.4s）やオフライン永続化・mutations（ともに実験）を追加。アニメーションは <code>AnimatedList</code>/<code>SliverAnimatedList</code> が <code>GlobalKey&lt;AnimatedListState&gt;</code> 経由の <code>insertItem</code>/<code>removeItem</code> 明示呼び出しで行の挿入/削除を演出（データ差し替えだけでは動かない）。配布サイズは <code>--analyze-size</code>＋DevTools App size tool で計測し、<code>--split-debug-info</code> でコードサイズを大幅に削減できる。</p><p><strong>まとめ：</strong>UI ライブラリの独立は「widget 修正が SDK リリースを待たずに届く」未来への布石。既存アプリは dart fix で粛々と移行しつつ、localization の ambiguous_import だけ要注意。</p>",
+      "sources": [
+        {
+          "title": "Migrate to standalone material_ui and cupertino_ui",
+          "url": "https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui"
+        },
+        {
+          "title": "releases_macos.json（公式）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        },
+        {
+          "title": "What's new in Riverpod 3.0",
+          "url": "https://riverpod.dev/docs/whats_new"
+        },
+        {
+          "title": "AnimatedList class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/widgets/AnimatedList-class.html"
+        },
+        {
+          "title": "Measuring your app's size",
+          "url": "https://docs.flutter.dev/perf/app-size"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-github-trending",
+      "date": "2026-12-08",
+      "topic": "GitHub Trending",
+      "title": "12/8の話題リポジトリ — AI生成ブラウザゲームで学ぶ・AIエージェント向け逆コンパイル・探索なし極小チェスTransformer",
+      "lede": "今日のモメンタム3本は『AIに生成/推論を肩代わりさせて手作業を省く』が共通項。学習・RE・ゲームAIとドメインは違えど、自動化の矛先が多彩。",
+      "articleHtml": "<p>今日モメンタムで急上昇した3本は、学習コンテンツ生成・リバースエンジニアリング・ゲームAIとドメインはバラバラだが、いずれも「AI に生成/推論を肩代わりさせて人の手作業を省く」方向で一致している。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='今日の3本：課題と機能の対応'>\n<rect x='0' y='0' width='600' height='210' fill='#f3fbf5'/>\n<text x='16' y='24' font-family='sans-serif' font-size='13' font-weight='bold' fill='#1a7f37'>今日の3本：解決したい課題 → 提供する機能</text>\n<line x1='200' y1='36' x2='200' y2='200' stroke='#cdeccf'/>\n<line x1='400' y1='36' x2='400' y2='200' stroke='#cdeccf'/>\n<line x1='16' y1='36' x2='584' y2='36' stroke='#cdeccf'/>\n<line x1='16' y1='92' x2='584' y2='92' stroke='#cdeccf'/>\n<line x1='16' y1='148' x2='584' y2='148' stroke='#cdeccf'/>\n<text x='24' y='30' font-family='sans-serif' font-size='10' fill='#5a6b61'>リポジトリ</text>\n<text x='208' y='30' font-family='sans-serif' font-size='10' fill='#5a6b61'>解決したい課題</text>\n<text x='408' y='30' font-family='sans-serif' font-size='10' fill='#5a6b61'>提供する機能</text>\n<text x='24' y='66' font-family='monospace' font-size='11' font-weight='bold' fill='#1a7f37'>Game-Anything</text>\n<text x='24' y='82' font-family='sans-serif' font-size='9' fill='#8a97a8'>JS ⭐約2.3k</text>\n<text x='208' y='70' font-family='sans-serif' font-size='11' fill='#2b3b31'>座学が続かない/定着しない</text>\n<text x='408' y='70' font-family='sans-serif' font-size='11' fill='#2b3b31'>入力→遊べる学習ゲーム生成</text>\n<text x='24' y='122' font-family='monospace' font-size='11' font-weight='bold' fill='#1a7f37'>zword</text>\n<text x='24' y='138' font-family='sans-serif' font-size='9' fill='#8a97a8'>Rust ⭐約358</text>\n<text x='208' y='126' font-family='sans-serif' font-size='11' fill='#2b3b31'>AIのRE結果が幻覚しがち</text>\n<text x='408' y='126' font-family='sans-serif' font-size='11' fill='#2b3b31'>全回答を元バイト列で裏付け</text>\n<text x='24' y='178' font-family='monospace' font-size='11' font-weight='bold' fill='#1a7f37'>pawn</text>\n<text x='24' y='194' font-family='sans-serif' font-size='9' fill='#8a97a8'>Python ⭐約289</text>\n<text x='208' y='182' font-family='sans-serif' font-size='11' fill='#2b3b31'>強いAIは巨大モデル依存</text>\n<text x='408' y='182' font-family='sans-serif' font-size='11' fill='#2b3b31'>0.94M・探索なしで指す</text>\n</svg><figcaption>図1：3本とも「AIに生成/推論を肩代わりさせて手作業を省く」で一致。課題と機能の対応。</figcaption></figure><h4>HKUDS/Game-Anything（JavaScript・⭐約2.3k）</h4><p><strong>解決したい課題：</strong>座学やドキュメントだけでは学習が続かず定着しにくい。かといってトピックごとにインタラクティブな教材を人手で作るのは重い。<strong>提供する機能：</strong>学びたいトピックを入力すると、AI がその場でプレイ可能なブラウザゲームを生成し、遊びながら学べる agentic な edtech プロジェクト。作成約2日で⭐約2,301（日平均約1,291★）と本日最速級の急伸。LightRAG 等で知られる香港大 HKUDS（Data Intelligence Lab）の新作という信頼性が拡散を後押しした。MIT。</p><h4>sai2fast/zword（Rust・⭐約358）</h4><p><strong>解決したい課題：</strong>AI エージェントにバイナリ解析をさせると、結果を幻覚（根拠のない推測）しがちで信用できない。<strong>提供する機能：</strong>バイナリ全体を数秒で逆コンパイルし、<strong>すべての回答を元バイト列で裏付ける</strong>「AI エージェント向け RE エンジン」（Rust製）。エージェント運用前提・whole-binary・根拠提示という設計が、純粋なデコンパイラとは別角度で刺さった。作成当日(12-07)に⭐約358（Apache-2.0、ごく初期＝要検証）。</p><h4>d3xvn/pawn（Python・⭐約289）</h4><p><strong>解決したい課題：</strong>強いチェスAIは巨大な探索木や大規模モデルに頼りがちで、小さなモデルがどこまで指せるかは直感に反する。<strong>提供する機能：</strong>探索を一切使わず（純粋な順伝播のみ）指し手を決める、わずか 0.94M パラメータの超小型チェス用 Transformer。DeepMind のチェスパズルベンチで 74.6% を記録。「小さく作る」潮流の実例として話題化。作成約1.5日で⭐約289（MIT）。</p><p><strong>まとめ：</strong>自分が試すなら、まず Game-Anything で「自分用の学習ゲーム」を1つ生成してみるのが手軽。zword は RE をエージェントに任せる実験として、根拠提示の精度を小さなバイナリで確かめてみたい。いずれも新規ゆえ実体はごく初期＝要検証。</p>",
+      "sources": [
+        {
+          "title": "HKUDS/Game-Anything",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        },
+        {
+          "title": "sai2fast/zword",
+          "url": "https://github.com/sai2fast/zword"
+        },
+        {
+          "title": "d3xvn/pawn",
+          "url": "https://github.com/d3xvn/pawn"
+        }
+      ]
+    },
     {
       "id": "2026-12-07-claude-code",
       "date": "2026-12-07",
