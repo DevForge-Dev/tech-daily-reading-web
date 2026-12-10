@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-08T04:47:55.983Z",
+  "generatedAt": "2026-12-10T04:46:08.012Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,102 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-10-claude-code",
+      "date": "2026-12-10",
+      "topic": "Claude Code",
+      "title": "v2.1.341 が2日連続の新版 — ただし latest は据え置き。v2.1.340 の破壊的変更(全mv確認・auto modeのMCPブロック)が夜間自動実行を直撃",
+      "lede": "next チャネルだけが先行し、通常インストールの既定(latest)はまだ上がらない。注目は一つ前の v2.1.340 の破壊的2点。",
+      "articleHtml": "<p>npm レジストリの dist-tags を一次確認すると、<strong>next=v2.1.341</strong>(2026-12-09 18:20 UTC 公開)に前進していた。前日公開の v2.1.340(12/8)に続き2日連続の新版だが、通常インストールの既定チャネルである <strong>latest は v2.1.337</strong>、安定版 <strong>stable は v2.1.332</strong> のまま据え置きで、公開版の公式 CHANGELOG も本日時点では v2.1.340 までしか掲載されていない(341 の詳細は未掲載)。つまり「新版は出ているが、普通に入れても上がらない」状態だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='182' rx='10' fill='#f0fff4' stroke='#3fb950' stroke-width='1.5'/>\n  <text x='24' y='34' font-size='14' font-weight='700' fill='#1a7f37'>npm dist-tags(12/10 一次確認)</text>\n  <line x1='24' y1='46' x2='576' y2='46' stroke='#3fb950' stroke-opacity='0.4'/>\n  <text x='24' y='78' font-size='13' fill='#24292f'>next</text>\n  <rect x='120' y='64' width='300' height='20' rx='4' fill='#3fb950'/>\n  <text x='132' y='79' font-size='12' fill='#fff' font-weight='700'>v2.1.341</text>\n  <text x='430' y='78' font-size='11' fill='#57606a'>12/09 18:20 UTC 公開・先行</text>\n  <text x='24' y='116' font-size='13' fill='#24292f'>latest</text>\n  <rect x='120' y='102' width='210' height='20' rx='4' fill='#94d3a2'/>\n  <text x='132' y='117' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.337</text>\n  <text x='430' y='116' font-size='11' fill='#57606a'>既定・据え置き(12/04)</text>\n  <text x='24' y='154' font-size='13' fill='#24292f'>stable</text>\n  <rect x='120' y='140' width='150' height='20' rx='4' fill='#c7ecd0'/>\n  <text x='132' y='155' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.332</text>\n  <text x='430' y='154' font-size='11' fill='#57606a'>安定版・据え置き(11/24)</text>\n</svg><figcaption>図1：3チャネルが乖離。next だけが先行し、既定の latest とは5版差。</figcaption></figure>\n\n<p>本題はむしろ一つ前の <strong>v2.1.340</strong>(改善9・修正44を含む大型更新)の破壊的変更だ。(1) <strong>accept edits モードが全ての <code>mv</code> を確認</strong>するようになり、ヘッドレス/バックグラウンド/スケジュール実行では <code>Bash(mv *)</code> などの許可ルールが無いと移動が止まる。(2) <strong>auto mode が、安全チェックでフラグした MCP サーバーのブラウザ/シミュレータ操作(Playwright のクリック等)を、許可ルールがあってもブロック</strong>するようになった。加えて管理者が組織の effort を固定できる <code>lockedEffortLevel</code>、Vertex AI 利用の Enterprise 組織向け <code>/login</code> Google サインイン、Gateway の監査強化(IP/User-Agent 記録)が入り、プロジェクト/プラグイン由来のスキル・コマンド・エージェントは<strong>フロントマターが 64KB を超えると読み込まれなくなった</strong>(<code>/status</code> に該当ファイル名が出る)。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"accept edits で mv 実行\"] --> B{\"Bash(mv *) 許可ルールあり?\"}\n  B -->|\"なし\"| C[\"拒否・permission_denials に記録・ファイルは不変\"]\n  B -->|\"あり\"| D[\"mv 実行\"]\n  A2[\"cp は?\"] --> E[\"許可なしでも実行される\"]</pre><figcaption>図2：クラスメソッドが <code>claude -p</code> で実機検証した mv/cp の許可挙動。</figcaption></figure>\n\n<p><strong>自分の使いどころ</strong>：このタスク自身がスケジュール実行なので、まさに直撃する変更だ。クラスメソッド DevelopersIO の検証では、許可なしの <code>mv</code> は拒否されて <code>permission_denials</code> に記録されファイルは変わらず、<code>--allowedTools \"Bash(mv *)\"</code> を付けると実行、<code>cp</code> は許可なしでも実行された。夜間の自動実行で accept edits を使っているなら、アップデート前に <code>Bash(mv *)</code> 等の許可ルールを足しておくのが安全。<strong>落とし穴</strong>は 64KB のフロントマター上限で、肥大化したスキルが黙って読み込まれなくなる点。</p>\n\n<p><strong>ひとこと</strong>：導入側の数字も出ている。Anthropic 公式のマネーフォワード事例では、エンジニアの80%が導入・生成コードの受け入れ率90%超、API エンドポイント実装が約2日→約5時間に短縮と報告された。破壊的変更の対応コストは、こうした定着の裏返しでもある。</p>",
+      "sources": [
+        {
+          "title": "npm @anthropic-ai/claude-code(dist-tags 一次確認)",
+          "url": "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+        },
+        {
+          "title": "Claude Code 公式 CHANGELOG",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "クラスメソッド DevelopersIO — v2.1.340 の主要アップデート",
+          "url": "https://dev.classmethod.jp/articles/20261209-cc-updates-v2-1-340/"
+        },
+        {
+          "title": "Anthropic 公式事例 — マネーフォワード",
+          "url": "https://claude.com/ja/customers/money-forward"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-nextjs",
+      "date": "2026-12-10",
+      "topic": "Next.js",
+      "title": "React Hook Form + Zod + Server Actions で型安全フォーム — 「クライアント検証=UX、サーバー検証=セキュリティ」とZodスキーマ1本の共有",
+      "lede": "公式ミニマル派と RHF ハイブリッド派。二重定義をなくす鍵は、クライアントとサーバーで共有する単一 Zod スキーマ。",
+      "articleHtml": "<p>App Router 時代のフォームには二つの流派がある。(1) ネイティブ <code>&lt;form action&gt;</code> + Server Actions + <code>useActionState</code> だけで完結させる<strong>公式ミニマル派</strong>、(2) クライアント UX は React Hook Form(RHF)に任せ、変更と最終バリデーションは Server Action が担う<strong>ハイブリッド派</strong>。公式は (1) を推すが、リアルタイム検証・<code>fieldArray</code>・依存フィールド・巨大フォームでは RHF の制御力が要る。2026 年時点では RHF は v7系、<code>@hookform/resolvers</code> は v7系、Zod は v4 が標準で、<code>standardSchemaResolver</code> により Zod/Valibot/ArkType を同じ API で差し替えられるようになったのが新しい。</p>\n\n<p>設計の芯は <strong>「クライアント検証は UX、サーバー検証はセキュリティ」</strong>と割り切り、<strong>Zod スキーマ1本をクライアント/サーバーで共有</strong>して二重定義をなくすこと。ただしスキーマには秘密情報や DB を要する規則(ユニーク制約など)を入れず、サーバー専用ラッパーに分離する。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 220' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='210' y='14' width='180' height='40' rx='8' fill='#eef2ff' stroke='#3b5bdb' stroke-width='1.5'/>\n  <text x='300' y='39' font-size='13' font-weight='700' fill='#2b3f9e' text-anchor='middle'>schema.ts(Zod 1本)</text>\n  <line x1='240' y1='54' x2='150' y2='96' stroke='#3b5bdb' stroke-opacity='0.5'/>\n  <line x1='360' y1='54' x2='450' y2='96' stroke='#3b5bdb' stroke-opacity='0.5'/>\n  <rect x='30' y='96' width='240' height='104' rx='8' fill='#f8f9ff' stroke='#748ffc'/>\n  <text x='150' y='120' font-size='13' font-weight='700' fill='#2b3f9e' text-anchor='middle'>クライアント = UX</text>\n  <text x='150' y='144' font-size='11' fill='#444' text-anchor='middle'>zodResolver / mode:onBlur</text>\n  <text x='150' y='164' font-size='11' fill='#444' text-anchor='middle'>即時フィードバック</text>\n  <text x='150' y='186' font-size='10.5' fill='#c92a2a' text-anchor='middle'>※セキュリティ境界ではない</text>\n  <rect x='330' y='96' width='240' height='104' rx='8' fill='#fff5f5' stroke='#ff8787'/>\n  <text x='450' y='120' font-size='13' font-weight='700' fill='#c92a2a' text-anchor='middle'>サーバー = セキュリティ</text>\n  <text x='450' y='144' font-size='11' fill='#444' text-anchor='middle'>FormData を信頼しない</text>\n  <text x='450' y='164' font-size='11' fill='#444' text-anchor='middle'>String() 正規化 → safeParse</text>\n  <text x='450' y='186' font-size='10.5' fill='#2b8a3e' text-anchor='middle'>最終防衛線</text>\n</svg><figcaption>図1：1本のスキーマを両側で import。役割は UX とセキュリティに分ける。</figcaption></figure>\n\n<p><strong>仕組み</strong>：クライアントは <code>useForm({ resolver: zodResolver(schema), mode: 'onBlur' })</code>。サーバーは <code>FormData</code> を信頼せず各フィールドを <code>String(...)</code> で正規化してから <code>safeParse()</code> し、失敗時は Zod の issue を<strong>安定した自前形 <code>{ fieldErrors, formError }</code> に正規化</strong>して返す(生の ZodError をそのまま返さない)。返ってきた結果は <code>useEffect</code> で監視し、各項目を <code>form.setError(name, { type: 'server', message })</code>、全体エラーを <code>form.setError('root', ...)</code> に差し戻す。</p>\n\n<pre><code>// actions.ts\n'use server';\nimport { profileSchema } from './schema';\nexport async function updateProfile(_prev, fd) {\n  const parsed = profileSchema.safeParse({\n    name: String(fd.get('name') ?? ''),\n    email: String(fd.get('email') ?? ''),\n    age: Number(fd.get('age')),\n  });\n  if (!parsed.success) {\n    const flat = parsed.error.flatten();\n    const fieldErrors = Object.fromEntries(\n      Object.entries(flat.fieldErrors).map(([k, v]) =&gt; [k, v?.[0] ?? '']));\n    return { ok: false, fieldErrors };\n  }\n  // サーバー専用規則(ユニーク等)＋DB書き込み\n  return { ok: true };\n}</code></pre>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"入力(onBlur でクライアント検証)\"] --> B[\"handleSubmit 成功\"]\n  B --> C[\"startTransition で action 呼び出し\"]\n  C --> D[\"Server Action: safeParse\"]\n  D -->|\"失敗\"| E[\"正規化エラーを setError に差し戻す\"]\n  D -->|\"成功\"| F[\"DB 書き込み・revalidate\"]</pre><figcaption>図2：ハイブリッド構成の送信フロー。startTransition で包むのが要。</figcaption></figure>\n\n<p><strong>落とし穴</strong>：<code>handleSubmit</code> を使う構成では <code>&lt;form action&gt;</code> 属性は使わず、サーバー呼び出しを <code>startTransition</code> で包む(包まないと「アクション外での dispatch」エラーになり <code>isPending</code> も動かない)。<code>.default()</code> を持つフィールドは入力型 optional・出力型 required でジェネリクスが衝突するので、ジェネリクスを省くか3つ全部指定する。数値は <code>register('age', { valueAsNumber: true })</code>。ファイルは Server Action 経由で上げず署名付き URL へ直接。重複チェックは打鍵ごとに走らせずデバウンス。エラー時に入力値をクリアしない。</p>\n\n<p><strong>ひとこと</strong>：no-JS 耐性やプログレッシブエンハンスメントが要るなら公式ミニマル、リッチな UX が要るなら RHF ハイブリッド。どちらでも Zod スキーマ1本の共有が土台になる。</p>",
+      "sources": [
+        {
+          "title": "Next.js 公式 — Forms ガイド",
+          "url": "https://nextjs.org/docs/app/guides/forms"
+        },
+        {
+          "title": "Next.js 公式 — Server Actions ガイド",
+          "url": "https://nextjs.org/docs/app/guides/server-actions"
+        },
+        {
+          "title": "@hookform/resolvers README",
+          "url": "https://github.com/react-hook-form/resolvers"
+        },
+        {
+          "title": "Next.js App Router Forms in 2026(RHF + Zod + Server Actions)",
+          "url": "https://samioda.com/en/blog/nextjs-forms-react-hook-form-zod-server-actions"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-flutter",
+      "date": "2026-12-10",
+      "topic": "Flutter",
+      "title": "Flutter 3.50 で native interop が正式 stable — FFIgen(ObjC)＋JNIgen(Java/Kotlin)でプラットフォームチャネルを介さず直接・同期・isolate から native 呼び出し",
+      "lede": "複数年がかりの取り組みが production readiness に到達。method channel の非同期往復と決別する。",
+      "articleHtml": "<p>版番号は 12/06 以降据え置きで、公式 <code>releases_macos.json</code> の実体では stable <strong>3.50.2 / Dart 3.14.2</strong>(2026-12-04)、beta <strong>3.51.0-0.3.pre / Dart 3.15.0</strong>(2026-12-02)。次の節目は Dart 3.15 を載せた 3.51.0 の beta→stable 昇格だ。そのうえで本日の目玉は <strong>native interop の stable 化</strong>——複数年がかりの取り組みが「production readiness に到達」と公式が宣言した。</p>\n\n<p>具体的には、<strong>FFIgen</strong> が従来の C に加えて <strong>Objective-C バインディング生成が stable</strong> になり、<strong>JNIgen</strong> が <strong>Java/Kotlin</strong>(Android システム API ＋独自ライブラリ)を stable でバインドできるようになった。生成されたバインディングは<strong>プラットフォームチャネルのメッセージ渡しをスキップ</strong>して native を直接呼ぶため、Dart から<strong>同期的に、あるいはバックグラウンド isolate から</strong> native コードを呼べる。従来の method channel の非同期往復とは対照的だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <text x='20' y='26' font-size='12.5' font-weight='700' fill='#b35900'>従来: method channel</text>\n  <rect x='20' y='36' width='120' height='34' rx='6' fill='#fff4e6' stroke='#f08c00'/>\n  <text x='80' y='58' font-size='11' fill='#444' text-anchor='middle'>Dart</text>\n  <rect x='440' y='36' width='120' height='34' rx='6' fill='#fff4e6' stroke='#f08c00'/>\n  <text x='500' y='58' font-size='11' fill='#444' text-anchor='middle'>native</text>\n  <line x1='140' y1='47' x2='440' y2='47' stroke='#f08c00' stroke-dasharray='4 3'/>\n  <text x='290' y='42' font-size='10' fill='#b35900' text-anchor='middle'>非同期メッセージ(往)</text>\n  <line x1='440' y1='60' x2='140' y2='60' stroke='#f08c00' stroke-dasharray='4 3'/>\n  <text x='290' y='74' font-size='10' fill='#b35900' text-anchor='middle'>非同期メッセージ(復)</text>\n  <line x1='20' y1='96' x2='580' y2='96' stroke='#ddd'/>\n  <text x='20' y='124' font-size='12.5' font-weight='700' fill='#1a7f37'>新: native interop(FFIgen/JNIgen)</text>\n  <rect x='20' y='134' width='120' height='34' rx='6' fill='#ebfbee' stroke='#2f9e44'/>\n  <text x='80' y='156' font-size='11' fill='#444' text-anchor='middle'>Dart / isolate</text>\n  <rect x='440' y='134' width='120' height='34' rx='6' fill='#ebfbee' stroke='#2f9e44'/>\n  <text x='500' y='156' font-size='11' fill='#444' text-anchor='middle'>native</text>\n  <line x1='140' y1='151' x2='440' y2='151' stroke='#2f9e44' stroke-width='2'/>\n  <text x='290' y='146' font-size='10.5' fill='#1a7f37' text-anchor='middle'>直接呼び出し(同期可)</text>\n  <text x='300' y='194' font-size='10.5' fill='#666' text-anchor='middle'>チャネルのメッセージ渡しをスキップ</text>\n</svg><figcaption>図1：method channel の非同期往復に対し、生成バインディングは native を直接・同期で呼ぶ。</figcaption></figure>\n\n<p>一方 <strong>Pigeon の native interop モードは preview</strong> にとどまる。これは FFIgen/JNIgen の両ジェネレータを使って型安全バインディングを生成し、iOS/macOS/Android でデータ変換と native ライフタイムを自動処理するものだが、stable はあくまで FFIgen(ObjC)/JNIgen であって Pigeon モードは別枠だ。どこまでが production ready かを取り違えないようにしたい。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='142' rx='10' fill='#f8fafc' stroke='#cbd5e1'/>\n  <text x='300' y='30' font-size='13' font-weight='700' fill='#334155' text-anchor='middle'>3.50 interop の成熟度</text>\n  <rect x='40' y='48' width='240' height='80' rx='8' fill='#ebfbee' stroke='#2f9e44'/>\n  <text x='160' y='74' font-size='12.5' font-weight='700' fill='#1a7f37' text-anchor='middle'>stable</text>\n  <text x='160' y='98' font-size='11' fill='#333' text-anchor='middle'>FFIgen(C / Objective-C)</text>\n  <text x='160' y='116' font-size='11' fill='#333' text-anchor='middle'>JNIgen(Java / Kotlin)</text>\n  <rect x='320' y='48' width='240' height='80' rx='8' fill='#fff9db' stroke='#f59f00'/>\n  <text x='440' y='74' font-size='12.5' font-weight='700' fill='#b35900' text-anchor='middle'>preview</text>\n  <text x='440' y='98' font-size='11' fill='#333' text-anchor='middle'>Pigeon の native interop モード</text>\n  <text x='440' y='116' font-size='11' fill='#333' text-anchor='middle'>(型安全バインディング自動生成)</text>\n</svg><figcaption>図2：stable はジェネレータ本体。Pigeon モードはまだ preview。</figcaption></figure>\n\n<p><strong>自分が試すなら</strong>：高頻度・同期が要る native 呼び出し(センサー、暗号処理、既存の C/ObjC/Kotlin ライブラリ)を method channel から移行する候補になる。isolate から直接呼べるので重い native 処理で UI スレッドを塞がない。周辺では <strong>WebAssembly</strong> が Safari 26.2+/Firefox 147+ で重い widget ベンチの fps を JS 比2倍超に伸ばし、Chrome/Edge 137+ は既定で Wasm。WebParagraph preview で CanvasKit のダウンロードが 5.46MB→約3.75MB に縮んだのも地味に効く。</p>\n\n<p><strong>ひとこと</strong>：「動きの質」側では Material 3 Expressive の spring 物理モーション(<code>motor</code> パッケージ)も要注目だが、本体の対応 issue #184932 はまだ調査段階。まずは interop の stable 化が今月の本命だ。詳細は <code>docs.flutter.dev/interop</code>。</p>",
+      "sources": [
+        {
+          "title": "What's new in Flutter 3.50(flutter.dev)",
+          "url": "https://flutter.dev/blog/whats-new-in-flutter-3-50"
+        },
+        {
+          "title": "Flutter interop docs(docs.flutter.dev)",
+          "url": "https://docs.flutter.dev/interop"
+        },
+        {
+          "title": "releases_macos.json(storage.googleapis.com)",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-github-trending",
+      "date": "2026-12-10",
+      "topic": "GitHub Trending",
+      "title": "12/10の話題リポジトリ — Blackwell特化ローカル推論・ミニマルAIエージェント・シークレット統合管理",
+      "lede": "AIエージェントを本番で動かす3層(推論エンジン／ハーネス／鍵管理)が同日に急上昇した。",
+      "articleHtml": "<p>今日の話題を貫くのは「AI エージェントを実運用するための足回り」だ。モデルを速く安く回す<strong>ローカル推論エンジン</strong>、過度な足場を組まない<strong>ミニマルなハーネス</strong>、そしてエージェントに持たせる<strong>鍵の統合管理</strong>——3本がそれぞれ別のレイヤを埋めている。順に見ていく。</p>\n\n<h4>jesdga95/basalt(C++・⭐約4.6k)</h4>\n<p><strong>解決したい課題</strong>：クラウド LLM API の課金とレイテンシ。手元の GPU で速く推論したいが、最新世代 GPU に最適化された軽量ランタイムが少ない。<br>\n<strong>提供する機能</strong>：NVIDIA Blackwell(50xx/B100系)向けにカーネルを最適化したローカル LLM 推論エンジン。C++ 実装で軽量・組み込みやすく、ローカル推論でクラウド課金を回避する方向性。<br>\n<strong>なぜ今急上昇</strong>：GitStock の 12/8 日次で総★約4.6k に当日 +616＝増加率≈13%。『Blackwell 最適化』という旬のテーマで複数のモメンタム系トラッカーが同時に捕捉した、率主軸の純然たる新星。</p>\n\n<h4>microsoft/FreeHand(Python・⭐約7.6k)</h4>\n<p><strong>解決したい課題</strong>：AI エージェントのハーネスが足場(scaffold)を作り込みすぎて複雑化し、モデル本来の判断を縛ってしまう。<br>\n<strong>提供する機能</strong>：判断をモデルに委ねる思想のミニマルなエージェント・ハーネス。Microsoft 製で実装リファレンスとして堅い。<br>\n<strong>なぜ今急上昇</strong>：repocharts の『本日のスター増加』上位に総★約7.6k・+2.5k 規模で登場。『過度な足場を組まずモデルに任せる』設計思想と、MS 発という信頼性が話題を呼んだ。</p>\n\n<h4>Infisical/infisical(TypeScript・⭐約32.5k)</h4>\n<p><strong>解決したい課題</strong>：複数プロジェクト横断の鍵・トークンが散在し、OAuth トークンの暗号化やエージェント権限の一元管理が難しい。<br>\n<strong>提供する機能</strong>：シークレット・証明書・アクセス(＋AI エージェント権限)を一元管理する OSS 基盤。セルフホスト可で RLS 文化とも相性が良い。<br>\n<strong>なぜ今急上昇</strong>：note.com(12/7)・github-trending-dev(12/8)など複数トラッカーで連日上位、当日でも +500〜700 規模の安定した伸び。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 230' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='222' rx='10' fill='#f0fff4' stroke='#3fb950'/>\n  <line x1='200' y1='40' x2='200' y2='222' stroke='#3fb950' stroke-opacity='0.3'/>\n  <line x1='400' y1='40' x2='400' y2='222' stroke='#3fb950' stroke-opacity='0.3'/>\n  <line x1='12' y1='40' x2='588' y2='40' stroke='#3fb950' stroke-opacity='0.5'/>\n  <text x='102' y='30' font-size='12' font-weight='700' fill='#1a7f37' text-anchor='middle'>リポジトリ</text>\n  <text x='300' y='30' font-size='12' font-weight='700' fill='#1a7f37' text-anchor='middle'>解決したい課題</text>\n  <text x='494' y='30' font-size='12' font-weight='700' fill='#1a7f37' text-anchor='middle'>提供する機能</text>\n  <text x='102' y='78' font-size='11' font-weight='700' fill='#24292f' text-anchor='middle'>basalt</text>\n  <text x='102' y='94' font-size='9.5' fill='#57606a' text-anchor='middle'>C++ / 推論</text>\n  <text x='300' y='74' font-size='10' fill='#333' text-anchor='middle'>クラウド課金と</text>\n  <text x='300' y='88' font-size='10' fill='#333' text-anchor='middle'>推論レイテンシ</text>\n  <text x='494' y='74' font-size='10' fill='#333' text-anchor='middle'>Blackwell 最適化の</text>\n  <text x='494' y='88' font-size='10' fill='#333' text-anchor='middle'>ローカル推論エンジン</text>\n  <line x1='12' y1='110' x2='588' y2='110' stroke='#3fb950' stroke-opacity='0.2'/>\n  <text x='102' y='146' font-size='11' font-weight='700' fill='#24292f' text-anchor='middle'>FreeHand</text>\n  <text x='102' y='162' font-size='9.5' fill='#57606a' text-anchor='middle'>Python / 基盤</text>\n  <text x='300' y='142' font-size='10' fill='#333' text-anchor='middle'>ハーネスの作り込み</text>\n  <text x='300' y='156' font-size='10' fill='#333' text-anchor='middle'>過多でモデルを拘束</text>\n  <text x='494' y='142' font-size='10' fill='#333' text-anchor='middle'>判断を委ねる</text>\n  <text x='494' y='156' font-size='10' fill='#333' text-anchor='middle'>ミニマルハーネス</text>\n  <line x1='12' y1='178' x2='588' y2='178' stroke='#3fb950' stroke-opacity='0.2'/>\n  <text x='102' y='206' font-size='11' font-weight='700' fill='#24292f' text-anchor='middle'>Infisical</text>\n  <text x='102' y='221' font-size='9.5' fill='#57606a' text-anchor='middle'>TS / 鍵管理</text>\n  <text x='300' y='202' font-size='10' fill='#333' text-anchor='middle'>鍵/トークンの散在と</text>\n  <text x='300' y='216' font-size='10' fill='#333' text-anchor='middle'>権限の一元化難</text>\n  <text x='494' y='202' font-size='10' fill='#333' text-anchor='middle'>シークレット/証明書/</text>\n  <text x='494' y='216' font-size='10' fill='#333' text-anchor='middle'>アクセス統合管理</text>\n</svg><figcaption>図1：3本の「解決したい課題 → 提供する機能」対応。推論・ハーネス・鍵管理の3層。</figcaption></figure>\n\n<p><strong>自分が試すなら</strong>：まず Infisical をセルフホストして複数 PJ 横断の鍵・トークン管理を一元化するのが即効性が高い。推論基盤は Blackwell 機があれば basalt、エージェント設計の棚卸しには FreeHand を読む、という優先順になりそうだ。<br><span style='font-size:0.85em;color:#666'>※スター数・増加数はトラッカー各社の表示値に基づく(社間で割れる場合は保守的に採用)。</span></p>",
+      "sources": [
+        {
+          "title": "jesdga95/basalt",
+          "url": "https://github.com/jesdga95/basalt"
+        },
+        {
+          "title": "microsoft/FreeHand",
+          "url": "https://github.com/microsoft/FreeHand"
+        },
+        {
+          "title": "Infisical/infisical",
+          "url": "https://github.com/Infisical/infisical"
+        }
+      ]
+    },
     {
       "id": "2026-12-08-claude-code",
       "date": "2026-12-08",
