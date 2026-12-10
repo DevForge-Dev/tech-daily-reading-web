@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>React Hook Form + Zod + Server Actions で型安全フォーム — 「クライアント検証=UX、サーバー検証=セキュリティ」とZodスキーマ1本の共有 — デイリー技術深掘り 読み物</title><meta name="description" content="公式ミニマル派と RHF ハイブリッド派。二重定義をなくす鍵は、クライアントとサーバーで共有する単一 Zod スキーマ。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-10-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="React Hook Form + Zod + Server Actions で型安全フォーム — 「クライアント検証=UX、サーバー検証=セキュリティ」とZodスキーマ1本の共有 — デイリー技術深掘り 読み物"><meta property="og:description" content="公式ミニマル派と RHF ハイブリッド派。二重定義をなくす鍵は、クライアントとサーバーで共有する単一 Zod スキーマ。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-10-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>React Hook Form + Zod + Server Actions で型安全フォーム — 「クライアント検証=UX、サーバー検証=セキュリティ」とZodスキーマ1本の共有</h1> <p class="lede">公式ミニマル派と RHF ハイブリッド派。二重定義をなくす鍵は、クライアントとサーバーで共有する単一 Zod スキーマ。</p> <div class="meta"> <span>📅 2026年12月10日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="1"><p>App Router 時代のフォームには二つの流派がある。(1) ネイティブ <code>&lt;form action&gt;</code> + Server Actions + <code>useActionState</code> だけで完結させる<strong>公式ミニマル派</strong>、(2) クライアント UX は React Hook Form(RHF)に任せ、変更と最終バリデーションは Server Action が担う<strong>ハイブリッド派</strong>。公式は (1) を推すが、リアルタイム検証・<code>fieldArray</code>・依存フィールド・巨大フォームでは RHF の制御力が要る。2026 年時点では RHF は v7系、<code>@hookform/resolvers</code> は v7系、Zod は v4 が標準で、<code>standardSchemaResolver</code> により Zod/Valibot/ArkType を同じ API で差し替えられるようになったのが新しい。</p>
+
+<p>設計の芯は <strong>「クライアント検証は UX、サーバー検証はセキュリティ」</strong>と割り切り、<strong>Zod スキーマ1本をクライアント/サーバーで共有</strong>して二重定義をなくすこと。ただしスキーマには秘密情報や DB を要する規則(ユニーク制約など)を入れず、サーバー専用ラッパーに分離する。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 220' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='210' y='14' width='180' height='40' rx='8' fill='#eef2ff' stroke='#3b5bdb' stroke-width='1.5'></rect>
+  <text x='300' y='39' font-size='13' font-weight='700' fill='#2b3f9e' text-anchor='middle'>schema.ts(Zod 1本)</text>
+  <line x1='240' y1='54' x2='150' y2='96' stroke='#3b5bdb' stroke-opacity='0.5'></line>
+  <line x1='360' y1='54' x2='450' y2='96' stroke='#3b5bdb' stroke-opacity='0.5'></line>
+  <rect x='30' y='96' width='240' height='104' rx='8' fill='#f8f9ff' stroke='#748ffc'></rect>
+  <text x='150' y='120' font-size='13' font-weight='700' fill='#2b3f9e' text-anchor='middle'>クライアント = UX</text>
+  <text x='150' y='144' font-size='11' fill='#444' text-anchor='middle'>zodResolver / mode:onBlur</text>
+  <text x='150' y='164' font-size='11' fill='#444' text-anchor='middle'>即時フィードバック</text>
+  <text x='150' y='186' font-size='10.5' fill='#c92a2a' text-anchor='middle'>※セキュリティ境界ではない</text>
+  <rect x='330' y='96' width='240' height='104' rx='8' fill='#fff5f5' stroke='#ff8787'></rect>
+  <text x='450' y='120' font-size='13' font-weight='700' fill='#c92a2a' text-anchor='middle'>サーバー = セキュリティ</text>
+  <text x='450' y='144' font-size='11' fill='#444' text-anchor='middle'>FormData を信頼しない</text>
+  <text x='450' y='164' font-size='11' fill='#444' text-anchor='middle'>String() 正規化 → safeParse</text>
+  <text x='450' y='186' font-size='10.5' fill='#2b8a3e' text-anchor='middle'>最終防衛線</text>
+</svg><figcaption>図1：1本のスキーマを両側で import。役割は UX とセキュリティに分ける。</figcaption></figure>
+
+<p><strong>仕組み</strong>：クライアントは <code>useForm({ resolver: zodResolver(schema), mode: 'onBlur' })</code>。サーバーは <code>FormData</code> を信頼せず各フィールドを <code>String(...)</code> で正規化してから <code>safeParse()</code> し、失敗時は Zod の issue を<strong>安定した自前形 <code>{ fieldErrors, formError }</code> に正規化</strong>して返す(生の ZodError をそのまま返さない)。返ってきた結果は <code>useEffect</code> で監視し、各項目を <code>form.setError(name, { type: 'server', message })</code>、全体エラーを <code>form.setError('root', ...)</code> に差し戻す。</p>
+
+<pre><code>// actions.ts
+'use server';
+import { profileSchema } from './schema';
+export async function updateProfile(_prev, fd) {
+  const parsed = profileSchema.safeParse({
+    name: String(fd.get('name') ?? ''),
+    email: String(fd.get('email') ?? ''),
+    age: Number(fd.get('age')),
+  });
+  if (!parsed.success) {
+    const flat = parsed.error.flatten();
+    const fieldErrors = Object.fromEntries(
+      Object.entries(flat.fieldErrors).map(([k, v]) =&gt; [k, v?.[0] ?? '']));
+    return { ok: false, fieldErrors };
+  }
+  // サーバー専用規則(ユニーク等)＋DB書き込み
+  return { ok: true };
+}</code></pre>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["入力(onBlur でクライアント検証)"] --> B["handleSubmit 成功"]
+  B --> C["startTransition で action 呼び出し"]
+  C --> D["Server Action: safeParse"]
+  D -->|"失敗"| E["正規化エラーを setError に差し戻す"]
+  D -->|"成功"| F["DB 書き込み・revalidate"]</pre><figcaption>図2：ハイブリッド構成の送信フロー。startTransition で包むのが要。</figcaption></figure>
+
+<p><strong>落とし穴</strong>：<code>handleSubmit</code> を使う構成では <code>&lt;form action&gt;</code> 属性は使わず、サーバー呼び出しを <code>startTransition</code> で包む(包まないと「アクション外での dispatch」エラーになり <code>isPending</code> も動かない)。<code>.default()</code> を持つフィールドは入力型 optional・出力型 required でジェネリクスが衝突するので、ジェネリクスを省くか3つ全部指定する。数値は <code>register('age', { valueAsNumber: true })</code>。ファイルは Server Action 経由で上げず署名付き URL へ直接。重複チェックは打鍵ごとに走らせずデバウンス。エラー時に入力値をクリアしない。</p>
+
+<p><strong>ひとこと</strong>：no-JS 耐性やプログレッシブエンハンスメントが要るなら公式ミニマル、リッチな UX が要るなら RHF ハイブリッド。どちらでも Zod スキーマ1本の共有が土台になる。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://nextjs.org/docs/app/guides/forms" target="_blank" rel="noopener noreferrer"> Next.js 公式 — Forms ガイド </a> </li><li> <a href="https://nextjs.org/docs/app/guides/server-actions" target="_blank" rel="noopener noreferrer"> Next.js 公式 — Server Actions ガイド </a> </li><li> <a href="https://github.com/react-hook-form/resolvers" target="_blank" rel="noopener noreferrer"> @hookform/resolvers README </a> </li><li> <a href="https://samioda.com/en/blog/nextjs-forms-react-hook-form-zod-server-actions" target="_blank" rel="noopener noreferrer"> Next.js App Router Forms in 2026(RHF + Zod + Server Actions) </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

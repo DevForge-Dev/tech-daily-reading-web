@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.341 が2日連続の新版 — ただし latest は据え置き。v2.1.340 の破壊的変更(全mv確認・auto modeのMCPブロック)が夜間自動実行を直撃 — デイリー技術深掘り 読み物</title><meta name="description" content="next チャネルだけが先行し、通常インストールの既定(latest)はまだ上がらない。注目は一つ前の v2.1.340 の破壊的2点。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-10-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="v2.1.341 が2日連続の新版 — ただし latest は据え置き。v2.1.340 の破壊的変更(全mv確認・auto modeのMCPブロック)が夜間自動実行を直撃 — デイリー技術深掘り 読み物"><meta property="og:description" content="next チャネルだけが先行し、通常インストールの既定(latest)はまだ上がらない。注目は一つ前の v2.1.340 の破壊的2点。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-10-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>v2.1.341 が2日連続の新版 — ただし latest は据え置き。v2.1.340 の破壊的変更(全mv確認・auto modeのMCPブロック)が夜間自動実行を直撃</h1> <p class="lede">next チャネルだけが先行し、通常インストールの既定(latest)はまだ上がらない。注目は一つ前の v2.1.340 の破壊的2点。</p> <div class="meta"> <span>📅 2026年12月10日</span> <span>⏱ 約3分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>npm レジストリの dist-tags を一次確認すると、<strong>next=v2.1.341</strong>(2026-12-09 18:20 UTC 公開)に前進していた。前日公開の v2.1.340(12/8)に続き2日連続の新版だが、通常インストールの既定チャネルである <strong>latest は v2.1.337</strong>、安定版 <strong>stable は v2.1.332</strong> のまま据え置きで、公開版の公式 CHANGELOG も本日時点では v2.1.340 までしか掲載されていない(341 の詳細は未掲載)。つまり「新版は出ているが、普通に入れても上がらない」状態だ。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='4' y='4' width='592' height='182' rx='10' fill='#f0fff4' stroke='#3fb950' stroke-width='1.5'></rect>
+  <text x='24' y='34' font-size='14' font-weight='700' fill='#1a7f37'>npm dist-tags(12/10 一次確認)</text>
+  <line x1='24' y1='46' x2='576' y2='46' stroke='#3fb950' stroke-opacity='0.4'></line>
+  <text x='24' y='78' font-size='13' fill='#24292f'>next</text>
+  <rect x='120' y='64' width='300' height='20' rx='4' fill='#3fb950'></rect>
+  <text x='132' y='79' font-size='12' fill='#fff' font-weight='700'>v2.1.341</text>
+  <text x='430' y='78' font-size='11' fill='#57606a'>12/09 18:20 UTC 公開・先行</text>
+  <text x='24' y='116' font-size='13' fill='#24292f'>latest</text>
+  <rect x='120' y='102' width='210' height='20' rx='4' fill='#94d3a2'></rect>
+  <text x='132' y='117' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.337</text>
+  <text x='430' y='116' font-size='11' fill='#57606a'>既定・据え置き(12/04)</text>
+  <text x='24' y='154' font-size='13' fill='#24292f'>stable</text>
+  <rect x='120' y='140' width='150' height='20' rx='4' fill='#c7ecd0'></rect>
+  <text x='132' y='155' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.332</text>
+  <text x='430' y='154' font-size='11' fill='#57606a'>安定版・据え置き(11/24)</text>
+</svg><figcaption>図1：3チャネルが乖離。next だけが先行し、既定の latest とは5版差。</figcaption></figure>
+
+<p>本題はむしろ一つ前の <strong>v2.1.340</strong>(改善9・修正44を含む大型更新)の破壊的変更だ。(1) <strong>accept edits モードが全ての <code>mv</code> を確認</strong>するようになり、ヘッドレス/バックグラウンド/スケジュール実行では <code>Bash(mv *)</code> などの許可ルールが無いと移動が止まる。(2) <strong>auto mode が、安全チェックでフラグした MCP サーバーのブラウザ/シミュレータ操作(Playwright のクリック等)を、許可ルールがあってもブロック</strong>するようになった。加えて管理者が組織の effort を固定できる <code>lockedEffortLevel</code>、Vertex AI 利用の Enterprise 組織向け <code>/login</code> Google サインイン、Gateway の監査強化(IP/User-Agent 記録)が入り、プロジェクト/プラグイン由来のスキル・コマンド・エージェントは<strong>フロントマターが 64KB を超えると読み込まれなくなった</strong>(<code>/status</code> に該当ファイル名が出る)。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["accept edits で mv 実行"] --> B{"Bash(mv *) 許可ルールあり?"}
+  B -->|"なし"| C["拒否・permission_denials に記録・ファイルは不変"]
+  B -->|"あり"| D["mv 実行"]
+  A2["cp は?"] --> E["許可なしでも実行される"]</pre><figcaption>図2：クラスメソッドが <code>claude -p</code> で実機検証した mv/cp の許可挙動。</figcaption></figure>
+
+<p><strong>自分の使いどころ</strong>：このタスク自身がスケジュール実行なので、まさに直撃する変更だ。クラスメソッド DevelopersIO の検証では、許可なしの <code>mv</code> は拒否されて <code>permission_denials</code> に記録されファイルは変わらず、<code>--allowedTools "Bash(mv *)"</code> を付けると実行、<code>cp</code> は許可なしでも実行された。夜間の自動実行で accept edits を使っているなら、アップデート前に <code>Bash(mv *)</code> 等の許可ルールを足しておくのが安全。<strong>落とし穴</strong>は 64KB のフロントマター上限で、肥大化したスキルが黙って読み込まれなくなる点。</p>
+
+<p><strong>ひとこと</strong>：導入側の数字も出ている。Anthropic 公式のマネーフォワード事例では、エンジニアの80%が導入・生成コードの受け入れ率90%超、API エンドポイント実装が約2日→約5時間に短縮と報告された。破壊的変更の対応コストは、こうした定着の裏返しでもある。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://www.npmjs.com/package/@anthropic-ai/claude-code" target="_blank" rel="noopener noreferrer"> npm @anthropic-ai/claude-code(dist-tags 一次確認) </a> </li><li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code 公式 CHANGELOG </a> </li><li> <a href="https://dev.classmethod.jp/articles/20261209-cc-updates-v2-1-340/" target="_blank" rel="noopener noreferrer"> クラスメソッド DevelopersIO — v2.1.340 の主要アップデート </a> </li><li> <a href="https://claude.com/ja/customers/money-forward" target="_blank" rel="noopener noreferrer"> Anthropic 公式事例 — マネーフォワード </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Flutter 3.50 で native interop が正式 stable — FFIgen(ObjC)＋JNIgen(Java/Kotlin)でプラットフォームチャネルを介さず直接・同期・isolate から native 呼び出し — デイリー技術深掘り 読み物</title><meta name="description" content="複数年がかりの取り組みが production readiness に到達。method channel の非同期往復と決別する。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-10-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Flutter 3.50 で native interop が正式 stable — FFIgen(ObjC)＋JNIgen(Java/Kotlin)でプラットフォームチャネルを介さず直接・同期・isolate から native 呼び出し — デイリー技術深掘り 読み物"><meta property="og:description" content="複数年がかりの取り組みが production readiness に到達。method channel の非同期往復と決別する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-10-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>Flutter 3.50 で native interop が正式 stable — FFIgen(ObjC)＋JNIgen(Java/Kotlin)でプラットフォームチャネルを介さず直接・同期・isolate から native 呼び出し</h1> <p class="lede">複数年がかりの取り組みが production readiness に到達。method channel の非同期往復と決別する。</p> <div class="meta"> <span>📅 2026年12月10日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>版番号は 12/06 以降据え置きで、公式 <code>releases_macos.json</code> の実体では stable <strong>3.50.2 / Dart 3.14.2</strong>(2026-12-04)、beta <strong>3.51.0-0.3.pre / Dart 3.15.0</strong>(2026-12-02)。次の節目は Dart 3.15 を載せた 3.51.0 の beta→stable 昇格だ。そのうえで本日の目玉は <strong>native interop の stable 化</strong>——複数年がかりの取り組みが「production readiness に到達」と公式が宣言した。</p>
+
+<p>具体的には、<strong>FFIgen</strong> が従来の C に加えて <strong>Objective-C バインディング生成が stable</strong> になり、<strong>JNIgen</strong> が <strong>Java/Kotlin</strong>(Android システム API ＋独自ライブラリ)を stable でバインドできるようになった。生成されたバインディングは<strong>プラットフォームチャネルのメッセージ渡しをスキップ</strong>して native を直接呼ぶため、Dart から<strong>同期的に、あるいはバックグラウンド isolate から</strong> native コードを呼べる。従来の method channel の非同期往復とは対照的だ。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <text x='20' y='26' font-size='12.5' font-weight='700' fill='#b35900'>従来: method channel</text>
+  <rect x='20' y='36' width='120' height='34' rx='6' fill='#fff4e6' stroke='#f08c00'></rect>
+  <text x='80' y='58' font-size='11' fill='#444' text-anchor='middle'>Dart</text>
+  <rect x='440' y='36' width='120' height='34' rx='6' fill='#fff4e6' stroke='#f08c00'></rect>
+  <text x='500' y='58' font-size='11' fill='#444' text-anchor='middle'>native</text>
+  <line x1='140' y1='47' x2='440' y2='47' stroke='#f08c00' stroke-dasharray='4 3'></line>
+  <text x='290' y='42' font-size='10' fill='#b35900' text-anchor='middle'>非同期メッセージ(往)</text>
+  <line x1='440' y1='60' x2='140' y2='60' stroke='#f08c00' stroke-dasharray='4 3'></line>
+  <text x='290' y='74' font-size='10' fill='#b35900' text-anchor='middle'>非同期メッセージ(復)</text>
+  <line x1='20' y1='96' x2='580' y2='96' stroke='#ddd'></line>
+  <text x='20' y='124' font-size='12.5' font-weight='700' fill='#1a7f37'>新: native interop(FFIgen/JNIgen)</text>
+  <rect x='20' y='134' width='120' height='34' rx='6' fill='#ebfbee' stroke='#2f9e44'></rect>
+  <text x='80' y='156' font-size='11' fill='#444' text-anchor='middle'>Dart / isolate</text>
+  <rect x='440' y='134' width='120' height='34' rx='6' fill='#ebfbee' stroke='#2f9e44'></rect>
+  <text x='500' y='156' font-size='11' fill='#444' text-anchor='middle'>native</text>
+  <line x1='140' y1='151' x2='440' y2='151' stroke='#2f9e44' stroke-width='2'></line>
+  <text x='290' y='146' font-size='10.5' fill='#1a7f37' text-anchor='middle'>直接呼び出し(同期可)</text>
+  <text x='300' y='194' font-size='10.5' fill='#666' text-anchor='middle'>チャネルのメッセージ渡しをスキップ</text>
+</svg><figcaption>図1：method channel の非同期往復に対し、生成バインディングは native を直接・同期で呼ぶ。</figcaption></figure>
+
+<p>一方 <strong>Pigeon の native interop モードは preview</strong> にとどまる。これは FFIgen/JNIgen の両ジェネレータを使って型安全バインディングを生成し、iOS/macOS/Android でデータ変換と native ライフタイムを自動処理するものだが、stable はあくまで FFIgen(ObjC)/JNIgen であって Pigeon モードは別枠だ。どこまでが production ready かを取り違えないようにしたい。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='4' y='4' width='592' height='142' rx='10' fill='#f8fafc' stroke='#cbd5e1'></rect>
+  <text x='300' y='30' font-size='13' font-weight='700' fill='#334155' text-anchor='middle'>3.50 interop の成熟度</text>
+  <rect x='40' y='48' width='240' height='80' rx='8' fill='#ebfbee' stroke='#2f9e44'></rect>
+  <text x='160' y='74' font-size='12.5' font-weight='700' fill='#1a7f37' text-anchor='middle'>stable</text>
+  <text x='160' y='98' font-size='11' fill='#333' text-anchor='middle'>FFIgen(C / Objective-C)</text>
+  <text x='160' y='116' font-size='11' fill='#333' text-anchor='middle'>JNIgen(Java / Kotlin)</text>
+  <rect x='320' y='48' width='240' height='80' rx='8' fill='#fff9db' stroke='#f59f00'></rect>
+  <text x='440' y='74' font-size='12.5' font-weight='700' fill='#b35900' text-anchor='middle'>preview</text>
+  <text x='440' y='98' font-size='11' fill='#333' text-anchor='middle'>Pigeon の native interop モード</text>
+  <text x='440' y='116' font-size='11' fill='#333' text-anchor='middle'>(型安全バインディング自動生成)</text>
+</svg><figcaption>図2：stable はジェネレータ本体。Pigeon モードはまだ preview。</figcaption></figure>
+
+<p><strong>自分が試すなら</strong>：高頻度・同期が要る native 呼び出し(センサー、暗号処理、既存の C/ObjC/Kotlin ライブラリ)を method channel から移行する候補になる。isolate から直接呼べるので重い native 処理で UI スレッドを塞がない。周辺では <strong>WebAssembly</strong> が Safari 26.2+/Firefox 147+ で重い widget ベンチの fps を JS 比2倍超に伸ばし、Chrome/Edge 137+ は既定で Wasm。WebParagraph preview で CanvasKit のダウンロードが 5.46MB→約3.75MB に縮んだのも地味に効く。</p>
+
+<p><strong>ひとこと</strong>：「動きの質」側では Material 3 Expressive の spring 物理モーション(<code>motor</code> パッケージ)も要注目だが、本体の対応 issue #184932 はまだ調査段階。まずは interop の stable 化が今月の本命だ。詳細は <code>docs.flutter.dev/interop</code>。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://flutter.dev/blog/whats-new-in-flutter-3-50" target="_blank" rel="noopener noreferrer"> What&#39;s new in Flutter 3.50(flutter.dev) </a> </li><li> <a href="https://docs.flutter.dev/interop" target="_blank" rel="noopener noreferrer"> Flutter interop docs(docs.flutter.dev) </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json(storage.googleapis.com) </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
