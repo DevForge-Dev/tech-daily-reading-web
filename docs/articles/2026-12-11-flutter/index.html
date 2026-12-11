@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>3.50.2 ホットフィックスの中身 — git 認証情報の除去と Windows 画像クラッシュ修正、InheritedModel も整理 — デイリー技術深掘り 読み物</title><meta name="description" content="stable 3.50.2 は版番号こそ据え置きだが、git トークン漏洩対策と Windows クラッシュ修正という実務直結の中身が出荷済み。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-11-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="3.50.2 ホットフィックスの中身 — git 認証情報の除去と Windows 画像クラッシュ修正、InheritedModel も整理 — デイリー技術深掘り 読み物"><meta property="og:description" content="stable 3.50.2 は版番号こそ据え置きだが、git トークン漏洩対策と Windows クラッシュ修正という実務直結の中身が出荷済み。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-11-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>3.50.2 ホットフィックスの中身 — git 認証情報の除去と Windows 画像クラッシュ修正、InheritedModel も整理</h1> <p class="lede">stable 3.50.2 は版番号こそ据え置きだが、git トークン漏洩対策と Windows クラッシュ修正という実務直結の中身が出荷済み。</p> <div class="meta"> <span>📅 2026年12月11日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="1"><p>公式の <code>releases_macos.json</code> を見ると stable は <strong>3.50.2 / Dart 3.14.2</strong>(release 12/04)で 12/06 から据え置き。版番号は動かないが、<strong>3.50.2 が実際に直したもの</strong>は実務に効く。次の節目は Dart 3.15 を載せた 3.51.0 の beta→stable 昇格だ。</p>
+
+<p><strong>目玉は git credential stripping(#197400)。</strong><code>flutter_tools</code> が SDK remote の <code>http</code>/<code>https</code>/<code>ssh</code> URL から<strong>認証情報・クエリ・フラグメントを除去</strong>するようになった。対象は <code>git remote get-url</code>・<code>flutter.version.json</code>・<code>FLUTTER_GIT_URL</code> 由来の URL で、トークンがログ等へ露出するのを防ぐ。注意点は<strong>既存ログは scrub されない</strong>こと——この経路でトークンを渡していたなら rotate 推奨だ。もう一つの <strong>Windows 画像デコードクラッシュ(#196618)</strong>は、ANGLE の D3D11 で <code>eglSwapBuffers</code> が IO コンテキストの GL 呼び出しを除外しなくなり、<strong>IO スレッドと raster スレッドが GPU 上で競合</strong>していたのが原因だった。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 160' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='4' y='4' width='592' height='152' rx='10' fill='#f5fbff' stroke='#0468d7' stroke-opacity='0.5'></rect>
+  <text x='24' y='30' font-size='14' font-weight='700' fill='#0468d7'>Flutter 3.50.2 の主な cherry-pick</text>
+  <line x1='24' y1='42' x2='576' y2='42' stroke='#0468d7' stroke-opacity='0.3'></line>
+  <text x='24' y='66' font-size='11.5' fill='#111'>#197400  git URL から認証情報/クエリ/フラグメントを除去(漏洩対策)</text>
+  <text x='24' y='90' font-size='11.5' fill='#111'>#196618  Windows 画像デコードのクラッシュ(IO/raster 競合)修正</text>
+  <text x='24' y='114' font-size='11.5' fill='#111'>#195495 iOS / #101591 Linux / #195906 macOS build / gen-l10n #191072</text>
+  <text x='24' y='140' font-size='10.5' fill='#666'>Dart 3.14.2：macOS 26 未満で相対パス実行の ENOENT を修正</text>
+</svg><figcaption>図1：版番号は不動だが、セキュリティ・クラッシュ・ビルドの実務的な修正がまとまって出荷されている。</figcaption></figure>
+
+<p><strong>アーキテクチャの仕込み＝<code>InheritedModel&lt;T&gt;</code>。</strong>provider/Riverpod/Bloc など状態管理の土台は <code>InheritedWidget</code> だが、素のそれは <code>updateShouldNotify</code> が true なら<strong>全依存先が再構築</strong>される。<code>InheritedModel</code> は第2段を足し、各依存先が購読する <strong>aspect</strong> に関係する変化の時だけ再構築する。widget は <code>InheritedModel.inheritFrom&lt;T&gt;(context, aspect:'foo')</code> で依存を登録し、<code>foo</code> が変わった時だけ再構築される(null aspect は任意変化で再構築)。Flutter 本体では <strong><code>MediaQuery</code> がこれで実装</strong>——画面幅だけ見たい widget が padding 変化で再構築されない仕組みの土台だ。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["モデル更新"] --> B{"updateShouldNotify"}
+  B -->|"false"| C["誰も再構築しない"]
+  B -->|"true"| D{"updateShouldNotifyDependent 依存先ごと"}
+  D -->|"購読 aspect が変化"| E["その依存先だけ再構築"]
+  D -->|"無関係"| F["再構築しない"]</pre><figcaption>図2：InheritedModel の二段チェック。全通知の後に aspect 単位で絞り込む。</figcaption></figure>
+
+<p><strong>その他の小ネタ。</strong>独自の画面遷移は <code>PageRouteBuilder</code> で <code>Tween&lt;Offset&gt;.chain(CurveTween(curve:))</code> を <code>animation.drive(...)</code> に通し <code>SlideTransition</code> で下から持ち上げるのが最下層レシピ。Web は <code>flutter build web --wasm</code> が Wasm(skwasm)と JS(dart2js+CanvasKit)の<strong>両方を出力し実行時に選択</strong>、Chromium 137+ は既定で Wasm・Safari 26.2+/Firefox 147+ は opt-in。<code>crossOriginIsolated</code> なら OffscreenCanvas の Web Worker にラスタライズをオフロードできる(COEP/COOP 必須)。<strong>ひとこと：</strong>stable の pin は 3.50.2/Dart 3.14.2 に更新、git トークン運用があれば rotate を。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://startdebugging.net/2026/12/flutter-3-50-2-strips-git-credentials-and-fixes-windows-image-crash/" target="_blank" rel="noopener noreferrer"> Flutter 3.50.2 strips git credentials and fixes Windows image crash (startdebugging.net) </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/InheritedModel-class.html" target="_blank" rel="noopener noreferrer"> InheritedModel class (api.flutter.dev) </a> </li><li> <a href="https://docs.flutter.dev/to/wasm" target="_blank" rel="noopener noreferrer"> Support for WebAssembly (Wasm) (docs.flutter.dev) </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
