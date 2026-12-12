@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-11T04:45:10.332Z",
+  "generatedAt": "2026-12-12T04:40:25.529Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,106 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-12-claude-code",
+      "date": "2026-12-12",
+      "topic": "Claude Code",
+      "title": "v2.1.346 公開 — サンドボックスからのgitリポジトリ作成とOTelシステムプロンプト記録・本体の読み取り専用化",
+      "lede": "目立つ新機能は無く安定性修正中心だが、サンドボックスとOpenTelemetry可観測性に運用直結の変更。next=v2.1.346だが既定のlatestは341で据え置き。",
+      "articleHtml": "<p>公式CHANGELOGに <strong>v2.1.346</strong>(12/11公開)が載った。今回は目立つ新機能こそ無いが、<strong>サンドボックス</strong>と<strong>OpenTelemetry可観測性</strong>に、スケジュール実行やCI運用に直結する変更がまとまって入っている。なおnpmのdist-tagsを一次確認すると next=v2.1.346・<strong>latest=v2.1.341</strong>・stable=v2.1.332 で、「出てはいるが既定インストールではまだ上がらない」いつもの乖離だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='172' rx='10' fill='#f0fff4' stroke='#3fb950' stroke-width='1.5'/>\n  <text x='24' y='32' font-size='14' font-weight='700' fill='#1a7f37'>バージョン状況(JST 12/12 スナップショット)</text>\n  <line x1='24' y1='44' x2='576' y2='44' stroke='#3fb950' stroke-opacity='0.4'/>\n  <text x='24' y='74' font-size='13' fill='#24292f'>CHANGELOG / next</text>\n  <rect x='180' y='60' width='250' height='20' rx='4' fill='#3fb950'/>\n  <text x='192' y='75' font-size='12' fill='#fff' font-weight='700'>v2.1.346 (12/11)</text>\n  <text x='440' y='74' font-size='11' fill='#57606a'>前日341から前進</text>\n  <text x='24' y='112' font-size='13' fill='#24292f'>latest</text>\n  <rect x='180' y='98' width='210' height='20' rx='4' fill='#94d3a2'/>\n  <text x='192' y='113' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.341</text>\n  <text x='440' y='112' font-size='11' fill='#57606a'>既定・据え置き</text>\n  <text x='24' y='150' font-size='13' fill='#24292f'>stable</text>\n  <rect x='180' y='136' width='150' height='20' rx='4' fill='#c7ecd0'/>\n  <text x='192' y='151' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.332</text>\n  <text x='440' y='150' font-size='11' fill='#57606a'>安定版・据え置き</text>\n</svg><figcaption>図1：next は 346 に前進、既定インストールの latest は 341、安定版は 332 と据え置き。</figcaption></figure>\n\n<p><strong>何が新しいか。</strong>macOS で <code>sandbox.allowNewRepositories</code> が追加され、サンドボックス内のコマンドがプロジェクト内で <strong>gitリポジトリを clone/作成</strong>できるようになった。可観測性では <code>OTEL_LOG_SYSTEM_PROMPTS</code>(既定オフ)でカスタム/追記のシステムプロンプトを OpenTelemetry トレースに記録でき、OTelスパンに <code>error.type</code>・リクエスト設定・ツール名が付く。セキュリティ面では <code>claude mcp get</code> が Authorization 等の<strong>秘密ヘッダ/環境変数を [REDACTED] 化</strong>、50,000文字超のバックグラウンドMCP結果はファイル保存、そして macOS/Linux で<strong>サンドボックスが Claude Code 本体を読み取り専用</strong>にするようになった。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"サンドボックス実行\"] --> B[\"allowNewRepositories で git clone/作成可\"]\n  A --> C[\"本体は読み取り専用 更新は npm ci でサンドボックス外\"]\n  D[\"OTEL_LOG_SYSTEM_PROMPTS 既定オフ\"] --> E[\"システムプロンプトをトレース記録\"]\n  F[\"失敗ターン\"] --> G[\"status=error でダッシュボードがずれ得る\"]</pre><figcaption>図2：サンドボックスの権限変更とOTel可観測性の要点。</figcaption></figure>\n\n<p><strong>自分の使いどころ。</strong>このタスク自身が夜間のスケジュール実行なので OTel 周りが効く。システムプロンプトのトレース記録で「どのプロンプトでどのツールが呼ばれたか」を後から追え、スパンのツール名で遅いステップを特定できる。allowNewRepositories は、サンドボックス内でテンプレートから新規リポジトリを作る自動化で効く。</p>\n\n<p><strong>落とし穴。</strong>失敗ターンが <code>status=error</code> になったため、<strong>エラー件数ベースのダッシュボード/アラートがずれる</strong>可能性がある——閾値を見直したい。また本体の読み取り専用化は破壊的で、<strong>本体や Agent SDK の更新はサンドボックス外</strong>(<code>npm ci</code> 等)で行う必要がある。<strong>ひとこと：</strong>派手さは無いが、可観測性と権限境界を締める地固めのリリース。next追従なら入っているが、latest運用ならまだ v2.1.341 のままだ。</p>",
+      "sources": [
+        {
+          "title": "公式 CHANGELOG (GitHub)",
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+        },
+        {
+          "title": "@anthropic-ai/claude-code (npm)",
+          "url": "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+        },
+        {
+          "title": "KongchangAI — v2.1.346 Update Analysis",
+          "url": "https://kongchang.com/en/articles/claude-code-v2-1-346-update-analysis-sandbox-otel-observability-and-multi-platform-fixes"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-nextjs",
+      "date": "2026-12-12",
+      "topic": "Next.js",
+      "title": "Turborepo で Next.js モノレポ — v2のtasks・内部パッケージ3戦略・env未宣言の罠",
+      "lede": "複数の Next.js アプリと共有UIを1リポジトリで。速さの肝はキャッシュ、安全の肝は env 宣言。2026末の安定版は v2系(v2.11.x)。",
+      "articleHtml": "<p>複数の Next.js アプリ(web/admin/docs)と共有UI・設定を1リポジトリで管理したい——チーム開発でほぼ必ず出る要求だ。<strong>Turborepo</strong>(Vercel製)は「タスクのオーケストレーション」と「キャッシュ」に特化したモノレポ用ビルドシステムで、ワークスペースはパッケージマネージャ側に任せ、<em>どのタスクをどの順で実行し何をキャッシュするか</em>を <code>turbo.json</code> 一枚で宣言する。<code>create-turbo</code> が最初から2つの Next.js アプリ+共有uiを生成するほど Next.js とは第一級の組み合わせで、2026末の安定版は <strong>v2系(最新 v2.11.x)</strong>。</p>\n\n<p><strong>まず移行者が踏む点。</strong>v2 で設定キーの <code>pipeline</code> が <strong><code>tasks</code></strong> にリネームされた。古い記事の <code>pipeline</code> はそのまま動かない。また内部パッケージ参照の書き方が異なり、<strong>pnpm/bun は <code>\"workspace:*\"</code>、npm/yarn は <code>\"*\"</code></strong>——取り違えると install が壊れる。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='192' rx='10' fill='#fafdff' stroke='#000' stroke-opacity='0.12'/>\n  <text x='24' y='28' font-size='14' font-weight='700' fill='#111'>内部パッケージの3戦略</text>\n  <line x1='16' y1='40' x2='584' y2='40' stroke='#000' stroke-opacity='0.15'/>\n  <text x='130' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>戦略</text>\n  <text x='340' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>build</text>\n  <text x='500' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>Turboキャッシュ</text>\n  <text x='130' y='88' font-size='11.5' font-weight='700' fill='#111' text-anchor='middle'>Just-in-Time</text>\n  <text x='340' y='88' font-size='11' fill='#b02a26' text-anchor='middle'>なし</text>\n  <text x='500' y='88' font-size='11' fill='#b02a26' text-anchor='middle'>不可</text>\n  <line x1='16' y1='102' x2='584' y2='102' stroke='#000' stroke-opacity='0.08'/>\n  <text x='130' y='128' font-size='11.5' font-weight='700' fill='#111' text-anchor='middle'>Compiled</text>\n  <text x='340' y='128' font-size='11' fill='#1a7f37' text-anchor='middle'>tsc</text>\n  <text x='500' y='128' font-size='11' fill='#1a7f37' text-anchor='middle'>可(dist登録)</text>\n  <line x1='16' y1='142' x2='584' y2='142' stroke='#000' stroke-opacity='0.08'/>\n  <text x='130' y='168' font-size='11.5' font-weight='700' fill='#111' text-anchor='middle'>Publishable</text>\n  <text x='340' y='168' font-size='11' fill='#333' text-anchor='middle'>tsc+changesets</text>\n  <text x='500' y='168' font-size='11' fill='#1a7f37' text-anchor='middle'>可(npm公開)</text>\n  <text x='24' y='190' font-size='10' fill='#666'>※ Next.js は JiT から始め、キャッシュしたくなったら Compiled へ。</text>\n</svg><figcaption>図1：共有パッケージの公開方法。build の有無がそのまま Turbo キャッシュ可否になる。</figcaption></figure>\n\n<p><strong>内部パッケージの3戦略。</strong>共有 <code>packages/ui</code> の公開方法で3つ。(1) <strong>Just-in-Time</strong>：TSソースをそのまま <code>exports</code> で公開し build を持たない。消費側 Next.js のバンドラがトランスパイルする前提で最小構成だが、<strong>buildが無いので Turbo はキャッシュできない</strong>。(2) <strong>Compiled</strong>：自前で <code>tsc</code> ビルドし <code>outputs</code> に <code>dist</code> を登録→<strong>キャッシュ可</strong>。(3) <strong>Publishable</strong>：npm公開用で最も重い。Next.js は JiT から始めるのが基本だ。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"turbo run build\"] --> B[\"依存グラフを構築 dependsOn ^build\"]\n  B --> C[\"入力をハッシュ ソース 依存 env turbo.json\"]\n  C --> D{\"同じハッシュのキャッシュ有り\"}\n  D -->|\"有り\"| E[\"実行スキップ FULL TURBO で復元\"]\n  D -->|\"無し\"| F[\"実行して結果をローカル/リモートにキャッシュ\"]</pre><figcaption>図2：タスクの入力ハッシュが一致すれば実行を飛ばす。env を入力に含めるのが肝。</figcaption></figure>\n\n<p><strong>最大の罠＝env未宣言のステールキャッシュ。</strong>タスクが読む環境変数を <code>turbo.json</code> の <code>env</code>/<code>globalEnv</code> に宣言しないと、env が変わってもキャッシュがヒットして<strong>古い値で焼かれた成果物</strong>が返る。<code>eslint-plugin-turbo</code> の <code>no-undeclared-env-vars</code> で検出を自動化すべき。他の定番は、<code>dev</code> タスクに <code>cache:false</code>+<code>persistent:true</code>、<code>outputs</code> から <code>!.next/cache/**</code> を除外、JiTでビルドが解決できない時は <code>transpilePackages</code> に列挙、<code>output:'standalone'</code> では <code>outputFileTracingRoot</code> にモノレポのルートを指定(共有パッケージの取りこぼし防止)。</p>\n\n<p><strong>自分が試すなら。</strong><code>pnpm dlx create-turbo@latest</code> で2アプリ+共有uiが即生成される。CI では <code>turbo run lint build --affected</code> で Git差分の影響範囲だけ実行し、<code>turbo link</code> でリモートキャッシュを効かせれば「同僚がビルド済みなら自分は不要」が成立する。<strong>ひとこと：</strong>速さの肝はキャッシュ、安全の肝は env 宣言。この2つを外さなければモノレポのCIは一気に軽くなる。</p>",
+      "sources": [
+        {
+          "title": "Turborepo 公式 — Internal Packages",
+          "url": "https://turborepo.dev/docs/core-concepts/internal-packages"
+        },
+        {
+          "title": "Turborepo 公式 — Next.js ガイド",
+          "url": "https://turborepo.dev/docs/guides/frameworks/nextjs"
+        },
+        {
+          "title": "Turborepo 公式 — turbo.json 設定リファレンス",
+          "url": "https://turborepo.com/docs/reference/configuration"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-flutter",
+      "date": "2026-12-12",
+      "topic": "Flutter",
+      "title": "Flutter & Dart 2026ロードマップ \"finishing the job\" — Impeller Android完全移行・Web Wasm既定化・Dart新機能",
+      "lede": "版は3.50.2で7日連続据え置き。公式が「努力目標」と断る2026ロードマップから、進行中の大物を棚卸しする。",
+      "articleHtml": "<p>公式の <code>releases_macos.json</code> では stable は <strong>3.50.2 / Dart 3.14.2</strong>(12/04)で 12/06 から7日連続の据え置き。版が動かない日なので、今日は公式が「<strong>aspirational(努力目標であって確約ではない)</strong>」と断る <strong>Flutter &amp; Dart 2026ロードマップ</strong>を棚卸しする。年間テーマは \"<strong>finishing the job</strong>\"——過去に着手した大物を仕上げる年だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='202' rx='10' fill='#f5fbff' stroke='#0468d7' stroke-opacity='0.5'/>\n  <text x='24' y='30' font-size='14' font-weight='700' fill='#0468d7'>2026ロードマップ \"finishing the job\"</text>\n  <line x1='24' y1='42' x2='576' y2='42' stroke='#0468d7' stroke-opacity='0.3'/>\n  <rect x='24' y='56' width='264' height='64' rx='8' fill='#e3f0ff' stroke='#0468d7' stroke-opacity='0.4'/>\n  <text x='36' y='78' font-size='12' font-weight='700' fill='#0468d7'>レンダリング/プラットフォーム</text>\n  <text x='36' y='98' font-size='10.5' fill='#333'>Impeller Android完全移行</text>\n  <text x='36' y='113' font-size='10.5' fill='#333'>Web Wasm既定・マルチウィンドウ</text>\n  <rect x='312' y='56' width='264' height='64' rx='8' fill='#e3f0ff' stroke='#0468d7' stroke-opacity='0.4'/>\n  <text x='324' y='78' font-size='12' font-weight='700' fill='#0468d7'>Dart言語/full-stack</text>\n  <text x='324' y='98' font-size='10.5' fill='#333'>Primary Constructors / Augmentations</text>\n  <text x='324' y='113' font-size='10.5' fill='#333'>Cloud Functions cold start ~10ms</text>\n  <rect x='24' y='130' width='264' height='64' rx='8' fill='#e3f0ff' stroke='#0468d7' stroke-opacity='0.4'/>\n  <text x='36' y='152' font-size='12' font-weight='700' fill='#0468d7'>GenUI/AI</text>\n  <text x='36' y='172' font-size='10.5' fill='#333'>GenUI SDK・A2UIプロトコル</text>\n  <text x='36' y='187' font-size='10.5' fill='#333'>Dart analyzer の MCP サーバ</text>\n  <rect x='312' y='130' width='264' height='64' rx='8' fill='#e3f0ff' stroke='#0468d7' stroke-opacity='0.4'/>\n  <text x='324' y='152' font-size='12' font-weight='700' fill='#0468d7'>節目イベント</text>\n  <text x='324' y='172' font-size='10.5' fill='#333'>Google Cloud Next 4/22-24</text>\n  <text x='324' y='187' font-size='10.5' fill='#333'>Google I/O 5/19-20</text>\n</svg><figcaption>図1：ロードマップの4本柱。いずれも過去着手分の「仕上げ」に寄っている。</figcaption></figure>\n\n<p><strong>レンダリング/プラットフォーム。</strong>目玉は <strong>Impeller の Android 移行完了</strong>で、Android 10 以上で<strong>レガシー Skia backend を撤去</strong>する。Web は <strong>Wasm を既定</strong>へ、Android 17 と次期 iOS の day-zero 対応、desktop は Canonical 協業で<strong>マルチウィンドウ</strong>、Engine を extensible にして新プラットフォームを \"out-of-tree\" で追加可能にする。</p>\n\n<p><strong>Dart言語と full-stack。</strong>言語は <strong>Primary Constructors</strong> と <strong>Augmentations</strong> の出荷、Dart→Wasm コンパイルと analyzer の高速化。full-stack Dart では <strong>Dart Cloud Functions</strong> が <strong>cold start 約10ms</strong> を提示し、Google Cloud SDK の Dart 対応を調査する。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart LR\n  A[\"Android 10+\"] --> B[\"Impeller に完全移行\"]\n  B --> C[\"レガシー Skia backend 撤去\"]\n  C --> D[\"Skia前提の自作コードやシェーダは要棚卸し\"]</pre><figcaption>図2：Impeller Android 完全移行で Skia backend が消える影響範囲。</figcaption></figure>\n\n<p><strong>GenUI/AI。</strong><strong>Flutter GenUI SDK</strong> と <strong>A2UI プロトコル</strong>(AI生成UI)、アプリの一部をオンデマンド配信する<strong>解釈型バイトコード</strong>(\"ephemeral\" code delivery)の検討、Gemini CLI/Antigravity での stateful hot reload、そして agent が Dart analyzer と対話する <strong>MCP サーバ</strong>。節目イベントは Google Cloud Next 2026(4/22–24・Las Vegas)と Google I/O 2026(5/19–20)。</p>\n\n<p><strong>自分への効き所。</strong>連日この digest が追ってきた material/cupertino 分離・Wasm・native interop が、いずれもこのロードマップ上の作業だと確認できる——点で見ていた更新が1本の線につながる。<strong>ひとこと：</strong>stable の pin は <code>3.50.2</code>/Dart 3.14.2、先取りは beta <code>3.51.0-0.3.pre</code>。Impeller Android 完全移行が入る前に、自作の Skia 前提コードやシェーダが無いか棚卸ししておきたい。</p>",
+      "sources": [
+        {
+          "title": "Flutter & Dart's 2026 roadmap (flutter.dev)",
+          "url": "https://flutter.dev/blog/flutter-darts-2026-roadmap"
+        },
+        {
+          "title": "releases_macos.json (storage.googleapis.com)",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        },
+        {
+          "title": "Flutter 3.51.0-0.1.pre Beta Release (flutterreleases.com)",
+          "url": "https://flutterreleases.com/release/3.51.0-0.1.pre/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-github-trending",
+      "date": "2026-12-12",
+      "topic": "GitHub Trending",
+      "title": "12/12の話題リポジトリ — GPU製Rust UI・格安コーディングエージェント・モデルルーター",
+      "lede": "本日はモメンタム3本(純急上昇)とDevForge適合3本の計6本。「安く・軽く・賢く」が両枠を貫いた。",
+      "articleHtml": "<p>本日の GitHub 急上昇は、純粋な勢いで選ぶ<strong>モメンタム枠3本</strong>と、自分の開発スタック(DevForge)に効く<strong>適合枠3本</strong>の計6本。通底するのは「<strong>低コスト・省コンテキストで知能を届ける</strong>」系のエージェントと、UI/メモリ/スキルの基盤の充実だ。各リポジトリを「解決したい課題」と「提供する機能」で読み解く。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 400' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='392' rx='10' fill='#f0fff4' stroke='#3fb950'/>\n  <text x='300' y='26' font-size='13' font-weight='700' fill='#1a7f37' text-anchor='middle'>本日6本の「解決したい課題 → 提供する機能」</text>\n  <line x1='196' y1='38' x2='196' y2='392' stroke='#3fb950' stroke-opacity='0.3'/>\n  <line x1='392' y1='38' x2='392' y2='392' stroke='#3fb950' stroke-opacity='0.3'/>\n  <line x1='12' y1='38' x2='588' y2='38' stroke='#3fb950' stroke-opacity='0.5'/>\n  <text x='100' y='54' font-size='11' font-weight='700' fill='#1a7f37' text-anchor='middle'>リポジトリ</text>\n  <text x='294' y='54' font-size='11' font-weight='700' fill='#1a7f37' text-anchor='middle'>解決したい課題</text>\n  <text x='490' y='54' font-size='11' font-weight='700' fill='#1a7f37' text-anchor='middle'>提供する機能</text>\n  <line x1='12' y1='62' x2='588' y2='62' stroke='#3fb950' stroke-opacity='0.2'/>\n  <text x='100' y='84' font-size='10' font-weight='700' fill='#24292f' text-anchor='middle'>gpui</text>\n  <text x='100' y='98' font-size='9' fill='#57606a' text-anchor='middle'>Rust ⭐5.4k</text>\n  <text x='294' y='84' font-size='9.5' fill='#333' text-anchor='middle'>高速ネイティブGUIを</text>\n  <text x='294' y='97' font-size='9.5' fill='#333' text-anchor='middle'>Web技術抜きで作る</text>\n  <text x='490' y='84' font-size='9.5' fill='#333' text-anchor='middle'>GPU製Rust UI</text>\n  <text x='490' y='97' font-size='9.5' fill='#333' text-anchor='middle'>フレームワーク</text>\n  <line x1='12' y1='110' x2='588' y2='110' stroke='#3fb950' stroke-opacity='0.15'/>\n  <text x='100' y='132' font-size='10' font-weight='700' fill='#24292f' text-anchor='middle'>minimax-code</text>\n  <text x='100' y='146' font-size='9' fill='#57606a' text-anchor='middle'>TS ⭐3.3k</text>\n  <text x='294' y='132' font-size='9.5' fill='#333' text-anchor='middle'>エージェントのコスト/</text>\n  <text x='294' y='145' font-size='9.5' fill='#333' text-anchor='middle'>コンテキスト消費が重い</text>\n  <text x='490' y='132' font-size='9.5' fill='#333' text-anchor='middle'>低コスト省ctxの</text>\n  <text x='490' y='145' font-size='9.5' fill='#333' text-anchor='middle'>コーディングエージェント</text>\n  <line x1='12' y1='158' x2='588' y2='158' stroke='#3fb950' stroke-opacity='0.15'/>\n  <text x='100' y='180' font-size='10' font-weight='700' fill='#24292f' text-anchor='middle'>LangBot</text>\n  <text x='100' y='194' font-size='9' fill='#57606a' text-anchor='middle'>Python ⭐23k</text>\n  <text x='294' y='180' font-size='9.5' fill='#333' text-anchor='middle'>チャット毎にAIを</text>\n  <text x='294' y='193' font-size='9.5' fill='#333' text-anchor='middle'>作り直す手間</text>\n  <text x='490' y='180' font-size='9.5' fill='#333' text-anchor='middle'>各チャット横断の</text>\n  <text x='490' y='193' font-size='9.5' fill='#333' text-anchor='middle'>AIエージェント基盤</text>\n  <line x1='12' y1='206' x2='588' y2='206' stroke='#3fb950' stroke-opacity='0.35'/>\n  <text x='100' y='228' font-size='10' font-weight='700' fill='#24292f' text-anchor='middle'>weave-os/router</text>\n  <text x='100' y='242' font-size='9' fill='#57606a' text-anchor='middle'>Go ⭐6.0k</text>\n  <text x='294' y='228' font-size='9.5' fill='#333' text-anchor='middle'>モデル振り分けと</text>\n  <text x='294' y='241' font-size='9.5' fill='#333' text-anchor='middle'>コスト管理が煩雑</text>\n  <text x='490' y='228' font-size='9.5' fill='#333' text-anchor='middle'>&lt;50msで最適モデルへ</text>\n  <text x='490' y='241' font-size='9.5' fill='#333' text-anchor='middle'>自動ルーティング</text>\n  <line x1='12' y1='254' x2='588' y2='254' stroke='#3fb950' stroke-opacity='0.15'/>\n  <text x='100' y='276' font-size='10' font-weight='700' fill='#24292f' text-anchor='middle'>hindsight</text>\n  <text x='100' y='290' font-size='9' fill='#57606a' text-anchor='middle'>Python ⭐70.8k</text>\n  <text x='294' y='276' font-size='9.5' fill='#333' text-anchor='middle'>経験を蓄積・</text>\n  <text x='294' y='289' font-size='9.5' fill='#333' text-anchor='middle'>再利用できない</text>\n  <text x='490' y='276' font-size='9.5' fill='#333' text-anchor='middle'>学習する</text>\n  <text x='490' y='289' font-size='9.5' fill='#333' text-anchor='middle'>エージェントメモリ</text>\n  <line x1='12' y1='302' x2='588' y2='302' stroke='#3fb950' stroke-opacity='0.15'/>\n  <text x='100' y='324' font-size='10' font-weight='700' fill='#24292f' text-anchor='middle'>sf-skills</text>\n  <text x='100' y='338' font-size='9' fill='#57606a' text-anchor='middle'>Python ⭐1.5k</text>\n  <text x='294' y='324' font-size='9.5' fill='#333' text-anchor='middle'>スキルの設計/配布</text>\n  <text x='294' y='337' font-size='9.5' fill='#333' text-anchor='middle'>パターンが未定</text>\n  <text x='490' y='324' font-size='9.5' fill='#333' text-anchor='middle'>公式の再利用可能</text>\n  <text x='490' y='337' font-size='9.5' fill='#333' text-anchor='middle'>エージェントスキル集</text>\n  <line x1='12' y1='350' x2='588' y2='350' stroke='#3fb950' stroke-opacity='0.2'/>\n  <text x='300' y='372' font-size='9.5' fill='#1a7f37' text-anchor='middle'>上3本=モメンタム枠(純急上昇) / 下3本=DevForge適合枠</text>\n  <text x='300' y='387' font-size='9' fill='#666' text-anchor='middle'>※スター数は各トラッカー/GitHub API の表示値</text>\n</svg><figcaption>図1：本日6本の「解決したい課題 → 提供する機能」対応。安く・軽く・賢くが共通軸。</figcaption></figure>\n\n<h4>モメンタム枠</h4>\n\n<h4>zed-industries/gpui（Rust・⭐約5.4k）</h4>\n<p><strong>解決したい課題</strong>：ネイティブ級に高速なGUIを、Web技術(Electron等)に頼らず作るのは難しい。<strong>提供する機能</strong>：Zedエディタの描画基盤を切り出した、GPUアクセラレーション+即時/保持ハイブリッドのRust製UIフレームワーク。<strong>なぜ今急上昇</strong>：本日約+1,078★、総スター比<strong>約20%</strong>と本日最速の増加率。2022年開始の老舗だが、Rustでネイティブ級GUIを作る関心の高まりで一過性のスパイクを見せた。</p>\n\n<h4>MiniMax-AI/minimax-code（TypeScript・⭐約3.3k）</h4>\n<p><strong>解決したい課題</strong>：コーディングエージェントはトークンコストとコンテキスト消費が重く、長時間使うと高くつく。<strong>提供する機能</strong>：「コストと注意(コンテキスト)の制約下で知能を届ける」を掲げるMiniMax製のコーディングエージェント。<strong>なぜ今急上昇</strong>：本日約+413★(率約12%)。AIコーディングCLI競争のなか『低コスト・省コンテキスト』を前面に出した設計が注目を集めた。MIT・TSで検証しやすい。</p>\n\n<h4>langbot-app/LangBot（Python・⭐約23.0k）</h4>\n<p><strong>解決したい課題</strong>：Discord/Slack/LINE/Telegram/WeChatなどチャットごとにAIエージェントを作り直すのは手間がかかる。<strong>提供する機能</strong>：各種チャット横断のAIエージェントを、ワークフロー・知識ベース・プラグインで(ノーコード寄りに)構築するOSS基盤(Apache-2.0)。<strong>なぜ今急上昇</strong>：本日約+1,555★と当日増加の<strong>絶対数で最大級</strong>。定番プロジェクトがマルチチャネル需要で再び大きく伸びた。</p>\n\n<h4>DevForge適合枠</h4>\n\n<h4>weave-os/router（Go・⭐約6.0k）</h4>\n<p><strong>解決したい課題</strong>：複数モデルを使い分けると、どのプロンプトをどのモデルに送るかの最適化とコスト管理が煩雑になる。<strong>提供する機能</strong>：全プロンプトを<strong>50ms未満</strong>で最適モデルへ振り分け、エンドポイント差し替えだけで<strong>コスト40〜70%削減</strong>を謳うモデルルーター(Anthropic/OpenAI/Gemini API互換・Apache-2.0)。<strong>効き所</strong>：Haiku/Sonnet 振り分けの自動化とトークンコスト削減に直結する。まずはtool-useループへ試験導入する価値あり(Tier B)。</p>\n\n<h4>hindsightai/hindsight（Python・⭐約70.8k）</h4>\n<p><strong>解決したい課題</strong>：エージェントが同じ失敗を繰り返し、経験を蓄積・再利用できない。<strong>提供する機能</strong>：使うほど賢くなる「<strong>学習するエージェントメモリ</strong>」基盤(MIT)。<strong>効き所</strong>：multi-agentパイプラインに学習するメモリ層として組み合わせ、提案ゲートやトリアージ精度の向上を狙える(Tier B)。</p>\n\n<h4>forcedotcom/sf-skills（Python・⭐約1.5k）</h4>\n<p><strong>解決したい課題</strong>：再利用可能なエージェントスキルの設計・配布パターンが定まらない。<strong>提供する機能</strong>：Salesforce公式の再利用可能エージェントスキル集(Apache-2.0、Agentforce最適化だが全AIツール互換)。<strong>効き所</strong>：スキルの粒度/メタデータ/配布の設計パターンを参照し、標準スキル群を拡充する素材になる(Tier B)。</p>\n\n<p><strong>自分が試すなら。</strong>実務直結度では <strong>weave-os/router</strong> が一番——API互換でエンドポイントを差し替えるだけなので、まずtool-useループに挟んでコスト削減を実測したい。純粋な面白さなら gpui の描画速度だ。<strong>まとめ：</strong>『安く・軽く・賢く』がモメンタムと適合の両枠を貫いた日だった。<span style='font-size:0.85em;color:#666'>※スター数・増加数は各トラッカー/GitHub API の表示値に基づく。</span></p>",
+      "sources": [
+        {
+          "title": "zed-industries/gpui",
+          "url": "https://github.com/zed-industries/gpui"
+        },
+        {
+          "title": "MiniMax-AI/minimax-code",
+          "url": "https://github.com/MiniMax-AI/minimax-code"
+        },
+        {
+          "title": "langbot-app/LangBot",
+          "url": "https://github.com/langbot-app/LangBot"
+        },
+        {
+          "title": "weave-os/router",
+          "url": "https://github.com/weave-os/router"
+        },
+        {
+          "title": "hindsightai/hindsight",
+          "url": "https://github.com/hindsightai/hindsight"
+        },
+        {
+          "title": "forcedotcom/sf-skills",
+          "url": "https://github.com/forcedotcom/sf-skills"
+        }
+      ]
+    },
     {
       "id": "2026-12-11-claude-code",
       "date": "2026-12-11",
@@ -2129,110 +2229,6 @@
         {
           "title": "Flutter + Impeller: Native 120fps Performance in 2026",
           "url": "https://shindekalpesharun.medium.com/flutter-impeller-how-to-achieve-native-120fps-performance-in-2026-68ec28cc71e5"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-27-github-trending",
-      "date": "2026-08-27",
-      "topic": "GitHub Trending",
-      "title": "8/27の話題リポジトリ — AIエージェント運用の\"土台\"3本：監査ログ・無料LLM集約・オープン基盤モデル",
-      "lede": "エージェント／スキルのアプリ層が席巻する中、今日表彰台圏に入ったのは一段下の\"土台\"——実行の観測性、推論コスト、モデル研究基盤。apache/maka・freellmapi・marin の3本を「解決したい課題」と「提供する機能」で読み解く。",
-      "articleHtml": "<p>今日のTrendingを貫くのは、派手なエージェントの上物ではなく<strong>その運用を支える土台</strong>だ。エージェントの全やり取りを追記ログに残す監査基盤、複数の無料LLM枠を1エンドポイントに束ねるコスト最適化、そしてオープンに基盤モデルを研究開発する枠組み——「観測性・コスト・研究基盤」という骨太な3レイヤーが同日に急伸した点が面白い。以下、3本を「解決したい課題」と「提供する機能」で読み解く。</p><figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11'><rect x='0' y='0' width='600' height='232' fill='#f2fbf4'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1a7f37'>リポジトリ × 解決したい課題 / 提供する機能</text><line x1='16' y1='36' x2='584' y2='36' stroke='#1a7f37'/><line x1='190' y1='36' x2='190' y2='224' stroke='#cfe9d6'/><line x1='388' y1='36' x2='388' y2='224' stroke='#cfe9d6'/><text x='24' y='54' font-weight='700' fill='#1a7f37'>リポジトリ</text><text x='198' y='54' font-weight='700' fill='#1a7f37'>解決したい課題</text><text x='396' y='54' font-weight='700' fill='#1a7f37'>提供する機能</text><text x='24' y='84' font-weight='700' fill='#333'>apache/maka</text><text x='24' y='100' font-size='10' fill='#777'>TS ⭐3.5k</text><text x='198' y='84' font-size='10.5' fill='#333'>エージェント実行が</text><text x='198' y='99' font-size='10.5' fill='#333'>ブラックボックス化</text><text x='396' y='84' font-size='10.5' fill='#333'>メッセージ/tool/権限判断</text><text x='396' y='99' font-size='10.5' fill='#333'>を追記専用ログに記録</text><line x1='16' y1='116' x2='584' y2='116' stroke='#e3f2e7'/><text x='24' y='142' font-weight='700' fill='#333'>freellmapi</text><text x='24' y='158' font-size='10' fill='#777'>TS ⭐20.4k</text><text x='198' y='142' font-size='10.5' fill='#333'>LLM課金・GPUコスト</text><text x='198' y='157' font-size='10.5' fill='#333'>高騰と枠の分散</text><text x='396' y='142' font-size='10.5' fill='#333'>34無料プロバイダを1つの</text><text x='396' y='157' font-size='10.5' fill='#333'>OpenAI互換/v1に集約</text><line x1='16' y1='174' x2='584' y2='174' stroke='#e3f2e7'/><text x='24' y='200' font-weight='700' fill='#333'>marin</text><text x='24' y='216' font-size='10' fill='#777'>Py ⭐2.4k</text><text x='198' y='200' font-size='10.5' fill='#333'>基盤モデル開発の</text><text x='198' y='215' font-size='10.5' fill='#333'>再現性・透明性不足</text><text x='396' y='200' font-size='10.5' fill='#333'>データ整備〜学習〜評価を</text><text x='396' y='215' font-size='10.5' fill='#333'>一貫して回すOSS基盤</text></svg><figcaption>図1：今日の3本を「解決したい課題」と「提供する機能」で一望。共通項はAIエージェント運用の土台強化。</figcaption></figure><h4>apache/maka（TypeScript・⭐3.5k）</h4><p><strong>解決したい課題：</strong>AIエージェントの実行はメッセージ・tool call・権限判断・終了が可視化されにくく、事後に「何をどの権限で実行したか」を追いにくい。監視がSentry/Cloud Logging中心だと、エージェント固有の判断過程が観測の空白になる。<strong>提供する機能：</strong>Apache Maka（Incubating）はローカルファーストのAIエージェント・ワークスペースで、モデルとのメッセージ・tool call・tool結果・権限判断・終了イベントを<strong>追記専用ログ</strong>として記録する。当日+543・総3.5kで急伸したのは、Apache Incubatingの公式性に加え「監査可能な実行ログ」という設計が、承認フローやYes-man禁止の運用規律に直結するからだ。</p><h4>tashfeenahmed/freellmapi（TypeScript・⭐20.4k）</h4><p><strong>解決したい課題：</strong>LLM課金とGPUコストが高騰し、無料枠も34プロバイダに分散していて使い分けが煩雑。従来は各社APIを個別に叩き、切れたら手で切り替える必要があった。<strong>提供する機能：</strong>34の無料LLMプロバイダ（月間約74億トークン・635の無料モデルエンドポイント）を、1つの<strong>OpenAI互換 /v1 エンドポイント</strong>に束ねるプロキシ。スマートルーティング・自動フェイルオーバー・APIキー暗号化つき。当日+500・総20.4kと急伸。ただし作者自身が「個人実験用途」と明記しており、外部の無料プロキシに機微データを通す設計はデータ保護と明確にトレードオフする——本番・機微データには不可、非本番の実験用途に限定して評価すべきだ。</p><h4>marin-community/marin（Python・⭐2.4k）</h4><p><strong>解決したい課題：</strong>基盤モデルの開発は再現性・透明性が担保されにくく、データ・学習・評価の各工程が分断されがち。<strong>提供する機能：</strong>基盤モデル（foundation models）の研究開発のためのオープンソース・フレームワークで、データ整備・学習・評価までを一貫して回す土台を提供する。当日+443・総2.4kの新星で、コミュニティ主導でモデル開発の再現性・透明性を担保しようという方向性が支持されている。エージェントのアプリ層が席巻する中、一段下の「AI研究インフラ」が表彰台圏に入る珍しさが注目を集めた。</p><h4>まとめ・自分が試すなら</h4><p>3本に共通するのは「上物のエージェントを賢くする」より「運用の足場を固める」発想だ。自分が最初に試すなら、実利が読みやすい <strong>apache/maka</strong>を1つの定期タスク/1PJに試験導入して実行ログの観測性を底上げしたい（Apache-2.0で製品組み込みも視野）。<code>freellmapi</code> は非本番の実験に限って触り、<code>marin</code> は研究基盤としてウォッチ枠に置くのが妥当だろう。</p>",
-      "sources": [
-        {
-          "title": "apache/maka",
-          "url": "https://github.com/apache/maka"
-        },
-        {
-          "title": "tashfeenahmed/freellmapi",
-          "url": "https://github.com/tashfeenahmed/freellmapi"
-        },
-        {
-          "title": "marin-community/marin",
-          "url": "https://github.com/marin-community/marin"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-26-claude-code",
-      "date": "2026-08-26",
-      "topic": "Claude Code",
-      "title": "Opus 5が既定Opusへ・v2.1.245でLinux起動修正 — 週次で締まる運用体験、売上25億ドル規模の定着",
-      "lede": "派手な新モデルより「毎日の使い勝手」を固める更新が続く。既定Opusが1MコンテキストのOpus 5へ、v2.1.245はLinux起動クラッシュを修正、/usageに暴走ループを見つける「Loops」内訳。裏では年換算売上25億ドル規模、エンジニアの73%が日常利用という定着が進む。",
-      "articleHtml": "<p>今日のClaude Codeは、最上位モデルの追加ではなく<strong>運用の細部を締める</strong>一日だった。既定Opusモデルが7月24日提供の <code>Opus 5</code> に切り替わり、既定・最大とも<strong>100万トークン</strong>のコンテキストを扱える。価格は入力100万トークン $5 ／ 出力 $25 と Opus 4.8 から据え置きで、大規模リポジトリの横断調査や長時間セッションを一度に読み込める点が常用モデルとして推される理由だ。選択は <code>/model</code> か <code>--model claude-opus-5</code>。</p><h4>何が新しいか</h4><p>クライアント面では最新版 <code>v2.1.245</code>（8月25日）が一部Linuxディストリの起動時クラッシュを修正。直近では <code>/usage</code> に「Loops」内訳（ループごとの実行回数・総トークン・実行あたりトークン・最終実行）が加わり、暴走しがちな <code>/loop</code> タスクを特定しやすくなった。さらに <code>modelPicker</code> 設定で <code>/model</code> の候補を順序・ラベル付きで自由に整理でき、Vertex/Bedrock 表記のidも一覧に追加・置換できる。VS Code拡張もセッションのグループ化（作成/改名/削除・複数移動）と、ツール実行ログを畳む <strong>Focus view</strong>（<code>Ctrl+Alt+F</code>）を得て、多数セッションを並行運用する使い方に最適化された。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='210' fill='#f5fbf6'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1a7f37'>カスタマイズ3層 ＋ CLAUDE.md の使い分け</text><rect x='16' y='40' width='135' height='70' rx='8' fill='#e8f6ec' stroke='#1a7f37'/><text x='30' y='62' font-weight='700' fill='#1a7f37'>Skills</text><text x='24' y='82' font-size='10.5' fill='#333'>必要時に読む</text><text x='24' y='98' font-size='10.5' fill='#333'>長期の専門知識</text><rect x='161' y='40' width='135' height='70' rx='8' fill='#e8f6ec' stroke='#1a7f37'/><text x='175' y='62' font-weight='700' fill='#1a7f37'>Hooks</text><text x='169' y='82' font-size='10.5' fill='#333'>ライフサイクルで</text><text x='169' y='98' font-size='10.5' fill='#333'>決定論的に実行</text><rect x='306' y='40' width='135' height='70' rx='8' fill='#e8f6ec' stroke='#1a7f37'/><text x='320' y='62' font-weight='700' fill='#1a7f37'>Subagents</text><text x='314' y='82' font-size='10.5' fill='#333'>独立コンテキスト</text><text x='314' y='98' font-size='10.5' fill='#333'>で委譲・分岐</text><rect x='451' y='40' width='133' height='70' rx='8' fill='#eef0ee' stroke='#5a5a66'/><text x='465' y='62' font-weight='700' fill='#5a5a66'>CLAUDE.md</text><text x='459' y='82' font-size='10.5' fill='#333'>常時のプロジェクト</text><text x='459' y='98' font-size='10.5' fill='#333'>指針を短く</text><text x='16' y='140' font-size='11.5' fill='#333'>強制したい→Hooks/権限　文脈知識→Skills　委譲境界→Subagents　常時指針→CLAUDE.md</text><text x='16' y='170' font-size='12' font-weight='700' fill='#1a7f37'>まずSkillsから着手すると作りやすく即効性が高い</text><text x='16' y='192' font-size='10.5' fill='#777'>※ description を具体化するほど自動委任の精度が上がる</text></svg><figcaption>図1：Skills/Hooks/Subagents/CLAUDE.md の役割分担。「強制はHooks、知識はSkills、委譲はSubagents」が指針。</figcaption></figure><h4>エコシステムの温度感</h4><p>技術記事側では、Skills（オンデマンドに読む指示パック＝<code>SKILL.md</code>＋補助資産）、Hooks（<code>PreToolUse</code>/<code>PostToolUse</code>/<code>Stop</code> で発火する決定論シェル）、Subagents（独自コンテキストの分岐）を一気通貫で解説するガイドが2026年版として出そろった。事業面では年換算売上が<strong>25億ドル規模</strong>を突破、法人サブスクは年初比4倍・ビジネス顧客30万社超。利用統計でもエンジニアチームの<strong>73%が日常利用</strong>（前年41%）、生産性は26〜55%向上とされ、全Team/Enterpriseシートに標準付帯＋集中管理も揃った。</p><h4>自分が試すなら・注意点</h4><p>常用モデルを Opus 5 に寄せつつ、長時間タスクは <code>/usage</code> の Loops で消費を監視して暴走ループを早期に止める運用にしたい。<code>modelPicker</code> で候補を業務用に整理し、VS Code は Focus view で会話を見やすく保つ。注意点は更新頻度の速さで、破壊的変更の有無を確認しつつこまめに追従すること。企業導入は「ツール導入」ではなく変更管理として、1チーム起点で <code>CLAUDE.md</code> を磨き品質を測ってから横展開するのが定石だ。</p><h4>ひとこと</h4><p>モデルの世代交代が一段落し、可視化・整理・組織導入という「使い続けるための足回り」を固める局面。派手さはないが、毎日触る道具としての完成度が上がっている。</p>",
-      "sources": [
-        {
-          "title": "Claude Code 最新版（v2.1.245 ほか）",
-          "url": "https://www.havoptic.com/tools/claude-code"
-        },
-        {
-          "title": "What's new in Opus 5（Claude Docs）",
-          "url": "https://platform.claude.com/docs/en/about-claude/models/whats-new-opus-5"
-        },
-        {
-          "title": "VS Code拡張 強化（note）",
-          "url": "https://note.com/kawaidesign/n/ne7bbae7d0b1a"
-        },
-        {
-          "title": "Hooks・Subagents・パワー機能 完全ガイド2026（DEV）",
-          "url": "https://dev.to/vibehackers/claude-code-hooks-subagents-power-features-the-complete-guide-2026-c71"
-        },
-        {
-          "title": "Claude Codeが年換算売上25億ドル規模へ（UncoverAlpha）",
-          "url": "https://www.uncoveralpha.com/p/anthropics-claude-code-is-having"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-26-nextjs",
-      "date": "2026-08-26",
-      "topic": "Next.js",
-      "title": "Before/After画像比較スライダー — 「自前実装しない」native range × clip-path が推奨解に",
-      "lede": "加工前↔後を仕切りドラッグで見比べる定番UI。既製ライブラリは重い/依存過多/キーボード・SR非対応になりがち。核心は pointer/touch/keyboard を自作しないこと——標準の input type=range に操作を任せ、その値を CSS clip-path に流すだけで全入力手段がタダで揃う。",
-      "articleHtml": "<p>「Before↔After」を仕切りのドラッグで見比べるインタラクションは、ランディング・エディタ・写真/不動産/医療系で定番だ。だが既製ライブラリは「重い」「React・jQuery依存」「キーボードやスクリーンリーダーで操作不能」のどれかを抱えがち。2025〜26の記事群が推す解は明快で、<strong>自前でpointer/touch/keyboardを実装しない</strong>——ブラウザ標準の <code>&lt;input type=\"range\"&gt;</code> に操作を全部任せ、その値を CSS <code>clip-path</code> に流すだけで、マウス・タッチ・矢印/Home/End・スクリーンリーダー・フォーカスが<strong>タダで揃う</strong>（Cloud Fourの実装で1.5KB・依存ゼロ）。</p><h4>仕組みのポイント</h4><p>同寸の画像を2枚重ね、下層をAFTER（全面）、上層のBEFOREを <code>position:absolute; inset:0</code> で重ねて<strong>右からクリップ</strong>する：<code>clip-path: inset(0 calc(100% - var(--pos)) 0 0)</code>。操作は range を画像上に全面オーバーレイし、value を CSS変数 <code>--pos</code> に流し込むだけ。<code>width</code>/<code>left</code> を毎フレーム変えるとレイアウト/ペイントが走るが、<code>clip-path</code> はコンポジタ処理で軽く、ドラッグ中のカクつきを避けられる。仕切り線は上層wrapperに <code>filter: drop-shadow(2px 0 0 #fff)</code> を掛けるだけで要素を増やさず出せる。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='210' fill='#eef5ff'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1f6feb'>レイヤ構成：下層AFTER＋上層BEFOREを右からクリップ</text><rect x='40' y='45' width='300' height='120' rx='8' fill='#cfe0ff' stroke='#1f6feb'/><text x='120' y='110' font-size='13' font-weight='700' fill='#1f6feb'>AFTER（下層・全面）</text><rect x='40' y='45' width='160' height='120' rx='8' fill='#9ec2ff' stroke='#1f6feb' stroke-dasharray='4 3'/><text x='60' y='110' font-size='13' font-weight='700' fill='#0b3d91'>BEFORE</text><text x='60' y='128' font-size='10' fill='#0b3d91'>clip-path: inset(...)</text><line x1='200' y1='40' x2='200' y2='170' stroke='#fff' stroke-width='3'/><circle cx='200' cy='105' r='11' fill='#fff' stroke='#1f6feb' stroke-width='2'/><text x='360' y='70' font-size='11.5' fill='#333'>--pos ← input[type=range].value</text><text x='360' y='92' font-size='11.5' fill='#333'>range が drag/touch/keyboard</text><text x='360' y='110' font-size='11.5' fill='#333'>/ARIA slider を標準提供</text><text x='360' y='140' font-size='11.5' font-weight='700' fill='#1f6feb'>自前イベント地獄を回避</text></svg><figcaption>図1：2枚重ねの上層をclip-pathで削り、range値を --pos に流す。操作系はブラウザ標準に委譲。</figcaption></figure><h4>Next.js（App Router）での組み込み</h4><p>値→CSS変数の反映に <code>input</code> リスナと <code>style.setProperty</code> を使うため、スライダー本体は <code>'use client'</code> の薄い島に隔離し、<strong>画像URLの取得（DB/CMS/fetch）はRSCのまま</strong>行って <code>src</code>/<code>alt</code> を props で渡す。画像は <code>next/image</code> を2枚とも <code>fill</code>＋親 <code>aspect-ratio</code> で最適化し、LCP候補のAFTER側に <code>priority</code>。初期 <code>value=50</code> ならサーバーHTMLも中央分割でhydration mismatchなし＝JS到達前も「50%で静止」した比較が見えるプログレッシブエンハンスメント。</p><pre><code>const onInput = (e) =&gt; {\n  const v = e.target.value;\n  cancelAnimationFrame(raf.current);\n  raf.current = requestAnimationFrame(() =&gt;\n    box.current.style.setProperty('--pos', v + '%'));\n};</code></pre><h4>落とし穴</h4><p>2枚は完全同寸・同トリミング（<code>object-fit:cover</code>＋同 <code>aspect-ratio</code>）でないとズレる。コンテナに寸法を与え<strong>CLS=0</strong>を確保。毎入力で React state を回すと再レンダー多発でINPが悪化するので <strong>ref＋CSS変数直書き＋rAF</strong> で間引く。純CSS(JSゼロ)版はキーボード/タッチ/SRが弱いので本番はnative range併用が無難。</p><h4>ひとこと</h4><p>「操作系はブラウザに、見た目はCSSに」任せるほど、軽く・アクセシブルで・壊れにくい。自作の誘惑を捨てるのが最短ルートだ。</p>",
-      "sources": [
-        {
-          "title": "Cloud Four「accessible image comparison web component」",
-          "url": "https://cloudfour.com/thinks/building-an-accessible-image-comparison-web-component/"
-        },
-        {
-          "title": "MDN input type=range",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range"
-        },
-        {
-          "title": "MDN clip-path",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/clip-path"
-        },
-        {
-          "title": "Open UI — Slider standardization research",
-          "url": "https://open-ui.org/components/slider.research.parts/"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-26-flutter",
-      "date": "2026-08-26",
-      "topic": "Flutter",
-      "title": "Flutter 3.47 — Impellerがデスクトップ3OSで既定、Riverpod 3.0のMutations、フレーム予算8–11ms時代",
-      "lede": "現行はFlutter 3.47.0（Dart 3.13同梱）。ImpellerがmacOS/Windows/Linuxで既定レンダラに昇格し、material_ui/cupertino_ui 1.0がコアから分離。状態管理はRiverpod 3.0のMutationsが非同期アクションのlifecycleをUIに自動公開。90/120Hz時代のフレーム予算は8–11ms。",
-      "articleHtml": "<p>今日の主役は現行の <strong>Flutter 3.47.0 stable</strong>（2026-08-12、<code>Dart 3.13</code> 同梱）。最大の変化は <strong>Impeller がデスクトップ3OS（macOS/Windows/Linux）で既定レンダラに昇格</strong>したこと。Impeller は shader を <strong>AOT（ビルド時）でコンパイル</strong>し Metal(iOS)/Vulkan(Android/デスクトップ) をネイティブ利用するため、従来の shader compilation jank を実質ゼロにし、<strong>複雑シーンで平均 raster 時間を約50%短縮</strong>する。あわせて Widget Previews が stable 昇格（ローカルビルドキャッシュで高速起動・リアルタイム検索）。次は2026年11月の機能リリースへ向け Impeller 2.0・WasmGC 既定化が進む。</p><h4>ライブラリ分離とアニメの黄金律</h4><p><code>material_ui</code> / <code>cupertino_ui</code> 1.0 が Material/Cupertino をコアSDKから分離し pub.dev から週次更新に。移行は <code>dart fix --apply --code=migrate_design_widgets</code> でimportを自動置換でき、未使用UIをバイナリから外して<strong>app size削減</strong>につながる（旧importは2026年秋にdeprecated予定）。アニメの黄金律は「まず implicit」——toggle・focus変化・card liftは <code>AnimatedContainer</code>/<code>AnimatedOpacity</code>/<code>AnimatedSwitcher</code> で <code>AnimationController</code> 不要・自動補間（150–500ms・easeInOut/fastOutSlowIn）。loop/physics/gestureや複雑choreographyだけ explicit にし <code>dispose</code> 必須、重い演出は Rive の state machine に逃がす。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='210' fill='#e9f6fd'/><text x='16' y='24' font-size='13' font-weight='700' fill='#0277bd'>フレーム予算：リフレッシュレート別の1フレーム時間</text><text x='16' y='66' fill='#333'>60fps</text><rect x='80' y='54' width='320' height='18' rx='4' fill='#0277bd'/><text x='408' y='68' font-weight='800' fill='#0277bd'>16ms</text><text x='16' y='104' fill='#333'>90fps</text><rect x='80' y='92' width='220' height='18' rx='4' fill='#3aa0d8'/><text x='308' y='106' font-weight='800' fill='#0277bd'>11ms</text><text x='16' y='142' fill='#333'>120fps</text><rect x='80' y='130' width='166' height='18' rx='4' fill='#56c5f5'/><text x='254' y='144' font-weight='800' fill='#0277bd'>8.3ms</text><text x='16' y='178' font-size='11.5' fill='#333'>超過は性能問題のサイン。計測は必ず profile モードで DevTools Performance タブから</text><text x='16' y='198' font-size='10.5' fill='#777'>※ Impeller で raster 約50%短縮／raster目標 60fps&lt;4ms・120fps&lt;8.3ms</text></svg><figcaption>図1：90/120Hz時代のフレーム予算。const/RepaintBoundary で不要rebuildを断ち予算を守る。</figcaption></figure><h4>状態管理は Riverpod 3.0 の Mutations</h4><p>2026の選定図は、新規は <strong>Riverpod 3.0</strong>（compile-time safety＋最小boilerplate、テストはBloc比30–40%行数減）、性能特化は Signals 6.0、監査/規制は Bloc 9.0。目玉の <strong>Mutations</strong> は「Login」「Post Comment」のような非同期アクションを定義すると、その lifecycle（<code>Idle/Pending/Success/Error</code>）を UI へ自動公開し、ボタンのloading/success/error表示の手書き配線が要らなくなる。さらに provider は network 失敗時に<strong>指数バックオフの automatic retry</strong> で一時的なグリッチを吸収し、永続エラー画面を回避する。<code>ref.watch(provider.select(...))</code> で最小スライス購読するのも定石だ。</p><h4>自分が試すなら・注意点</h4><p>まずデスクトップ実機で Impeller 既定下の raster を DevTools で計測し、<code>const</code>/<code>RepaintBoundary</code>/<code>build()</code>分割で不要rebuildを潰す。新規は Riverpod 3.0＋Mutationsでフォーム系の配線を減らす。注意は計測を必ず profile モードで行うこと（debug VMは遅い）と、UI分離の移行は <code>dart fix</code> 後にビルドサイズと import 欠落を確認すること。</p><h4>ひとこと</h4><p>「レンダラはImpeller、状態はRiverpod、動きはまずimplicit、予算は8–11ms」——2026のFlutterはこの4点を押さえれば大きく外さない。</p>",
-      "sources": [
-        {
-          "title": "What's new in Flutter 3.47",
-          "url": "https://flutter.dev/blog/whats-new-in-flutter-3-47"
-        },
-        {
-          "title": "Flutter 3.47.0 release notes",
-          "url": "https://docs.flutter.dev/release/release-notes/release-notes-3.47.0"
-        },
-        {
-          "title": "How Impeller Is Transforming Flutter UI Rendering in 2026（DEV）",
-          "url": "https://dev.to/eira-wexford/how-impeller-is-transforming-flutter-ui-rendering-in-2026-3dpd"
-        },
-        {
-          "title": "Provider vs Riverpod vs Bloc 2026（startdebugging）",
-          "url": "https://startdebugging.net/2026/06/provider-vs-riverpod-vs-bloc-for-flutter-state-management-in-2026/"
         }
       ]
     }
