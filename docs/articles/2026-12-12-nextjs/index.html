@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Turborepo で Next.js モノレポ — v2のtasks・内部パッケージ3戦略・env未宣言の罠 — デイリー技術深掘り 読み物</title><meta name="description" content="複数の Next.js アプリと共有UIを1リポジトリで。速さの肝はキャッシュ、安全の肝は env 宣言。2026末の安定版は v2系(v2.11.x)。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-12-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Turborepo で Next.js モノレポ — v2のtasks・内部パッケージ3戦略・env未宣言の罠 — デイリー技術深掘り 読み物"><meta property="og:description" content="複数の Next.js アプリと共有UIを1リポジトリで。速さの肝はキャッシュ、安全の肝は env 宣言。2026末の安定版は v2系(v2.11.x)。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-12-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>Turborepo で Next.js モノレポ — v2のtasks・内部パッケージ3戦略・env未宣言の罠</h1> <p class="lede">複数の Next.js アプリと共有UIを1リポジトリで。速さの肝はキャッシュ、安全の肝は env 宣言。2026末の安定版は v2系(v2.11.x)。</p> <div class="meta"> <span>📅 2026年12月12日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="1"><p>複数の Next.js アプリ(web/admin/docs)と共有UI・設定を1リポジトリで管理したい——チーム開発でほぼ必ず出る要求だ。<strong>Turborepo</strong>(Vercel製)は「タスクのオーケストレーション」と「キャッシュ」に特化したモノレポ用ビルドシステムで、ワークスペースはパッケージマネージャ側に任せ、<em>どのタスクをどの順で実行し何をキャッシュするか</em>を <code>turbo.json</code> 一枚で宣言する。<code>create-turbo</code> が最初から2つの Next.js アプリ+共有uiを生成するほど Next.js とは第一級の組み合わせで、2026末の安定版は <strong>v2系(最新 v2.11.x)</strong>。</p>
+
+<p><strong>まず移行者が踏む点。</strong>v2 で設定キーの <code>pipeline</code> が <strong><code>tasks</code></strong> にリネームされた。古い記事の <code>pipeline</code> はそのまま動かない。また内部パッケージ参照の書き方が異なり、<strong>pnpm/bun は <code>"workspace:*"</code>、npm/yarn は <code>"*"</code></strong>——取り違えると install が壊れる。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='4' y='4' width='592' height='192' rx='10' fill='#fafdff' stroke='#000' stroke-opacity='0.12'></rect>
+  <text x='24' y='28' font-size='14' font-weight='700' fill='#111'>内部パッケージの3戦略</text>
+  <line x1='16' y1='40' x2='584' y2='40' stroke='#000' stroke-opacity='0.15'></line>
+  <text x='130' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>戦略</text>
+  <text x='340' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>build</text>
+  <text x='500' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>Turboキャッシュ</text>
+  <text x='130' y='88' font-size='11.5' font-weight='700' fill='#111' text-anchor='middle'>Just-in-Time</text>
+  <text x='340' y='88' font-size='11' fill='#b02a26' text-anchor='middle'>なし</text>
+  <text x='500' y='88' font-size='11' fill='#b02a26' text-anchor='middle'>不可</text>
+  <line x1='16' y1='102' x2='584' y2='102' stroke='#000' stroke-opacity='0.08'></line>
+  <text x='130' y='128' font-size='11.5' font-weight='700' fill='#111' text-anchor='middle'>Compiled</text>
+  <text x='340' y='128' font-size='11' fill='#1a7f37' text-anchor='middle'>tsc</text>
+  <text x='500' y='128' font-size='11' fill='#1a7f37' text-anchor='middle'>可(dist登録)</text>
+  <line x1='16' y1='142' x2='584' y2='142' stroke='#000' stroke-opacity='0.08'></line>
+  <text x='130' y='168' font-size='11.5' font-weight='700' fill='#111' text-anchor='middle'>Publishable</text>
+  <text x='340' y='168' font-size='11' fill='#333' text-anchor='middle'>tsc+changesets</text>
+  <text x='500' y='168' font-size='11' fill='#1a7f37' text-anchor='middle'>可(npm公開)</text>
+  <text x='24' y='190' font-size='10' fill='#666'>※ Next.js は JiT から始め、キャッシュしたくなったら Compiled へ。</text>
+</svg><figcaption>図1：共有パッケージの公開方法。build の有無がそのまま Turbo キャッシュ可否になる。</figcaption></figure>
+
+<p><strong>内部パッケージの3戦略。</strong>共有 <code>packages/ui</code> の公開方法で3つ。(1) <strong>Just-in-Time</strong>：TSソースをそのまま <code>exports</code> で公開し build を持たない。消費側 Next.js のバンドラがトランスパイルする前提で最小構成だが、<strong>buildが無いので Turbo はキャッシュできない</strong>。(2) <strong>Compiled</strong>：自前で <code>tsc</code> ビルドし <code>outputs</code> に <code>dist</code> を登録→<strong>キャッシュ可</strong>。(3) <strong>Publishable</strong>：npm公開用で最も重い。Next.js は JiT から始めるのが基本だ。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["turbo run build"] --> B["依存グラフを構築 dependsOn ^build"]
+  B --> C["入力をハッシュ ソース 依存 env turbo.json"]
+  C --> D{"同じハッシュのキャッシュ有り"}
+  D -->|"有り"| E["実行スキップ FULL TURBO で復元"]
+  D -->|"無し"| F["実行して結果をローカル/リモートにキャッシュ"]</pre><figcaption>図2：タスクの入力ハッシュが一致すれば実行を飛ばす。env を入力に含めるのが肝。</figcaption></figure>
+
+<p><strong>最大の罠＝env未宣言のステールキャッシュ。</strong>タスクが読む環境変数を <code>turbo.json</code> の <code>env</code>/<code>globalEnv</code> に宣言しないと、env が変わってもキャッシュがヒットして<strong>古い値で焼かれた成果物</strong>が返る。<code>eslint-plugin-turbo</code> の <code>no-undeclared-env-vars</code> で検出を自動化すべき。他の定番は、<code>dev</code> タスクに <code>cache:false</code>+<code>persistent:true</code>、<code>outputs</code> から <code>!.next/cache/**</code> を除外、JiTでビルドが解決できない時は <code>transpilePackages</code> に列挙、<code>output:'standalone'</code> では <code>outputFileTracingRoot</code> にモノレポのルートを指定(共有パッケージの取りこぼし防止)。</p>
+
+<p><strong>自分が試すなら。</strong><code>pnpm dlx create-turbo@latest</code> で2アプリ+共有uiが即生成される。CI では <code>turbo run lint build --affected</code> で Git差分の影響範囲だけ実行し、<code>turbo link</code> でリモートキャッシュを効かせれば「同僚がビルド済みなら自分は不要」が成立する。<strong>ひとこと：</strong>速さの肝はキャッシュ、安全の肝は env 宣言。この2つを外さなければモノレポのCIは一気に軽くなる。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://turborepo.dev/docs/core-concepts/internal-packages" target="_blank" rel="noopener noreferrer"> Turborepo 公式 — Internal Packages </a> </li><li> <a href="https://turborepo.dev/docs/guides/frameworks/nextjs" target="_blank" rel="noopener noreferrer"> Turborepo 公式 — Next.js ガイド </a> </li><li> <a href="https://turborepo.com/docs/reference/configuration" target="_blank" rel="noopener noreferrer"> Turborepo 公式 — turbo.json 設定リファレンス </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

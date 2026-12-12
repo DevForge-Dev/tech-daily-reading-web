@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.346 公開 — サンドボックスからのgitリポジトリ作成とOTelシステムプロンプト記録・本体の読み取り専用化 — デイリー技術深掘り 読み物</title><meta name="description" content="目立つ新機能は無く安定性修正中心だが、サンドボックスとOpenTelemetry可観測性に運用直結の変更。next=v2.1.346だが既定のlatestは341で据え置き。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-12-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="v2.1.346 公開 — サンドボックスからのgitリポジトリ作成とOTelシステムプロンプト記録・本体の読み取り専用化 — デイリー技術深掘り 読み物"><meta property="og:description" content="目立つ新機能は無く安定性修正中心だが、サンドボックスとOpenTelemetry可観測性に運用直結の変更。next=v2.1.346だが既定のlatestは341で据え置き。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-12-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>v2.1.346 公開 — サンドボックスからのgitリポジトリ作成とOTelシステムプロンプト記録・本体の読み取り専用化</h1> <p class="lede">目立つ新機能は無く安定性修正中心だが、サンドボックスとOpenTelemetry可観測性に運用直結の変更。next=v2.1.346だが既定のlatestは341で据え置き。</p> <div class="meta"> <span>📅 2026年12月12日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>公式CHANGELOGに <strong>v2.1.346</strong>(12/11公開)が載った。今回は目立つ新機能こそ無いが、<strong>サンドボックス</strong>と<strong>OpenTelemetry可観測性</strong>に、スケジュール実行やCI運用に直結する変更がまとまって入っている。なおnpmのdist-tagsを一次確認すると next=v2.1.346・<strong>latest=v2.1.341</strong>・stable=v2.1.332 で、「出てはいるが既定インストールではまだ上がらない」いつもの乖離だ。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='4' y='4' width='592' height='172' rx='10' fill='#f0fff4' stroke='#3fb950' stroke-width='1.5'></rect>
+  <text x='24' y='32' font-size='14' font-weight='700' fill='#1a7f37'>バージョン状況(JST 12/12 スナップショット)</text>
+  <line x1='24' y1='44' x2='576' y2='44' stroke='#3fb950' stroke-opacity='0.4'></line>
+  <text x='24' y='74' font-size='13' fill='#24292f'>CHANGELOG / next</text>
+  <rect x='180' y='60' width='250' height='20' rx='4' fill='#3fb950'></rect>
+  <text x='192' y='75' font-size='12' fill='#fff' font-weight='700'>v2.1.346 (12/11)</text>
+  <text x='440' y='74' font-size='11' fill='#57606a'>前日341から前進</text>
+  <text x='24' y='112' font-size='13' fill='#24292f'>latest</text>
+  <rect x='180' y='98' width='210' height='20' rx='4' fill='#94d3a2'></rect>
+  <text x='192' y='113' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.341</text>
+  <text x='440' y='112' font-size='11' fill='#57606a'>既定・据え置き</text>
+  <text x='24' y='150' font-size='13' fill='#24292f'>stable</text>
+  <rect x='180' y='136' width='150' height='20' rx='4' fill='#c7ecd0'></rect>
+  <text x='192' y='151' font-size='12' fill='#0b3d1a' font-weight='700'>v2.1.332</text>
+  <text x='440' y='150' font-size='11' fill='#57606a'>安定版・据え置き</text>
+</svg><figcaption>図1：next は 346 に前進、既定インストールの latest は 341、安定版は 332 と据え置き。</figcaption></figure>
+
+<p><strong>何が新しいか。</strong>macOS で <code>sandbox.allowNewRepositories</code> が追加され、サンドボックス内のコマンドがプロジェクト内で <strong>gitリポジトリを clone/作成</strong>できるようになった。可観測性では <code>OTEL_LOG_SYSTEM_PROMPTS</code>(既定オフ)でカスタム/追記のシステムプロンプトを OpenTelemetry トレースに記録でき、OTelスパンに <code>error.type</code>・リクエスト設定・ツール名が付く。セキュリティ面では <code>claude mcp get</code> が Authorization 等の<strong>秘密ヘッダ/環境変数を [REDACTED] 化</strong>、50,000文字超のバックグラウンドMCP結果はファイル保存、そして macOS/Linux で<strong>サンドボックスが Claude Code 本体を読み取り専用</strong>にするようになった。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["サンドボックス実行"] --> B["allowNewRepositories で git clone/作成可"]
+  A --> C["本体は読み取り専用 更新は npm ci でサンドボックス外"]
+  D["OTEL_LOG_SYSTEM_PROMPTS 既定オフ"] --> E["システムプロンプトをトレース記録"]
+  F["失敗ターン"] --> G["status=error でダッシュボードがずれ得る"]</pre><figcaption>図2：サンドボックスの権限変更とOTel可観測性の要点。</figcaption></figure>
+
+<p><strong>自分の使いどころ。</strong>このタスク自身が夜間のスケジュール実行なので OTel 周りが効く。システムプロンプトのトレース記録で「どのプロンプトでどのツールが呼ばれたか」を後から追え、スパンのツール名で遅いステップを特定できる。allowNewRepositories は、サンドボックス内でテンプレートから新規リポジトリを作る自動化で効く。</p>
+
+<p><strong>落とし穴。</strong>失敗ターンが <code>status=error</code> になったため、<strong>エラー件数ベースのダッシュボード/アラートがずれる</strong>可能性がある——閾値を見直したい。また本体の読み取り専用化は破壊的で、<strong>本体や Agent SDK の更新はサンドボックス外</strong>(<code>npm ci</code> 等)で行う必要がある。<strong>ひとこと：</strong>派手さは無いが、可観測性と権限境界を締める地固めのリリース。next追従なら入っているが、latest運用ならまだ v2.1.341 のままだ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"> 公式 CHANGELOG (GitHub) </a> </li><li> <a href="https://www.npmjs.com/package/@anthropic-ai/claude-code" target="_blank" rel="noopener noreferrer"> @anthropic-ai/claude-code (npm) </a> </li><li> <a href="https://kongchang.com/en/articles/claude-code-v2-1-346-update-analysis-sandbox-otel-observability-and-multi-platform-fixes" target="_blank" rel="noopener noreferrer"> KongchangAI — v2.1.346 Update Analysis </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
