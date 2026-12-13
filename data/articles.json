@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-12T04:40:25.529Z",
+  "generatedAt": "2026-12-13T04:39:17.402Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,110 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-13-claude-code",
+      "date": "2026-12-13",
+      "topic": "Claude Code",
+      "title": "週末で版は据え置き v2.1.346 — timeout修正とOTEL強化の実務要点、Code Mode×Remote Control、企業採用58%",
+      "lede": "新機能より地固め。10分超timeoutの打ち切り修正とOpenTelemetry強化3点がスケジュール/CI運用に効く。企業コーディングで最も頼られるのはClaudeが58%。",
+      "articleHtml": "<p>週末(JST 12/13)はリリースが落ち着き、公式最新は依然 <strong>v2.1.346</strong>(12/11公開)のまま。npmレジストリの一次確認でも <code>latest=v2.1.346</code> で、v2.1.347以降の新規公開は見当たらない。派手な新機能のない回だが、v2.1.346に入った<strong>timeout打ち切り修正</strong>と<strong>OpenTelemetry(OTEL)強化</strong>は、まさにこのタスクのような夜間スケジュール実行・CI運用に直結する地固めだ。あわせて実験機能 Code Mode の進展と、企業採用の最新調査も押さえておく。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='202' rx='10' fill='#f0fff4' stroke='#3fb950' stroke-width='1.5'/>\n  <text x='22' y='30' font-size='14' font-weight='700' fill='#1a7f37'>v2.1.346 の実務的な中身</text>\n  <line x1='22' y1='42' x2='578' y2='42' stroke='#3fb950' stroke-opacity='0.4'/>\n  <text x='22' y='70' font-size='12.5' font-weight='700' fill='#24292f'>① timeout修正</text>\n  <text x='150' y='70' font-size='11.5' fill='#444'>10分超の指定が早期打ち切りされる不具合を解消(上限自体は残る)</text>\n  <text x='22' y='100' font-size='12.5' font-weight='700' fill='#24292f'>② OTEL_LOG_SYSTEM_PROMPTS</text>\n  <text x='250' y='100' font-size='11.5' fill='#444'>既定オフ。システムプロンプトをトレースに記録</text>\n  <text x='22' y='130' font-size='12.5' font-weight='700' fill='#24292f'>③ スパン属性追加</text>\n  <text x='180' y='130' font-size='11.5' fill='#444'>error.type / リクエスト設定 / ツール名 を付与</text>\n  <text x='22' y='160' font-size='12.5' font-weight='700' fill='#b02a26'>④ 失敗ターン = status=error</text>\n  <text x='250' y='160' font-size='11.5' fill='#b02a26'>既存ダッシュボード/アラートのベースラインがずれ得る</text>\n  <text x='22' y='190' font-size='11' fill='#57606a'>その他: 大きなCLAUDE.mdの「Prompt is too long」/サブエージェント早期終了/macOSサンドボックス修正</text>\n</svg><figcaption>図1：v2.1.346は保守リリースだが、可観測性と権限境界を締める変更が中心。</figcaption></figure>\n\n<p><strong>何が効くか。</strong>これまで <code>claude -p</code>・Agent SDK・クラウドセッションで「10分超のtimeoutを指定したコマンドが早期に打ち切られる」不具合があり、長時間ジョブが途中で死んでいた。v2.1.346でこれが直り、指定どおりのtimeoutが尊重される(timeout上限そのものが消えるわけではない点に注意)。OTEL側は3点——(1) 新環境変数 <code>OTEL_LOG_SYSTEM_PROMPTS</code>(既定オフ)でカスタム/追記のシステムプロンプトをトレーススパンに記録、(2) スパンに <code>error.type</code>・リクエスト設定・ツール名を追加、(3) 失敗ターンが <code>status=error</code> になる。LLMゲートウェイ経由では <code>cc_entrypoint</code> も付く。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"夜間スケジュール実行\"] --> B[\"10分超timeoutが尊重される(打ち切り修正)\"]\n  A --> C[\"OTELスパンにツール名/error.type\"]\n  C --> D[\"遅いステップ/失敗ツールを後から特定\"]\n  E[\"失敗ターン status=error\"] --> F[\"件数ベースのアラート閾値を見直す\"]</pre><figcaption>図2：スケジュール/CI運用からみた v2.1.346 の効き所と注意点。</figcaption></figure>\n\n<p><strong>Code Mode も前進。</strong>クラスメソッドの解説(v2.1.339/12/8)によれば、実験機能 Code Mode(<code>CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1</code>)でも <strong>Remote Control</strong>・<code>/background</code>・<code>/fork</code> が使えるようになった。<code>/fork</code> でセッションを複製し <code>/remote-control</code> でブラウザから操作する流れが実機確認されている。モデル面では Bedrock/Vertex/Foundry に <strong>Haiku 5.5</strong> が追加されたが、<code>haiku</code> エイリアスは各プロバイダーで4.5に解決されるため、5.5はモデルIDで明示指定が必要(Bedrockは <code>anthropic.claude-haiku-5-5</code>、東京は <code>jp.</code> 付き推論プロファイル、v2.1.293以降が前提)。</p>\n\n<p><strong>採用の裏づけ。</strong>VentureBeat Intelligence の調査(11/5〜11/30・459組織)では、コード作成・テストで「最も頼る」のは <strong>Claude が58%</strong>で首位、GPT系20%、Gemini 5%。セキュリティ・コンプライアンス・調達要件が歴史的にClaudeへ有利に働いてきた点が背景とされる。国内でも NEC が『Claude Code』活用のレガシー刷新支援サービスを12月に開始し、先行適用で実装・テスト工数を約7割削減したと報じられた。</p>\n\n<p><strong>自分の使いどころ。</strong>このタスク自身が夜間実行なので、まず <code>status=error</code> 化に合わせてアラート閾値を点検する。次に <code>OTEL_LOG_SYSTEM_PROMPTS</code> を検証環境で一時的にオンにし、「どのプロンプトでどのツールが呼ばれ、どこで時間を食っているか」をスパンのツール名で追えるようにしたい。<strong>ひとこと：</strong>新機能ゼロでも、timeoutと可観測性の地固めは長時間自動化ほど効く回だった。</p>",
+      "sources": [
+        {
+          "title": "@anthropic-ai/claude-code (npm)",
+          "url": "https://www.npmjs.com/package/@anthropic-ai/claude-code"
+        },
+        {
+          "title": "Qiita — v2.1.346 タイムアウト修正・OTEL強化3点",
+          "url": "https://qiita.com/Sidejob/items/93b0ae78637fdd32cd94"
+        },
+        {
+          "title": "クラスメソッド — Claude Code v2.1.339 アップデート",
+          "url": "https://dev.classmethod.jp/articles/20261208-cc-updates-v2-1-339/"
+        },
+        {
+          "title": "Crypto Briefing — Claude leads enterprise coding (VentureBeat調査)",
+          "url": "https://cryptobriefing.com/claude-leads-gemini-enterprise-coding-surveys/"
+        },
+        {
+          "title": "ビジネス+IT — NEC、Claude Code活用のシステム刷新支援",
+          "url": "https://www.sbbit.jp/article/cont1/189034"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-nextjs",
+      "date": "2026-12-13",
+      "topic": "Next.js",
+      "title": "CSS shape() 関数 — 「曲線が引けて」「レスポンシブ」なclip-path。polygon()とpath()の二択を終わらせる",
+      "lede": "polygon()は%で伸縮するが直線だけ、path()は曲線が引けるが固定px。shape()はCSSのキーワードコマンド＋calc()/変数で両取り。2025年に主要3エンジンでclip-path向けに出荷。",
+      "articleHtml": "<p><code>clip-path</code> で複雑な形を切り抜くとき、2025年初頭まで開発者は二択を強いられていた。<strong>polygon()</strong> は座標に <code>%</code> が使えて要素の伸縮に追従する=レスポンシブだが、直線しか引けない。<strong>path()</strong> はSVGパス文法で曲線・円弧が引けるが、座標が固定pxで要素サイズに追従しない(viewBoxスケールだと形全体が幾何的に拡大され、「波の高さは20pxのまま横だけ伸ばす」のような非一様な追従ができない)。<strong>shape()</strong> はこのギャップを埋める新しい <code>&lt;basic-shape&gt;</code> 関数だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='182' rx='10' fill='#fafdff' stroke='#1f6feb' stroke-opacity='0.4' stroke-width='1.5'/>\n  <text x='22' y='30' font-size='14' font-weight='700' fill='#1f6feb'>polygon() / path() / shape() 早見</text>\n  <line x1='16' y1='42' x2='584' y2='42' stroke='#1f6feb' stroke-opacity='0.25'/>\n  <text x='120' y='62' font-size='11.5' font-weight='700' fill='#555' text-anchor='middle'>関数</text>\n  <text x='290' y='62' font-size='11.5' font-weight='700' fill='#555' text-anchor='middle'>曲線・円弧</text>\n  <text x='410' y='62' font-size='11.5' font-weight='700' fill='#555' text-anchor='middle'>%でレスポンシブ</text>\n  <text x='525' y='62' font-size='11.5' font-weight='700' fill='#555' text-anchor='middle'>calc()/変数</text>\n  <text x='120' y='92' font-size='12' font-weight='700' fill='#111' text-anchor='middle'>polygon()</text>\n  <text x='290' y='92' font-size='12' fill='#b02a26' text-anchor='middle'>✗</text>\n  <text x='410' y='92' font-size='12' fill='#1a7f37' text-anchor='middle'>✓</text>\n  <text x='525' y='92' font-size='12' fill='#1a7f37' text-anchor='middle'>△</text>\n  <line x1='16' y1='106' x2='584' y2='106' stroke='#000' stroke-opacity='0.07'/>\n  <text x='120' y='128' font-size='12' font-weight='700' fill='#111' text-anchor='middle'>path()</text>\n  <text x='290' y='128' font-size='12' fill='#1a7f37' text-anchor='middle'>✓</text>\n  <text x='410' y='128' font-size='12' fill='#b02a26' text-anchor='middle'>✗(固定px)</text>\n  <text x='525' y='128' font-size='12' fill='#b02a26' text-anchor='middle'>✗</text>\n  <line x1='16' y1='142' x2='584' y2='142' stroke='#000' stroke-opacity='0.07'/>\n  <text x='120' y='164' font-size='12' font-weight='700' fill='#1f6feb' text-anchor='middle'>shape()</text>\n  <text x='290' y='164' font-size='12' fill='#1a7f37' text-anchor='middle'>✓</text>\n  <text x='410' y='164' font-size='12' fill='#1a7f37' text-anchor='middle'>✓</text>\n  <text x='525' y='164' font-size='12' fill='#1a7f37' text-anchor='middle'>✓</text>\n</svg><figcaption>図1：shape()だけが「曲線」「レスポンシブ」「calc()/変数の混在」を同時に満たす。</figcaption></figure>\n\n<p><strong>何が書けるか。</strong>構文は <code>shape(&lt;fill-rule&gt;? from &lt;position&gt;, &lt;command&gt;, ...)</code>。各コマンドはSVGパスに対応する——<code>from</code>(開始点=M)、<code>line</code>(L)、<code>hline</code>/<code>vline</code>(H/V)、<code>curve ... with</code>(制御点1個で2次Q・<code>/</code>で2個なら3次C)、<code>smooth</code>(前カーブの接線を継ぐS/T)、<code>arc ... of</code>(楕円弧A)、<code>close</code>(z・省略時は暗黙補完)。座標は <code>to</code>(参照ボックス左上原点の絶対)と <code>by</code>(直前終点からの相対)を選べる。</p>\n\n<p><strong>レスポンシブの核心。</strong>ここが path() との決定的な差だ。<code>%</code> は x=要素の幅基準／y=要素の高さ基準で、要素が伸びれば形も追従する。そして<strong>単位を混在できる</strong>。「波の高さは固定20pxのまま、横幅だけ%で伸ばす」が1行で書ける。</p>\n\n<pre><code>.flag {\n  clip-path: shape(from 0% 20px,\n    curve to 100% 20px with 25% 0% / 75% 40px,\n    vline to calc(100% - 20px),\n    curve to 0% calc(100% - 20px) with 75% 100% / 25% calc(100% - 40px),\n    close);\n}</code></pre>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"2つのshape()値をtransition/keyframesで補間\"] --> B{\"コマンドの数・種類・順序が一致?\"}\n  B -->|\"一致\"| C[\"ぬるっとモーフ(形が連続変化)\"]\n  B -->|\"不一致\"| D[\"スナップ(瞬間切替)\"]\n  E[\"個別座標をアニメしたい\"] --> F[\"@propertyで型登録した変数を座標に差し込む\"]</pre><figcaption>図2：モーフの鉄則。2形状は同じコマンド列で書きそろえるのが設計の勘所。</figcaption></figure>\n\n<p><strong>対応状況(2025年に出荷)。</strong>clip-path向けは Chrome/Edge 135(2025-03)、Safari 18.4、Firefox 148で、2025年内に主要3エンジンがそろい実用域に入った。<code>offset-path</code> 向けは仕様上可だがエンジン差があり、<code>offset-path</code> では <code>fill-rule</code> を書くと宣言全体が無効になる。<code>border-shape</code> は実験的でChrome Canaryのみ。使う前に <code>@supports (clip-path: shape(from 0 0))</code> で実機確認するのが安全だ。</p>\n\n<p><strong>Next.js(App Router)での組み込み。</strong>純CSSなので <code>'use client'</code> 不要・JSバンドル増ゼロ・hydration mismatchなし。<code>clip-path</code> はボックス寸法を変えないのでCLSにも無害だ。波高や曲率などのパラメータはサーバーからCSS変数で流せる——<code>style={{ ['--wave-h']: `${h}px` }}</code> を素のRSC出力に載せ、CSSは <code>var(--wave-h)</code> を読むだけ。ポインタ追従など動的制御が要る小さな島だけ <code>'use client'</code> にして <code>el.style.setProperty</code> でDOM直書きする(毎フレームの <code>setState</code> 再レンダーを避ける)。SVGの <code>&lt;clipPath&gt;</code> や <code>figma-squircle</code> のようなJS形状計算を、<code>@supports</code> 段階適用でCSS1行に畳める。</p>\n\n<p><strong>落とし穴とアクセシビリティ。</strong>モーフはコマンド構造一致が必須(崩れるとスナップ)。<code>clip-path</code> はレイアウト後にクリップするので、形の外に出た border や box-shadow は消える——影が欲しければラッパー側に付ける。高さ追従には <code>cqh</code>＋<code>container-type: size</code>＋明示的サイズが要る。<code>prefers-reduced-motion</code> では「到達状態の形は常に残し、動きだけ止める」(<code>transition: none</code>)のが正解で、情報・レイアウトは欠落しない(WCAG 2.3.3)。<strong>ひとこと：</strong>SVGやJSに逃がしていた「曲線つきレスポンシブ切り抜き」が、ついに純CSSの第一級市民になった。</p>",
+      "sources": [
+        {
+          "title": "Chrome for Developers — Use shape() for responsive clipping",
+          "url": "https://developer.chrome.com/blog/css-shape"
+        },
+        {
+          "title": "WebKit — The CSS shape() function",
+          "url": "https://webkit.org/blog/16794/the-css-shape-function/"
+        },
+        {
+          "title": "CSS Shapes Module Level 2 — shape()仕様",
+          "url": "https://drafts.csswg.org/css-shapes-2/#shape-function"
+        },
+        {
+          "title": "MDN — basic-shape / shape()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/basic-shape/shape"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-flutter",
+      "date": "2026-12-13",
+      "topic": "Flutter",
+      "title": "実行時フラグメントシェーダ(FragmentProgram) — GPUで描くプロシージャルアニメの最下層。Impellerが事前コンパイルでjankなし",
+      "lede": "版も動いた(stable 3.50.3 / beta 3.52.0-0.1.pre)。本日の技法はwidget補間より下、GPUピクセルシェーダを直接書くFragmentProgram API。波紋・流動グラデ・ノイズ・ディゾルブ向け。",
+      "articleHtml": "<p>まず版の動きから。本日(12/13)は <code>releases_macos.json</code> の実体で両チャネルが前進した——stable が <strong>3.50.3 / Dart 3.14.3</strong>(12/10・3.50系hotfix 3本目)、beta は 3.51.0系列を畳んで新ブランチ <strong>3.52.0-0.1.pre / Dart 3.15.0</strong>(12/12 cut)。12/12時点の「版は不動」局面を抜けた。stable pinは3.50.3へ更新検討、先取りはbetaを3.52.0-0.1.preに。</p>\n\n<p>そして本日の技法が<strong>実行時フラグメントシェーダ</strong>だ。Tween/Transition や flutter_animate が<strong>widgetのプロパティ</strong>を補間するのに対し、fragment shaderは<strong>GPUのピクセルシェーダ</strong>を直接書いてピクセル単位で描く最下層。波紋・グラデ流動・ノイズ・ディゾルブといったプロシージャル表現に向く。重要なのは、<strong>Impeller</strong> が小さく単純なシェーダ集合を<strong>エンジンのビルド時に事前コンパイル</strong>するため、実行時のシェーダコンパイルjankが出ない点(Skiaは重く、アニメ前のprecacheが必要だった)。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='142' rx='10' fill='#f2fbff' stroke='#0277bd' stroke-opacity='0.4' stroke-width='1.5'/>\n  <text x='22' y='28' font-size='13.5' font-weight='700' fill='#0277bd'>ロード→描画のパイプライン</text>\n  <rect x='22' y='48' width='120' height='54' rx='8' fill='#fff' stroke='#56c5f5'/>\n  <text x='82' y='70' font-size='10.5' fill='#024' text-anchor='middle'>.frag (GLSL)</text>\n  <text x='82' y='88' font-size='9.5' fill='#567' text-anchor='middle'>pubspec: shaders:</text>\n  <rect x='170' y='48' width='130' height='54' rx='8' fill='#fff' stroke='#56c5f5'/>\n  <text x='235' y='68' font-size='10' fill='#024' text-anchor='middle'>FragmentProgram</text>\n  <text x='235' y='84' font-size='9.5' fill='#567' text-anchor='middle'>.fromAsset (async)</text>\n  <rect x='328' y='48' width='120' height='54' rx='8' fill='#fff' stroke='#56c5f5'/>\n  <text x='388' y='68' font-size='10.5' fill='#024' text-anchor='middle'>FragmentShader</text>\n  <text x='388' y='84' font-size='9.5' fill='#567' text-anchor='middle'>program+uniform</text>\n  <rect x='476' y='48' width='104' height='54' rx='8' fill='#e1f5fe' stroke='#0277bd'/>\n  <text x='528' y='68' font-size='10' fill='#024' text-anchor='middle'>Paint.shader</text>\n  <text x='528' y='84' font-size='9.5' fill='#567' text-anchor='middle'>canvas.drawRect</text>\n  <text x='142' y='78' font-size='14' fill='#0277bd' text-anchor='middle'>→</text>\n  <text x='300' y='78' font-size='14' fill='#0277bd' text-anchor='middle'>→</text>\n  <text x='448' y='78' font-size='14' fill='#0277bd' text-anchor='middle'>→</text>\n  <text x='22' y='128' font-size='10.5' fill='#567'>uniformを毎フレーム更新して再描画。Impellerがビルド時に事前コンパイル→実行時jankなし。</text>\n</svg><figcaption>図1：.fragアセットからPaint.shaderまで。FragmentShaderはフレーム跨ぎで再利用する。</figcaption></figure>\n\n<p><strong>宣言と制約。</strong>GLSLの <code>.frag</code>(vertex shader <code>.vert</code> は非対応)を <code>pubspec.yaml</code> の <code>flutter: → shaders:</code> に列挙する。先頭に <code>#include &lt;flutter/runtime_effect.glsl&gt;</code>、座標は <code>FlutterFragCoord().xy</code>、出力は <code>out vec4 fragColor</code>、色は0.0–1.0の premultiplied alpha。制約はUBO/SSBO不可・samplerは <code>sampler2D</code> のみ・<code>texture(sampler,uv)</code> の2引数形のみ・unsigned int/bool不可、といったあたり。</p>\n\n<p><strong>ロードとuniform。</strong><code>var program = await FragmentProgram.fromAsset('shaders/x.frag');</code>(async)→ <code>var shader = program.fragmentShader();</code> → <code>canvas.drawRect(rect, Paint()..shader = shader)</code>。現行公式のuniform設定は<strong>名前スロット式</strong>で、<code>shader.getUniformFloat('uScale').set(42.0)</code> や <code>getUniformVec2/3/4</code>、<code>getImageSampler('uTexture').set(image)</code> を使う。<strong>スロットは setUp で一度引いて保持し使い回す</strong>のが鉄則(毎フレーム <code>getUniformFloat</code> を呼ばない)。注意として <code>drawImage</code> はshaderを無視し、<code>ImageFilter.shader</code>＋<code>BackdropFilter</code> は Impeller backend のみ対応。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"AnimationController の tick\"] --> B[\"時間uniform .set(controller.value)\"]\n  B --> C[\"毎フレーム再描画\"]\n  D[\"既存の子widgetにシェーダを被せたい\"] --> E[\"flutter_shaders の AnimatedSampler\"]\n  E --> F[\"子をtexture捕捉したui.Imageをsamplerに渡す\"]\n  F --> G[\"platform viewは捕捉対象外(texture型は可)\"]</pre><figcaption>図2：時間uniformでのアニメ化と、子widget合成のためのAnimatedSampler。</figcaption></figure>\n\n<p><strong>既存widgetへの適用。</strong>すでに描かれている子widgetの上にシェーダを被せるなら、<code>flutter_shaders</code>(0.1.5・flutter.dev verified・BSD-3)の <code>AnimatedSampler(builder, {required Widget child, bool enabled})</code> が定番。builderは <code>(ui.Image image, Size size, Canvas canvas)</code> を受け、子をtexture捕捉した <code>image</code> を <code>shader..setImageSampler(0,image)</code> に渡して描く。<code>const</code> 構築でき、同梱の <code>pixelation.frag</code> がそのまま使える。<strong>自分が試すなら</strong>、まず単色矩形に時間uniformで波紋を1枚描いて <code>FragmentProgram.fromAsset</code> の非同期ロードとスロット保持の型を身体で覚え、そのあとAnimatedSamplerで既存カードにディゾルブを被せる、という順が安全だ。<strong>ひとこと：</strong>widget補間で届かない「ピクセルそのものの動き」が要るときの最終手段。Impellerの事前コンパイルでjank懸念が薄れた今が入りどき。</p>",
+      "sources": [
+        {
+          "title": "Fragment shaders (docs.flutter.dev)",
+          "url": "https://docs.flutter.dev/ui/design/graphics/fragment-shaders"
+        },
+        {
+          "title": "flutter_shaders (pub.dev)",
+          "url": "https://pub.dev/packages/flutter_shaders"
+        },
+        {
+          "title": "AnimatedSampler class (pub.dev)",
+          "url": "https://pub.dev/documentation/flutter_shaders/latest/flutter_shaders/AnimatedSampler-class.html"
+        },
+        {
+          "title": "releases_macos.json (storage.googleapis.com)",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-github-trending",
+      "date": "2026-12-13",
+      "topic": "GitHub Trending",
+      "title": "12/13の話題リポジトリ — Xbox→RTX互換レイヤー・SVG生成モデル・Rust製タスクマネージャ",
+      "lede": "本日の急上昇3本を貫くのは「AI一色のトレンドに、低レイヤーGPU・ベクタ生成・ネイティブGUIで多様性を足す」動き。いずれも公開数日〜2か月の勢い株。",
+      "articleHtml": "<p>本日GitHubで急上昇した3本は、生成AI以外の領域が目立つのが特徴だ。古いOS環境のゲームをいまのPCで動かす<strong>互換レイヤー</strong>、画像をラスタでなく<strong>ベクタ(SVG)</strong>として吐くモデル、そしてRust＋GPU描画でOS標準ツールを置き換える<strong>ネイティブGUI</strong>——「別の環境のものを、いまの環境で、速く」という共通項で読める。各リポジトリについて、解決したい課題と提供する機能を見ていく。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='4' y='4' width='592' height='192' rx='10' fill='#f0fff4' stroke='#1a7f37' stroke-opacity='0.5' stroke-width='1.5'/>\n  <text x='22' y='28' font-size='13.5' font-weight='700' fill='#1a7f37'>リポジトリ × 解決する課題 / 提供する機能</text>\n  <line x1='16' y1='40' x2='584' y2='40' stroke='#1a7f37' stroke-opacity='0.25'/>\n  <text x='95' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>リポジトリ</text>\n  <text x='270' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>解決したい課題</text>\n  <text x='470' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>提供する機能</text>\n  <text x='95' y='88' font-size='10.5' font-weight='700' fill='#111' text-anchor='middle'>vodka</text>\n  <text x='270' y='88' font-size='9.8' fill='#333' text-anchor='middle'>Xbox世代ゲームがPCで動かない</text>\n  <text x='470' y='88' font-size='9.8' fill='#333' text-anchor='middle'>D3D12互換レイヤー+ランチャ</text>\n  <line x1='16' y1='102' x2='584' y2='102' stroke='#000' stroke-opacity='0.07'/>\n  <text x='95' y='128' font-size='10.5' font-weight='700' fill='#111' text-anchor='middle'>Qwen-SVG</text>\n  <text x='270' y='128' font-size='9.8' fill='#333' text-anchor='middle'>ラスタ画像は拡大/編集に弱い</text>\n  <text x='470' y='128' font-size='9.8' fill='#333' text-anchor='middle'>出力をSVGコードで生成</text>\n  <line x1='16' y1='142' x2='584' y2='142' stroke='#000' stroke-opacity='0.07'/>\n  <text x='95' y='168' font-size='10.5' font-weight='700' fill='#111' text-anchor='middle'>Argus</text>\n  <text x='270' y='168' font-size='9.8' fill='#333' text-anchor='middle'>標準タスクマネージャが古く重い</text>\n  <text x='470' y='168' font-size='9.8' fill='#333' text-anchor='middle'>Rust+GPU描画の高速GUI</text>\n  <text x='22' y='190' font-size='9.5' fill='#567'>※スター/言語/作成日はGitHub API実測、当日増分はトレンドミラー表示に基づく。</text>\n</svg><figcaption>図1：今日の3本を「課題→機能」で一望。いずれも既存環境を別の形で置き換える。</figcaption></figure>\n\n<h4>skuza-oss/vodka（HLSL・⭐約5.7k）</h4>\n<p><strong>解決したい課題。</strong>Xbox Series世代のD3D12ゲームは、そのままではWindows PCで動かない。Wine/Protonが「別OS向けのゲームを動かす」世界をLinuxで作ってきたのと同じ不便を、コンソール→PC方向で解こうとしている。<strong>提供する機能。</strong>Xbox Series世代のD3D12タイトルをWindows上のNVIDIA RTX PCでネイティブ動作させる高性能な互換レイヤー＆ランチャー。<strong>なぜ今。</strong>2026-12-06公開からわずか約6日で★5.7k(平均約950★/日)に到達し、本日もトレンドミラー日次で約+180〜199。AI一色のトレンドで珍しい低レイヤー・グラフィックス(HLSL)枠という異色さが拡散を後押しした(GPL-3.0)。</p>\n\n<h4>QwenLM/Qwen-SVG（マルチモーダル・⭐約2.9k）</h4>\n<p><strong>解決したい課題。</strong>生成AIの画像はピクセル(ラスタ)で出るため、拡大するとぼけ、要素ごとの編集や無段階スケールが効かない。ロゴ・アイコン・図版のように「拡大と編集に耐える出力」が欲しい用途で不便だった。<strong>提供する機能。</strong>画像・動画・テキスト・音声といった出力を、ラスタではなく<strong>SVGコード</strong>として生成するQwenチームのマルチモーダル研究プロジェクト。<strong>なぜ今。</strong>2026-12-08公開から約4日で★2.9k、本日findarepo日次で約+214＝総スター比約7%と本日屈指の高増加率。ベクタを直接吐く着眼の新しさとQwenブランドの信頼が合わさった(ライセンス未記載のため製品利用は要確認)。</p>\n\n<h4>Ray-lea/Argus（Rust・⭐約15.9k）</h4>\n<p><strong>解決したい課題。</strong>Windows標準のタスクマネージャは機能・見た目ともに古く、表示の更新も軽快とは言いがたい。日常的に開くツールほど、速度と現代的UIの不足が効いてくる。<strong>提供する機能。</strong>Rust＋GPUレンダリングで作られた、軽快に動く現代的なWindowsタスクマネージャー。<strong>なぜ今。</strong>2026-10-12公開ながら本日findarepo日次で約+352と再加速し★15.9kへ。Zedのgpui系に続く「RustでネイティブGUIを作り直す」潮流の人気株で、当日増分の実数は本日トップ級(AGPL-3.0のため製品組み込みは注意)。</p>\n\n<p><strong>自分が試すなら。</strong>手を動かして遊ぶなら着眼が最も新しい Qwen-SVG——ロゴやアイコンをSVGで出させて、そのまま <code>clip-path</code> や <code>&lt;svg&gt;</code> に流せるか試したい。実用で惹かれるのは Argus で、RustネイティブGUIの手触りを標準タスクマネージャ比較で確認できる。vodkaはライセンス(GPL-3.0)と用途の性格上、組み込みより「低レイヤー互換レイヤーの設計を読む」教材として見るのがよさそうだ。</p>",
+      "sources": [
+        {
+          "title": "skuza-oss/vodka",
+          "url": "https://github.com/skuza-oss/vodka"
+        },
+        {
+          "title": "QwenLM/Qwen-SVG",
+          "url": "https://github.com/QwenLM/Qwen-SVG"
+        },
+        {
+          "title": "Ray-lea/Argus",
+          "url": "https://github.com/Ray-lea/Argus"
+        }
+      ]
+    },
     {
       "id": "2026-12-12-claude-code",
       "date": "2026-12-12",
@@ -2117,118 +2221,6 @@
         {
           "title": "This Week In React #252",
           "url": "https://thisweekinreact.com/newsletter/252"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-31-flutter",
-      "date": "2026-08-31",
-      "topic": "Flutter",
-      "title": "Flutter 3.47.1が現行、Widget Previewsがstableに・Impellerのprecompiled shadersで初回jank解消 — Riverpod 3のoffline persistenceとDart 3.13 primary constructorsも",
-      "lede": "派手な新ウィジェットより開発ループと描画の底上げが主役。Widget Previewsがstable昇格で全体ビルド不要の個別UI検証、Impellerのprecompiled shadersが初回jankを消し90–120fpsで安定・重いシーンのrasterをSkia比約50%短縮。状態管理はRiverpod 3のoffline persistence＋Mutations、言語はDart 3.13のprimary constructorsが正式化。",
-      "articleHtml": "<p>Flutter は 2026-08-19 リリースの <strong>3.47.1 パッチ</strong>（Dart 3.13.1 同梱）が現行で、機能セットは 3.47（2026-08-12）を継承しつつ安定性・バグ修正を積み増した堅実な更新だ。派手な新ウィジェットより、<strong>日々の開発ループとレンダリングの底上げ</strong>が今日の主役になっている。とくに開発体験（Widget Previews の stable 昇格）と描画（Impeller の precompiled shaders）の二本柱は、そのまま「書く速さ」と「動く滑らかさ」に直結する。</p><h4>何が新しいか</h4><p><strong>Widget Previews が stable に昇格</strong>した。アプリ全体をビルド／起動せずに個別 UI を即 render・inspect でき、ローカルビルドキャッシュで起動が速く、プレビューのリアルタイム検索／フィルタも付いた。コンポーネント単位で見た目を詰める作業のフィードバックループが一段短くなる。描画側では <strong>Impeller の precompiled shaders</strong> がファーストラン jank（初回のシェーダーコンパイル由来のカクつき）を排除し、複雑 UI を <strong>90–120fps</strong> に安定、重いシーンでは平均 raster を <strong>Skia 比で約50%短縮</strong>する。Impeller は 2025 に iOS/Android 双方で既定化済みで、3.29–3.35 の一連の最適化（テキスト描画高速化・効率的 blur・GPU 対応拡大）と合わせ、複雑アニメの jank frame を 30–50% 削減している。</p><figure class='fig'><svg viewBox='0 0 600 250' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='250' fill='#f0f9ff'/><text x='16' y='24' font-size='13' font-weight='700' fill='#0277bd'>今日の主役を4カテゴリで一望（Flutter 3.47.1 現行）</text><rect x='16' y='38' width='566' height='44' rx='8' fill='#e1f3fb' stroke='#0277bd'/><text x='26' y='58' font-weight='700' fill='#0277bd'>開発体験</text><text x='150' y='58' fill='#222'>Widget Previews が stable へ</text><text x='150' y='74' font-size='10.5' fill='#555'>全体ビルド不要で個別UIを即render・検索/フィルタ・起動高速化</text><rect x='16' y='88' width='566' height='44' rx='8' fill='#e8f7ee' stroke='#1a7f37'/><text x='26' y='108' font-weight='700' fill='#1a7f37'>描画</text><text x='150' y='108' fill='#222'>Impeller precompiled shaders</text><text x='150' y='124' font-size='10.5' fill='#555'>初回jank解消・90–120fps安定・重いシーンでraster約50%短縮(Skia比)</text><rect x='16' y='138' width='566' height='44' rx='8' fill='#f3eefc' stroke='#7b3fe4'/><text x='26' y='158' font-weight='700' fill='#7b3fe4'>状態管理</text><text x='150' y='158' fill='#222'>Riverpod 3 offline persistence + Mutations</text><text x='150' y='174' font-size='10.5' fill='#555'>stale-while-revalidate・自動retry/backoff・テストはBloc比30–40%減</text><rect x='16' y='188' width='566' height='44' rx='8' fill='#fef6e7' stroke='#c98a00'/><text x='26' y='208' font-weight='700' fill='#c98a00'>言語</text><text x='150' y='208' fill='#222'>Dart 3.13 primary constructors 正式化</text><text x='150' y='224' font-size='10.5' fill='#555'>クラスヘッダでconstructor+instance変数を宣言・language versionは^3.13.0</text></svg><figcaption>図1：開発体験・描画・状態管理・言語の4面で足回りを底上げした一日。</figcaption></figure><h4>仕組みと使いどころ</h4><p>状態管理は新規なら <strong>Riverpod 3.3.1＋codegen</strong> が既定で、compile-time safety・unified Ref・最小 boilerplate に加え、experimental の <strong>built-in offline persistence</strong>（opt-in）がキャッシュを復元し stale-while-revalidate でオフライン対応する。<strong>Mutations</strong>（experimental）は Login や Post Comment のような副作用の lifecycle（Idle/Pending/Success/Error）を UI へ自動公開し、失敗時は automatic retry/backoff で transient エラーを吸収する。テストは provider override でツリーを起動せずに書けるため、Bloc 比で 30–40% 行数が減るという。ただし監査証跡が要る規制業界（fintech/healthcare）や複雑並行は引き続き <strong>Bloc 9.0</strong> が向き、<code>on&lt;Event&gt;</code> で全 state 変化を event に対応づけ <code>blocTest</code> で検証できる。購読は <code>ref.watch(provider.select(...))</code> で最小スライスに絞るのが定石だ。言語面では <strong>Dart 3.13 の primary constructors</strong> が正式化され、クラスヘッダで constructor と instance 変数をまとめて宣言できる。使うには language version を <code>^3.13.0</code> に上げる。</p><h4>自分が試すなら・注意点</h4><p>まず <code>flutter upgrade</code> で 3.47.1／Dart 3.13.1 に合わせ、<code>flutter --version</code> で確認する。UI 調整は Widget Previews を常用してコンポーネント単位で回し、パフォーマンス計測は必ず <strong>profile モード</strong>で行う（debug の VM は遅く数値が当てにならない）。最も多いボトルネックは不要な widget rebuild なので、<code>const</code> で再ビルドを完全スキップし、大きな <code>build()</code> を分割し、<code>Selector</code>/<code>select</code> で局所再描画に寄せる。フレーム予算は <strong>60fps=16ms / 90fps=11ms / 120fps=8.3ms</strong> を基準に、90/120Hz 端末では 1 フレーム 8–11ms を死守する。注意点は offline persistence と Mutations がまだ experimental であること、そして precompiled shaders の恩恵は Impeller 前提なので旧 Skia 経路を残している場合は移行を確認しておくことだ。</p><h4>ひとこと</h4><p>新機能の華やかさより、書く・見る・動かすの各段が一段ずつ速く・滑らかになった日。地味だが、複雑 UI を 120fps で回すための土台と、コンポーネント単位で詰める開発ループが噛み合ってきている。</p>",
-      "sources": [
-        {
-          "title": "What's new in the docs（Flutter）",
-          "url": "https://docs.flutter.dev/release/whats-new"
-        },
-        {
-          "title": "Flutter release notes",
-          "url": "https://docs.flutter.dev/release/release-notes"
-        },
-        {
-          "title": "How Impeller Is Transforming Flutter UI Rendering in 2026",
-          "url": "https://dev.to/eira-wexford/how-impeller-is-transforming-flutter-ui-rendering-in-2026-3dpd"
-        },
-        {
-          "title": "Impeller vs. Native: Flutter's New Rendering Standard",
-          "url": "https://www.remoteresource.com/blog/impeller-vs-native-why-your-2026-app-needs-flutters-new-rendering-standard"
-        },
-        {
-          "title": "Best Flutter State Management 2026",
-          "url": "https://foresightmobile.com/blog/best-flutter-state-management"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-27-claude-code",
-      "date": "2026-08-27",
-      "topic": "Claude Code",
-      "title": "v2.1.246で/permissionsに「Auto mode」タブ・広すぎるBash許可に起動警告 — /designと\"Concise\"、そして市場54%へ",
-      "lede": "派手な新モデルではなく「権限と出力の見通し」を締める更新。/permissionsにAuto modeタブが付き自動許可ルールをGUIで編集、ワイルドカード先行のBash許可には起動時警告。/designはCLI/デスクトップでアートボードから実装まで、Conciseは結論を先頭に。裏では年換算売上80億ドル・AIコーディング市場の約54%という定着が進む。",
-      "articleHtml": "<p>今日のClaude Codeは、モデルの世代交代ではなく<strong>権限設計と出力体験の細部を締める</strong>一日だった。最新版 <code>v2.1.246</code>（8月25日）で <code>/permissions</code> に「<strong>Auto mode</strong>」タブが加わり、どのツール実行を自動で通すかの分類ルールを画面上で確認・編集できる。あわせて、サブコマンドの前に<strong>ワイルドカードを置いたBash許可ルール</strong>には起動時に警告が出るようになり、<code>Bash(* install)</code> のような意図せず広すぎる許可を握らせる事故を未然に防ぐ。ターン終了時の所要時間表示には完了時刻も併記され、長時間セッションの振り返りがしやすい。</p><h4>何が新しいか</h4><p>UI面では2つの新スキル/スタイルが目を引く。<code>/design</code>（8月17日にリサーチプレビュー）はブリーフやスクリーンショット、既存デザインを渡すと編集可能な<strong>アートボード</strong>を公開し、1枚選んで微調整→そのまま実装まで一気通貫でつなぐ。<code>artifacts</code>基盤の上で動き、ターミナルから離れずUIの叩き台づくりと実装を往復できる。出力スタイル「<strong>Concise</strong>」（v2.1.237・8月20日）は作業自体は丁寧にこなしつつ、返答は結果を先頭に置き前置きや逐次実況を省く。選択は <code>/output-style</code> から行い、<code>.claude/settings.local.json</code> にプロジェクト単位で保存されるので他PJに波及しない。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='210' fill='#f5fbf6'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1a7f37'>権限の見通しを上げる3つの更新（v2.1.246 ほか）</text><rect x='16' y='40' width='182' height='66' rx='8' fill='#e8f6ec' stroke='#1a7f37'/><text x='28' y='62' font-weight='700' fill='#1a7f37'>Auto modeタブ</text><text x='28' y='82' font-size='10.5' fill='#333'>自動許可の分類ルールを</text><text x='28' y='97' font-size='10.5' fill='#333'>GUIで確認・編集</text><rect x='209' y='40' width='182' height='66' rx='8' fill='#fdeeee' stroke='#c0392b'/><text x='221' y='62' font-weight='700' fill='#c0392b'>ワイルドカード警告</text><text x='221' y='82' font-size='10.5' fill='#333'>* を前置したBash許可に</text><text x='221' y='97' font-size='10.5' fill='#333'>起動時アラート</text><rect x='402' y='40' width='182' height='66' rx='8' fill='#eef2fb' stroke='#1f6feb'/><text x='414' y='62' font-weight='700' fill='#1f6feb'>完了時刻の併記</text><text x='414' y='82' font-size='10.5' fill='#333'>ターン所要時間に</text><text x='414' y='97' font-size='10.5' fill='#333'>終了時刻を添える</text><text x='16' y='140' font-size='12' font-weight='700' fill='#1a7f37'>狙いは「誰が何を自動で通すか」を目視できる状態にすること</text><text x='16' y='166' font-size='10.5' fill='#333'>広すぎる許可＝事故のもと。GUI可視化＋起動警告で\"暗黙の全許可\"を潰す</text><text x='16' y='190' font-size='10.5' fill='#777'>※ Auto modeの許可・拒否ルールは平易な文章で書ける方向へ</text></svg><figcaption>図1：v2.1.246まわりの権限まわり3更新。可視化と起動警告で広すぎる自動許可を抑止する。</figcaption></figure><h4>エコシステムと事業の温度感</h4><p>技術記事側では、決定論的に走る<strong>Hooks</strong>（<code>PreToolUse</code>での書込遮断・<code>PostToolUse</code>でのprettier・<code>Stop</code>でのテスト）、独自コンテキストで並列委譲する<strong>Subagents</strong>、必要時だけ本文を読む<strong>Skills</strong>という3層の使い分けを整理したガイドが2026年版として出そろった。指針は明快で「強制はHooks/権限、文脈知識はSkills、委譲はSubagents、常時指針はCLAUDE.mdへ短く」。事業面では、Claude Codeが2026年5月時点で年換算売上<strong>80億ドル</strong>規模・AIコーディング市場の<strong>約54%</strong>を占め、年100万ドル超の大口顧客は倍増して1000社超、法人サブスクは年初比4倍とされる。</p><h4>自分が試すなら・注意点</h4><p>まず <code>/permissions</code> のAuto modeタブで現状の自動許可を棚卸しし、<code>Bash(*...)</code> のような先行ワイルドカードを具体的なサブコマンド許可へ絞り直したい。UIの叩き台は <code>/design</code> でアートボードから起こし、結論から素早く確認したい定型作業は Concise に切り替える。注意点は更新頻度の速さで、GUIで一度整えても新タブ・新ルールが増えるため、破壊的変更の有無を確認しつつこまめに追従すること。企業導入は「ツール導入」ではなく変更管理として、1チーム起点で <code>CLAUDE.md</code> を磨いてから横展開するのが定石だ。</p><h4>ひとこと</h4><p>モデルが一段落し、権限・出力・デザイン連携という「毎日安全に使い倒すための足回り」を固める局面。地味だが、道具としての完成度と安心感が着実に上がっている。</p>",
-      "sources": [
-        {
-          "title": "Claude Code changelog（v2.1.246 ほか）",
-          "url": "https://code.claude.com/docs/en/changelog"
-        },
-        {
-          "title": "/design スキル（Claude Code August 2026）",
-          "url": "https://origami.sa/en/blog/claude-code-august-2026/"
-        },
-        {
-          "title": "Output Styles — Concise の解説",
-          "url": "https://www.getclaudeskills.com/blog/claude-code-output-styles-explained"
-        },
-        {
-          "title": "Hooks・Subagents・Skills 完全ガイド(2026)",
-          "url": "https://ofox.ai/blog/claude-code-hooks-subagents-skills-complete-guide-2026/"
-        },
-        {
-          "title": "Claude Code 年換算売上80億ドル・市場54%",
-          "url": "https://aibusinessweekly.net/p/claude-ai-statistics"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-27-nextjs",
-      "date": "2026-08-27",
-      "topic": "Next.js",
-      "title": "Better Auth を App Router で正しく噛ませる — toNextJsHandler / nextCookies / RSCはcookieを書けない問題",
-      "lede": "Auth.jsがメンテナンスモードへ入り、公式が新規はBetter Auth推奨とした「本命側」の実装ナレッジ。焦点はNext.js 16のRSC/Server Actions/proxyという実行モデルに認証のcookie副作用をどう噛ませるか。RSCはcookieを書けない、nextCookiesは必ず最後、getSessionCookieは\"NOT SECURE\"——ハマりどころが集中する。",
-      "articleHtml": "<p>Auth.js(旧NextAuth)が2025-09-22にメンテナンスモード入りし、公式も新規は <strong>Better Auth 推奨</strong>とした地殻変動の「本命側」の実装ナレッジ。Better Auth（GitHub 29.5k★・現行1.x）は<strong>フレームワーク非依存・完全セルフホスト</strong>のOSSで、NextAuthに無い2FA/パスキー/RBAC/組織(マルチテナント)/impersonationを<strong>プラグイン</strong>として公式提供する。2026年初頭にはBetter AuthチームがAuth.js本体の保守も引き継ぎ、新機能はすべてBetter Auth側という体制になった。</p><h4>何が新しい/重要か</h4><p>実務の核心は「Next.js 16のRSC/Server Actions/proxyという実行モデルに、認証のcookie副作用をどう噛ませるか」。骨格はサーバー側の <code>betterAuth({...})</code> が返す <code>auth</code> インスタンス（<code>auth.handler</code> と、各エンドポイントを関数として直接呼べる <code>auth.api</code>）と、クライアントの <code>createAuthClient()</code>（内部はnanostores＋better-fetch、<code>useSession</code>等）。APIルートは <code>app/api/auth/[...all]/route.ts</code> に <code>export const { GET, POST } = toNextJsHandler(auth)</code> の1行。RSC/Server Actionでのセッション取得は <code>auth.api.getSession({ headers: await headers() })</code> で、Next.js 16では <code>headers()</code> がPromiseなので<strong>await必須</strong>だ。</p><figure class='fig'><svg viewBox='0 0 600 250' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='250' fill='#eef4fe'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1f6feb'>なぜ nextCookies が要るのか（cookie副作用の経路）</text><rect x='16' y='42' width='168' height='58' rx='8' fill='#fff' stroke='#1f6feb'/><text x='28' y='66' font-weight='700' fill='#1f6feb'>RSC</text><text x='24' y='86' font-size='10' fill='#c0392b'>cookieを書けない×</text><rect x='216' y='42' width='168' height='58' rx='8' fill='#fff' stroke='#1f6feb'/><text x='228' y='66' font-weight='700' fill='#1f6feb'>Server Action</text><text x='224' y='86' font-size='10' fill='#333'>cookiesヘルパ経由のみ</text><rect x='416' y='42' width='168' height='58' rx='8' fill='#e8f6ec' stroke='#1a7f37'/><text x='428' y='66' font-weight='700' fill='#1a7f37'>nextCookies()</text><text x='424' y='86' font-size='10' fill='#333'>Set-Cookieを自動移送○</text><path d='M300 100 L300 128' stroke='#1f6feb' stroke-width='2' marker-end='url(#a)'/><defs><marker id='a' markerWidth='8' markerHeight='8' refX='4' refY='4' orient='auto'><path d='M0 0 L8 4 L0 8 z' fill='#1f6feb'/></marker></defs><text x='150' y='150' font-size='11' fill='#333'>signInEmail/signUpEmail が返すSet-Cookieを</text><text x='150' y='168' font-size='11' fill='#333'>Next.jsのcookieへ移し替え → だから plugins配列の\"最後\"に置く</text><rect x='16' y='188' width='568' height='46' rx='8' fill='#fdeeee' stroke='#c0392b'/><text x='28' y='210' font-weight='700' fill='#c0392b'>getSessionCookie は存在チェックのみ＝\"THIS IS NOT SECURE!\"</text><text x='28' y='228' font-size='10.5' fill='#333'>proxy/middlewareは楽観リダイレクト止まり。実際の認可は各ページ/Actionでauth.api.getSessionで再検証</text></svg><figcaption>図1：cookie副作用はServer Action経由でしか書けない。nextCookies()が自動移送し、境界防御はページ側の再検証で担保する。</figcaption></figure><h4>仕組みの勘所（落とし穴）</h4><p>最重要の落とし穴は<strong>RSCはcookieをセットできない</strong>こと。cookie cacheの更新はRSCでは走らず、クライアントからServer Action / Route Handler経由で操作したときに初めて更新される。そして <code>nextCookies()</code> プラグインが無いと、Server Action内で <code>signInEmail</code> のようなcookieを書く関数を呼んでもSet-Cookieが付かず「ログインできたのにセッションが継続しない」典型バグになる。<code>nextCookies()</code> は<strong>必ずplugins配列の最後</strong>に置く。認可の階層も要注意で、<code>getSessionCookie(request)</code> はcookieの存在確認のみ・検証しないため、コメントで明示的に「<strong>THIS IS NOT SECURE!</strong>」——誰でも偽造して素通りできる。フル検証をしたいなら Next.js 16の <code>proxy.ts</code> でNodeランタイムの <code>auth.api.getSession</code> を使うか、各ページ/Server Actionで必ず再検証する（CVE-2025-29927のヘッダ偽装バイパスと同じ教訓＝middleware/proxyは境界ではない）。</p><h4>実務での使いどころ・注意点</h4><p>SaaSで2FA/組織/RBAC/パスキーが要る、または将来Next.js以外にも展開しうるなら<strong>Better Authが本命</strong>。逆に「DB無しの完全ステートレスJWTセッションで十分」なら従来のAuth.jsも依然選択肢、手離れ優先ならClerk。実装は <code>lib/auth.ts</code>（Server専用）にDrizzle等のアダプタと <code>plugins:[nextCookies()]</code>、<code>BETTER_AUTH_SECRET</code>（32文字以上）を置き、保護は各RSCで <code>getSession</code>→無ければ <code>redirect('/sign-in')</code>。<code>useSession</code>やサインインフォームなどクライアントアクションを使う島だけ <code>'use client'</code> に隔離し、初期セッションはRSCから props で渡してhydration mismatchを避ける。middleware→proxy移行は <code>npx @next/codemod middleware-to-proxy .</code> で自動化できる。</p><h4>ひとこと</h4><p>Better Authは「速い認証」ではなく「正しく境界を引ける認証」。RSCの制約を理解し、cookieはServer Action経由・認可はデータに近い所で再検証、という多層防御を最初から設計に織り込むのが要だ。</p>",
-      "sources": [
-        {
-          "title": "Better Auth 公式 Next.js integration",
-          "url": "https://better-auth.com/docs/integrations/next"
-        },
-        {
-          "title": "Better Auth Next.js integration（GitHub docs原本）",
-          "url": "https://github.com/better-auth/better-auth/blob/main/docs/content/docs/integrations/next.mdx"
-        },
-        {
-          "title": "getSessionCookie の非検証性（issue #2054）",
-          "url": "https://github.com/better-auth/better-auth/issues/2054"
-        },
-        {
-          "title": "better-auth vs NextAuth vs Clerk 比較(2026)",
-          "url": "https://supastarter.dev/blog/better-auth-vs-nextauth-vs-clerk"
-        }
-      ]
-    },
-    {
-      "id": "2026-08-27-flutter",
-      "date": "2026-08-27",
-      "topic": "Flutter",
-      "title": "Swift Package Managerが既定に・Android 10+はpure Impeller — Flutter 3.47/Dart 3.13とRive・Riverpod 3.3の実務線",
-      "lede": "iOS/macOSの依存管理がCocoaPodsからSPMへ、Android 10+はlegacy Skiaを撤去してpure Impeller Vulkanが既定、Webは描画最適化で約40%高速化。現行は3.47/Dart 3.13。あわせてRiveの事前ロード原則、Riverpod 3.3.1＋codegen、GPUスレッド時間で詰めるパフォーマンス設計を再確認する。",
-      "articleHtml": "<p>今日のFlutterは<strong>基盤（描画・依存管理）の世代交代</strong>が主役だ。iOS/macOSの既定依存管理が <strong>Swift Package Manager (SPM)</strong> に移り、CocoaPods時代が終わりに向かう。<code>flutter</code> コマンドが既存Podfileを検出して段階的にSwiftPMへ移行し、パッケージ解決が高速化・native Xcodeプロジェクトとの統合が向上する。最低要件はiOS 15・macOS 12、Xcode 27パイプライン。描画側は <strong>Android 10+（API 29+）でlegacy Skia backendを撤去</strong>してpure Impeller Vulkanが既定になり、Webターゲットは描画パイプライン最適化で<strong>約40%高速化</strong>。現行安定版は <strong>Flutter 3.47 / Dart 3.13</strong>で、Dart 3.13では primary constructors が正式化された（利用時は language version を <code>^3.13.0</code> に）。</p><figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11'><rect x='0' y='0' width='600' height='200' fill='#eef7fc'/><text x='16' y='24' font-size='13' font-weight='700' fill='#0277bd'>フレーム予算とGPUスレッド時間の目標</text><text x='16' y='48' font-size='11' fill='#333'>フレーム予算（1フレームに使える時間）</text><rect x='16' y='56' width='300' height='20' fill='#b3e5fc'/><text x='322' y='71' fill='#0277bd'>60fps = 16ms</text><rect x='16' y='82' width='206' height='20' fill='#81d4fa'/><text x='228' y='97' fill='#0277bd'>90fps = 11ms</text><rect x='16' y='108' width='156' height='20' fill='#4fc3f7'/><text x='178' y='123' fill='#0277bd'>120fps = 8.3ms</text><line x1='16' y1='150' x2='584' y2='150' stroke='#0277bd' stroke-width='1'/><text x='16' y='170' font-size='11' font-weight='700' fill='#c0392b'>GPUスレッド時間の目標：60fpsで4ms未満／120fpsで8.3ms未満</text><text x='16' y='190' font-size='10' fill='#555'>ImpellerはAOTシェーダーで compilation jank を排除・複雑シーンの raster を約50%短縮</text></svg><figcaption>図1：フレーム予算とGPUスレッド時間の目標。予算内に収める＝再ビルドとraster負荷を削るのが基本。</figcaption></figure><h4>アニメーションと状態管理の実務線</h4><p>アニメーションの今日の主役は<strong>Riveの実装ベストプラクティス</strong>。<code>.riv</code>は必ず <code>initState</code> か <code>FutureBuilder</code> で事前ロードし <code>build()</code> 内でロードしない（毎フレーム再読込とjankを回避）、同一アニメを複数表示するなら<strong>RiveFileインスタンスを再利用</strong>、Rive widgetは <code>RepaintBoundary</code> で包んで周囲から repaint を隔離する。<code>StateMachineController</code>＋<code>SMITrigger</code> でアニメロジックを描画から分離すればreactive・data-drivenになり、デザイナーはFlutterコードに触れず反復できる。黄金律は「まずimplicit（<code>AnimatedContainer</code>等・150〜500ms）」で、explicitはloop/physics/gesture限定＋<code>dispose</code>必須。状態管理は<strong>新規の既定をRiverpod 3.3.1＋codegen</strong>に。<code>@riverpod</code>アノテーションでcompile-time safetyを確保し、async providerは失敗時に<strong>automatic retry</strong>でネットワークグリッチを吸収、<code>ref.watch(provider.select(...))</code> で最小スライス購読しリビルドを抑える。監査証跡が要る大規模・規制業界(fintech/healthcare)は<strong>Bloc 9.0</strong>で events/states/logic を厳格分離。</p><h4>パフォーマンスの詰め方・注意点</h4><p>詰め筋は<strong>GPUスレッド時間</strong>：目標は60fpsで4ms未満・120fpsで8.3ms未満。<code>CustomPainter</code>では <code>Paint</code> をbuild毎に生成せずキャッシュし <code>shouldRepaint</code> を適切に実装、アニメ領域を <code>RepaintBoundary</code> で隔離する。最も多い問題は<strong>不要なwidget rebuild</strong>で、プロパティ不変なら <code>const</code> で再ビルドを完全スキップ、大きな <code>build()</code> を分割、<code>Selector</code>/<code>select</code> で局所再描画にする。計測は必ず<strong>profileモード</strong>でDevToolsのPerformanceタブから（debug VMは遅く数値が当てにならない）。注意点はSPM移行の過渡期で、CocoaPods前提のCI・依存やプラグインの対応状況を確認しながら段階移行すること。</p><h4>ひとこと</h4><p>描画（Impeller）・依存管理（SPM）・状態管理（Riverpod codegen）が2026年の既定線として固まった。新規はこの3点を初期設定にし、パフォーマンスは「予算内に収める」を合言葉に測って詰めるのが近道だ。</p>",
-      "sources": [
-        {
-          "title": "Flutter 3.44 & Dart 3.12 — Everything New at Google I/O 2026",
-          "url": "https://www.fluttersolution.com/2026/05/flutter-344-dart-312-everything-new-at.html"
-        },
-        {
-          "title": "Rive Animations + GenUI: Flutter Integration Guide",
-          "url": "https://verygood.ventures/blog/rive-flutter-genui-integration/"
-        },
-        {
-          "title": "Best Flutter State Management 2026",
-          "url": "https://foresightmobile.com/blog/best-flutter-state-management"
-        },
-        {
-          "title": "Flutter + Impeller: Native 120fps Performance in 2026",
-          "url": "https://shindekalpesharun.medium.com/flutter-impeller-how-to-achieve-native-120fps-performance-in-2026-68ec28cc71e5"
         }
       ]
     }
