@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/13の話題リポジトリ — Xbox→RTX互換レイヤー・SVG生成モデル・Rust製タスクマネージャ — デイリー技術深掘り 読み物</title><meta name="description" content="本日の急上昇3本を貫くのは「AI一色のトレンドに、低レイヤーGPU・ベクタ生成・ネイティブGUIで多様性を足す」動き。いずれも公開数日〜2か月の勢い株。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-13-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/13の話題リポジトリ — Xbox→RTX互換レイヤー・SVG生成モデル・Rust製タスクマネージャ — デイリー技術深掘り 読み物"><meta property="og:description" content="本日の急上昇3本を貫くのは「AI一色のトレンドに、低レイヤーGPU・ベクタ生成・ネイティブGUIで多様性を足す」動き。いずれも公開数日〜2か月の勢い株。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-13-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/13の話題リポジトリ — Xbox→RTX互換レイヤー・SVG生成モデル・Rust製タスクマネージャ</h1> <p class="lede">本日の急上昇3本を貫くのは「AI一色のトレンドに、低レイヤーGPU・ベクタ生成・ネイティブGUIで多様性を足す」動き。いずれも公開数日〜2か月の勢い株。</p> <div class="meta"> <span>📅 2026年12月13日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>本日GitHubで急上昇した3本は、生成AI以外の領域が目立つのが特徴だ。古いOS環境のゲームをいまのPCで動かす<strong>互換レイヤー</strong>、画像をラスタでなく<strong>ベクタ(SVG)</strong>として吐くモデル、そしてRust＋GPU描画でOS標準ツールを置き換える<strong>ネイティブGUI</strong>——「別の環境のものを、いまの環境で、速く」という共通項で読める。各リポジトリについて、解決したい課題と提供する機能を見ていく。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='4' y='4' width='592' height='192' rx='10' fill='#f0fff4' stroke='#1a7f37' stroke-opacity='0.5' stroke-width='1.5'></rect>
+  <text x='22' y='28' font-size='13.5' font-weight='700' fill='#1a7f37'>リポジトリ × 解決する課題 / 提供する機能</text>
+  <line x1='16' y1='40' x2='584' y2='40' stroke='#1a7f37' stroke-opacity='0.25'></line>
+  <text x='95' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>リポジトリ</text>
+  <text x='270' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>解決したい課題</text>
+  <text x='470' y='58' font-size='11' font-weight='700' fill='#555' text-anchor='middle'>提供する機能</text>
+  <text x='95' y='88' font-size='10.5' font-weight='700' fill='#111' text-anchor='middle'>vodka</text>
+  <text x='270' y='88' font-size='9.8' fill='#333' text-anchor='middle'>Xbox世代ゲームがPCで動かない</text>
+  <text x='470' y='88' font-size='9.8' fill='#333' text-anchor='middle'>D3D12互換レイヤー+ランチャ</text>
+  <line x1='16' y1='102' x2='584' y2='102' stroke='#000' stroke-opacity='0.07'></line>
+  <text x='95' y='128' font-size='10.5' font-weight='700' fill='#111' text-anchor='middle'>Qwen-SVG</text>
+  <text x='270' y='128' font-size='9.8' fill='#333' text-anchor='middle'>ラスタ画像は拡大/編集に弱い</text>
+  <text x='470' y='128' font-size='9.8' fill='#333' text-anchor='middle'>出力をSVGコードで生成</text>
+  <line x1='16' y1='142' x2='584' y2='142' stroke='#000' stroke-opacity='0.07'></line>
+  <text x='95' y='168' font-size='10.5' font-weight='700' fill='#111' text-anchor='middle'>Argus</text>
+  <text x='270' y='168' font-size='9.8' fill='#333' text-anchor='middle'>標準タスクマネージャが古く重い</text>
+  <text x='470' y='168' font-size='9.8' fill='#333' text-anchor='middle'>Rust+GPU描画の高速GUI</text>
+  <text x='22' y='190' font-size='9.5' fill='#567'>※スター/言語/作成日はGitHub API実測、当日増分はトレンドミラー表示に基づく。</text>
+</svg><figcaption>図1：今日の3本を「課題→機能」で一望。いずれも既存環境を別の形で置き換える。</figcaption></figure>
+
+<h4 id="sec-1">skuza-oss/vodka（HLSL・⭐約5.7k）</h4>
+<p><strong>解決したい課題。</strong>Xbox Series世代のD3D12ゲームは、そのままではWindows PCで動かない。Wine/Protonが「別OS向けのゲームを動かす」世界をLinuxで作ってきたのと同じ不便を、コンソール→PC方向で解こうとしている。<strong>提供する機能。</strong>Xbox Series世代のD3D12タイトルをWindows上のNVIDIA RTX PCでネイティブ動作させる高性能な互換レイヤー＆ランチャー。<strong>なぜ今。</strong>2026-12-06公開からわずか約6日で★5.7k(平均約950★/日)に到達し、本日もトレンドミラー日次で約+180〜199。AI一色のトレンドで珍しい低レイヤー・グラフィックス(HLSL)枠という異色さが拡散を後押しした(GPL-3.0)。</p>
+
+<h4 id="sec-2">QwenLM/Qwen-SVG（マルチモーダル・⭐約2.9k）</h4>
+<p><strong>解決したい課題。</strong>生成AIの画像はピクセル(ラスタ)で出るため、拡大するとぼけ、要素ごとの編集や無段階スケールが効かない。ロゴ・アイコン・図版のように「拡大と編集に耐える出力」が欲しい用途で不便だった。<strong>提供する機能。</strong>画像・動画・テキスト・音声といった出力を、ラスタではなく<strong>SVGコード</strong>として生成するQwenチームのマルチモーダル研究プロジェクト。<strong>なぜ今。</strong>2026-12-08公開から約4日で★2.9k、本日findarepo日次で約+214＝総スター比約7%と本日屈指の高増加率。ベクタを直接吐く着眼の新しさとQwenブランドの信頼が合わさった(ライセンス未記載のため製品利用は要確認)。</p>
+
+<h4 id="sec-3">Ray-lea/Argus（Rust・⭐約15.9k）</h4>
+<p><strong>解決したい課題。</strong>Windows標準のタスクマネージャは機能・見た目ともに古く、表示の更新も軽快とは言いがたい。日常的に開くツールほど、速度と現代的UIの不足が効いてくる。<strong>提供する機能。</strong>Rust＋GPUレンダリングで作られた、軽快に動く現代的なWindowsタスクマネージャー。<strong>なぜ今。</strong>2026-10-12公開ながら本日findarepo日次で約+352と再加速し★15.9kへ。Zedのgpui系に続く「RustでネイティブGUIを作り直す」潮流の人気株で、当日増分の実数は本日トップ級(AGPL-3.0のため製品組み込みは注意)。</p>
+
+<p><strong>自分が試すなら。</strong>手を動かして遊ぶなら着眼が最も新しい Qwen-SVG——ロゴやアイコンをSVGで出させて、そのまま <code>clip-path</code> や <code>&lt;svg&gt;</code> に流せるか試したい。実用で惹かれるのは Argus で、RustネイティブGUIの手触りを標準タスクマネージャ比較で確認できる。vodkaはライセンス(GPL-3.0)と用途の性格上、組み込みより「低レイヤー互換レイヤーの設計を読む」教材として見るのがよさそうだ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/skuza-oss/vodka" target="_blank" rel="noopener noreferrer"> skuza-oss/vodka </a> </li><li> <a href="https://github.com/QwenLM/Qwen-SVG" target="_blank" rel="noopener noreferrer"> QwenLM/Qwen-SVG </a> </li><li> <a href="https://github.com/Ray-lea/Argus" target="_blank" rel="noopener noreferrer"> Ray-lea/Argus </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> skuza-oss/vodka（HLSL・⭐約5.7k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> QwenLM/Qwen-SVG（マルチモーダル・⭐約2.9k） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> Ray-lea/Argus（Rust・⭐約15.9k） </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-13</div> <div>⏱ 読了 約3分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

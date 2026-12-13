@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>実行時フラグメントシェーダ(FragmentProgram) — GPUで描くプロシージャルアニメの最下層。Impellerが事前コンパイルでjankなし — デイリー技術深掘り 読み物</title><meta name="description" content="版も動いた(stable 3.50.3 / beta 3.52.0-0.1.pre)。本日の技法はwidget補間より下、GPUピクセルシェーダを直接書くFragmentProgram API。波紋・流動グラデ・ノイズ・ディゾルブ向け。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-13-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="実行時フラグメントシェーダ(FragmentProgram) — GPUで描くプロシージャルアニメの最下層。Impellerが事前コンパイルでjankなし — デイリー技術深掘り 読み物"><meta property="og:description" content="版も動いた(stable 3.50.3 / beta 3.52.0-0.1.pre)。本日の技法はwidget補間より下、GPUピクセルシェーダを直接書くFragmentProgram API。波紋・流動グラデ・ノイズ・ディゾルブ向け。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-13-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>実行時フラグメントシェーダ(FragmentProgram) — GPUで描くプロシージャルアニメの最下層。Impellerが事前コンパイルでjankなし</h1> <p class="lede">版も動いた(stable 3.50.3 / beta 3.52.0-0.1.pre)。本日の技法はwidget補間より下、GPUピクセルシェーダを直接書くFragmentProgram API。波紋・流動グラデ・ノイズ・ディゾルブ向け。</p> <div class="meta"> <span>📅 2026年12月13日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="1"><p>まず版の動きから。本日(12/13)は <code>releases_macos.json</code> の実体で両チャネルが前進した——stable が <strong>3.50.3 / Dart 3.14.3</strong>(12/10・3.50系hotfix 3本目)、beta は 3.51.0系列を畳んで新ブランチ <strong>3.52.0-0.1.pre / Dart 3.15.0</strong>(12/12 cut)。12/12時点の「版は不動」局面を抜けた。stable pinは3.50.3へ更新検討、先取りはbetaを3.52.0-0.1.preに。</p>
+
+<p>そして本日の技法が<strong>実行時フラグメントシェーダ</strong>だ。Tween/Transition や flutter_animate が<strong>widgetのプロパティ</strong>を補間するのに対し、fragment shaderは<strong>GPUのピクセルシェーダ</strong>を直接書いてピクセル単位で描く最下層。波紋・グラデ流動・ノイズ・ディゾルブといったプロシージャル表現に向く。重要なのは、<strong>Impeller</strong> が小さく単純なシェーダ集合を<strong>エンジンのビルド時に事前コンパイル</strong>するため、実行時のシェーダコンパイルjankが出ない点(Skiaは重く、アニメ前のprecacheが必要だった)。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='4' y='4' width='592' height='142' rx='10' fill='#f2fbff' stroke='#0277bd' stroke-opacity='0.4' stroke-width='1.5'></rect>
+  <text x='22' y='28' font-size='13.5' font-weight='700' fill='#0277bd'>ロード→描画のパイプライン</text>
+  <rect x='22' y='48' width='120' height='54' rx='8' fill='#fff' stroke='#56c5f5'></rect>
+  <text x='82' y='70' font-size='10.5' fill='#024' text-anchor='middle'>.frag (GLSL)</text>
+  <text x='82' y='88' font-size='9.5' fill='#567' text-anchor='middle'>pubspec: shaders:</text>
+  <rect x='170' y='48' width='130' height='54' rx='8' fill='#fff' stroke='#56c5f5'></rect>
+  <text x='235' y='68' font-size='10' fill='#024' text-anchor='middle'>FragmentProgram</text>
+  <text x='235' y='84' font-size='9.5' fill='#567' text-anchor='middle'>.fromAsset (async)</text>
+  <rect x='328' y='48' width='120' height='54' rx='8' fill='#fff' stroke='#56c5f5'></rect>
+  <text x='388' y='68' font-size='10.5' fill='#024' text-anchor='middle'>FragmentShader</text>
+  <text x='388' y='84' font-size='9.5' fill='#567' text-anchor='middle'>program+uniform</text>
+  <rect x='476' y='48' width='104' height='54' rx='8' fill='#e1f5fe' stroke='#0277bd'></rect>
+  <text x='528' y='68' font-size='10' fill='#024' text-anchor='middle'>Paint.shader</text>
+  <text x='528' y='84' font-size='9.5' fill='#567' text-anchor='middle'>canvas.drawRect</text>
+  <text x='142' y='78' font-size='14' fill='#0277bd' text-anchor='middle'>→</text>
+  <text x='300' y='78' font-size='14' fill='#0277bd' text-anchor='middle'>→</text>
+  <text x='448' y='78' font-size='14' fill='#0277bd' text-anchor='middle'>→</text>
+  <text x='22' y='128' font-size='10.5' fill='#567'>uniformを毎フレーム更新して再描画。Impellerがビルド時に事前コンパイル→実行時jankなし。</text>
+</svg><figcaption>図1：.fragアセットからPaint.shaderまで。FragmentShaderはフレーム跨ぎで再利用する。</figcaption></figure>
+
+<p><strong>宣言と制約。</strong>GLSLの <code>.frag</code>(vertex shader <code>.vert</code> は非対応)を <code>pubspec.yaml</code> の <code>flutter: → shaders:</code> に列挙する。先頭に <code>#include &lt;flutter/runtime_effect.glsl&gt;</code>、座標は <code>FlutterFragCoord().xy</code>、出力は <code>out vec4 fragColor</code>、色は0.0–1.0の premultiplied alpha。制約はUBO/SSBO不可・samplerは <code>sampler2D</code> のみ・<code>texture(sampler,uv)</code> の2引数形のみ・unsigned int/bool不可、といったあたり。</p>
+
+<p><strong>ロードとuniform。</strong><code>var program = await FragmentProgram.fromAsset('shaders/x.frag');</code>(async)→ <code>var shader = program.fragmentShader();</code> → <code>canvas.drawRect(rect, Paint()..shader = shader)</code>。現行公式のuniform設定は<strong>名前スロット式</strong>で、<code>shader.getUniformFloat('uScale').set(42.0)</code> や <code>getUniformVec2/3/4</code>、<code>getImageSampler('uTexture').set(image)</code> を使う。<strong>スロットは setUp で一度引いて保持し使い回す</strong>のが鉄則(毎フレーム <code>getUniformFloat</code> を呼ばない)。注意として <code>drawImage</code> はshaderを無視し、<code>ImageFilter.shader</code>＋<code>BackdropFilter</code> は Impeller backend のみ対応。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["AnimationController の tick"] --> B["時間uniform .set(controller.value)"]
+  B --> C["毎フレーム再描画"]
+  D["既存の子widgetにシェーダを被せたい"] --> E["flutter_shaders の AnimatedSampler"]
+  E --> F["子をtexture捕捉したui.Imageをsamplerに渡す"]
+  F --> G["platform viewは捕捉対象外(texture型は可)"]</pre><figcaption>図2：時間uniformでのアニメ化と、子widget合成のためのAnimatedSampler。</figcaption></figure>
+
+<p><strong>既存widgetへの適用。</strong>すでに描かれている子widgetの上にシェーダを被せるなら、<code>flutter_shaders</code>(0.1.5・flutter.dev verified・BSD-3)の <code>AnimatedSampler(builder, {required Widget child, bool enabled})</code> が定番。builderは <code>(ui.Image image, Size size, Canvas canvas)</code> を受け、子をtexture捕捉した <code>image</code> を <code>shader..setImageSampler(0,image)</code> に渡して描く。<code>const</code> 構築でき、同梱の <code>pixelation.frag</code> がそのまま使える。<strong>自分が試すなら</strong>、まず単色矩形に時間uniformで波紋を1枚描いて <code>FragmentProgram.fromAsset</code> の非同期ロードとスロット保持の型を身体で覚え、そのあとAnimatedSamplerで既存カードにディゾルブを被せる、という順が安全だ。<strong>ひとこと：</strong>widget補間で届かない「ピクセルそのものの動き」が要るときの最終手段。Impellerの事前コンパイルでjank懸念が薄れた今が入りどき。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://docs.flutter.dev/ui/design/graphics/fragment-shaders" target="_blank" rel="noopener noreferrer"> Fragment shaders (docs.flutter.dev) </a> </li><li> <a href="https://pub.dev/packages/flutter_shaders" target="_blank" rel="noopener noreferrer"> flutter_shaders (pub.dev) </a> </li><li> <a href="https://pub.dev/documentation/flutter_shaders/latest/flutter_shaders/AnimatedSampler-class.html" target="_blank" rel="noopener noreferrer"> AnimatedSampler class (pub.dev) </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json (storage.googleapis.com) </a> </li> </ol> </aside> </div>  </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
