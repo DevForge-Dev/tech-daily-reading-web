@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>週末で版は据え置き v2.1.346 — v2.1.345のワークフロー再開・企業認証と、hooks/権限を『強制境界』にする設計 — デイリー技術深掘り 読み物</title><meta name="description" content="新規公式リリースは無し。直近 v2.1.345 の実務ポイントと、CLAUDE.mdをアクセス制御に使わない設計指針を整理。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-14-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="週末で版は据え置き v2.1.346 — v2.1.345のワークフロー再開・企業認証と、hooks/権限を『強制境界』にする設計 — デイリー技術深掘り 読み物"><meta property="og:description" content="新規公式リリースは無し。直近 v2.1.345 の実務ポイントと、CLAUDE.mdをアクセス制御に使わない設計指針を整理。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-14-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>週末で版は据え置き v2.1.346 — v2.1.345のワークフロー再開・企業認証と、hooks/権限を『強制境界』にする設計</h1> <p class="lede">新規公式リリースは無し。直近 v2.1.345 の実務ポイントと、CLAUDE.mdをアクセス制御に使わない設計指針を整理。</p> <div class="meta"> <span>📅 2026年12月14日</span> <span>⏱ 約3分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1">
+<p>JST 12/14 時点でも公式最新は <b>v2.1.346（12/11 公開）</b>のまま。週次まとめ（AI Parabellum）も「12/12・13 付のバージョンは無い」と明記しており、週末は更新が沈静化している。今日は新版の話題ではなく、直前の <b>v2.1.345</b> の機能を運用目線で噛み砕くのに向いた日だ。</p>
+
+<h4 id="sec-1">v2.1.345 で何が入ったか</h4>
+<p>目玉は <code>/workflows</code> 画面での <b>ワークフロー再開</b>。失敗・手動停止したワークフローを <code>p</code> キーで再開でき、完了済みエージェントはスキップされる。長い多段ジョブが途中でコケても最初からやり直さずに済む。次に <code>/login</code> への<b>エンタープライズ認証</b>追加——Vertex AI は Workforce Identity（<code>gcloud auth login</code> を置換）、Azure AI Foundry は Microsoft Entra ID（<code>az login</code> を置換）に対応。Enterprise 管理コンソールでの管理が前提だ。加えて起動プロンプト表示が最大2秒高速化、管理設定 <code>permissions.webFetchAllowRulesSkipAsk</code>・<code>sandbox.allowManagedExcludedCommandsOnly</code> の追加、OTEL に <code>canonical_model</code>／リクエスト単位コスト・コンテキストサイズ／プラグイン読込失敗イベントが加わった。<code>/release-notes</code> は検索付きの <code>/changelog</code> に改称。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart LR
+  A["/workflows で p"] --> B{"状態?"}
+  B -->|"失敗/手動停止"| C["再開"]
+  B -->|"完了済みエージェント"| D["スキップ"]
+  C --> E["続きから実行"]</pre><figcaption>図1：<code>p</code> での再開フロー。完了分はスキップし、未完の続きだけ走らせる。</figcaption></figure>
+
+<h4 id="sec-2">設計指針：強制境界は permissions/hooks に、CLAUDE.md は文脈に</h4>
+<p>SmartScope のベストプラクティスで刺さったのは「<b>CLAUDE.md はアクセス制御ではない</b>」という一点。CLAUDE.md はモデルに文脈を与えるだけで、守らせたい境界（触らせないパス、禁止コマンド）は <b>permissions か hooks</b> に置かないと強制力にならない。hooks は公式コントラクト（イベントペイロード・判定・終了挙動）に従って初めて制御として機能するので、まず1つの検証 hook から始め、許可1つ／ブロック1つを試してから範囲を広げるのが安全。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg'>
+  <rect x='0' y='0' width='600' height='200' fill='#fff8f0'></rect>
+  <rect x='30' y='40' width='250' height='120' rx='10' fill='#fff' stroke='#d97706' stroke-width='1.5' stroke-dasharray='6 4'></rect>
+  <text x='155' y='66' font-size='13' text-anchor='middle' fill='#92400e' font-weight='bold'>CLAUDE.md</text>
+  <text x='155' y='90' font-size='11' text-anchor='middle' fill='#78350f'>＝文脈（contextのみ）</text>
+  <text x='155' y='112' font-size='11' text-anchor='middle' fill='#b45309'>守ってほしい「お願い」</text>
+  <text x='155' y='134' font-size='11' text-anchor='middle' fill='#b45309'>強制力なし</text>
+  <rect x='320' y='40' width='250' height='120' rx='10' fill='#fff' stroke='#ea580c' stroke-width='2.5'></rect>
+  <text x='445' y='66' font-size='13' text-anchor='middle' fill='#9a3412' font-weight='bold'>permissions / hooks</text>
+  <text x='445' y='90' font-size='11' text-anchor='middle' fill='#7c2d12'>＝強制境界（enforcement）</text>
+  <text x='445' y='112' font-size='11' text-anchor='middle' fill='#c2410c'>触らせない・止める</text>
+  <text x='445' y='134' font-size='11' text-anchor='middle' fill='#c2410c'>公式コントラクトで制御</text>
+</svg><figcaption>図2：守らせたい境界は右側（permissions/hooks）へ。CLAUDE.md に書いた禁止事項は「お願い」でしかない。</figcaption></figure>
+
+<h4 id="sec-3">自分が試すなら</h4>
+<p>まず <code>/changelog</code> の検索で v2.1.345 差分を眺め、普段 CLAUDE.md に書いている「このディレクトリは触るな」系の指示を1つだけ hooks の検証スクリプトに移してみる。subagents は実装コンテキストを圧迫する調査に限定し、対象ファイル・問い・編集権限・返すべき根拠を明示する運用に寄せる。</p>
+
+<h4 id="sec-4">注意点</h4>
+<p>エンタープライズ認証は Enterprise 管理前提で公式セットアップ手順が未確定と速報（Qiita）も注記している。再開ワークフローのファイル扱いも未文書化。50件超のバグ修正には「スケジュールタスクのサブエージェント暴走」「停止時に無関係プロセスを kill」など運用に効く修正が含まれるので、古い版を使っているなら上げておきたい。</p>
+
+<p><b>ひとこと：</b>新機能より「境界は permissions/hooks、文脈は CLAUDE.md」という線引きが今日の収穫。アクセス制御をプロンプトに書いて安心しない。</p>
+</article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"> 公式 CHANGELOG (GitHub) </a> </li><li> <a href="https://aiparabellum.com/whats-new-in-claude-code-dec-7-13/" target="_blank" rel="noopener noreferrer"> AI Parabellum: What&#39;s new in Claude Code Dec 7-13 </a> </li><li> <a href="https://smartscope.blog/en/generative-ai/claude/claude-code-best-practices-advanced-2026/" target="_blank" rel="noopener noreferrer"> SmartScope: Claude Code Best Practices 2026 </a> </li><li> <a href="https://qiita.com/Sidejob/items/0266566a978a9627f79d" target="_blank" rel="noopener noreferrer"> Qiita: Claude Code v2.1.345 速報 </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> v2.1.345 で何が入ったか </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 設計指針：強制境界は permissions/hooks に、CLAUDE.md は文脈に </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 自分が試すなら </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 注意点 </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-14</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
