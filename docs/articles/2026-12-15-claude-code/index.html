@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>本体 v2.1.347（12/14公開）が最新 — MCPタスクが fork/VS Code/Desktop・各クラウドへ拡大、MCP提供スキル(β)・/eval-builder・破壊的 rm ガード。CLAUDE_CONFIG_DIR/xargs/TLS の破壊的変更と、Vite 脆弱性を突く認証情報窃取に注意 — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/15 時点の最新は 12/14 公開の v2.1.347。長時間かかる MCP ツール呼び出しを扱う『MCPタスク』が fork セッション・VS Code サブエージェント・Claude Desktop と Bedrock/Vertex/Foundry で使えるようになり、MCPサーバー提供スキル(β)・有料向け /eval-builder(β)・/desktop・自動モードのワンキー許可・破壊的 rm ガードが入った。一方で CLAUDE_CONFIG_DIR 設定時の ~/.claude 非読込、xargs 経由の Bash 許可ルール無効化、CA 未指定 TLS 証明書の拒否という破壊的変更も重なる。あわせて Vite の CVE-2026-140097 を悪用し Claude Code の認証情報を狙うバックドアが観測され CISA が悪用既知リスト入りした。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-15-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="本体 v2.1.347（12/14公開）が最新 — MCPタスクが fork/VS Code/Desktop・各クラウドへ拡大、MCP提供スキル(β)・/eval-builder・破壊的 rm ガード。CLAUDE_CONFIG_DIR/xargs/TLS の破壊的変更と、Vite 脆弱性を突く認証情報窃取に注意 — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/15 時点の最新は 12/14 公開の v2.1.347。長時間かかる MCP ツール呼び出しを扱う『MCPタスク』が fork セッション・VS Code サブエージェント・Claude Desktop と Bedrock/Vertex/Foundry で使えるようになり、MCPサーバー提供スキル(β)・有料向け /eval-builder(β)・/desktop・自動モードのワンキー許可・破壊的 rm ガードが入った。一方で CLAUDE_CONFIG_DIR 設定時の ~/.claude 非読込、xargs 経由の Bash 許可ルール無効化、CA 未指定 TLS 証明書の拒否という破壊的変更も重なる。あわせて Vite の CVE-2026-140097 を悪用し Claude Code の認証情報を狙うバックドアが観測され CISA が悪用既知リスト入りした。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-15-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>本体 v2.1.347（12/14公開）が最新 — MCPタスクが fork/VS Code/Desktop・各クラウドへ拡大、MCP提供スキル(β)・/eval-builder・破壊的 rm ガード。CLAUDE_CONFIG_DIR/xargs/TLS の破壊的変更と、Vite 脆弱性を突く認証情報窃取に注意</h1> <p class="lede">JST 12/15 時点の最新は 12/14 公開の v2.1.347。長時間かかる MCP ツール呼び出しを扱う『MCPタスク』が fork セッション・VS Code サブエージェント・Claude Desktop と Bedrock/Vertex/Foundry で使えるようになり、MCPサーバー提供スキル(β)・有料向け /eval-builder(β)・/desktop・自動モードのワンキー許可・破壊的 rm ガードが入った。一方で CLAUDE_CONFIG_DIR 設定時の ~/.claude 非読込、xargs 経由の Bash 許可ルール無効化、CA 未指定 TLS 証明書の拒否という破壊的変更も重なる。あわせて Vite の CVE-2026-140097 を悪用し Claude Code の認証情報を狙うバックドアが観測され CISA が悪用既知リスト入りした。</p> <div class="meta"> <span>📅 2026年12月15日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>本日（JST 12/15）の最新は <strong>v2.1.347</strong>（12/14 公開）。re:Invent 週の連日リリースのあと、12/14 の一本でまとまった機能強化と、見落とすと CI/自動化が壊れる破壊的変更が同時に入った。※版・公開日は公式 CHANGELOG の確認値、機能は日本語要約。</p>
+
+<h4 id="sec-1">何が入ったか</h4>
+<p>目玉は <strong>MCPタスク</strong>（長時間かかる MCP ツール呼び出しを非同期タスク化する仕組み）の適用範囲拡大で、<strong>fork セッション・VS Code サブエージェント・Claude Desktop</strong>、および <strong>Bedrock/Vertex/Foundry</strong> の各クラウドで使えるようになった（<code>CLAUDE_CODE_DISABLE_MCP_TASKS=1</code> で無効化）。<strong>MCPサーバー提供スキル(β)</strong> がクラウド各環境で解禁（管理者が <code>disableDirectMcpSkills=false</code> 設定が前提）、有料向けに <strong><code>/eval-builder</code>(β)</strong>（<code>/code-review</code> や REVIEW.md のルール変更を過去 PR で検証）、<strong><code>/desktop</code></strong> と <code>claude --desktop</code>、そして自動モードがアクションを止めた時に <code>ctrl+x y</code>（常に許可）/<code>ctrl+x o</code>（今回のみ）で素早く承認できるワンキー許可が追加。セキュリティ強化として macOS/Linux/WSL で <strong>ホーム・ディスク全体・トップレベルのシステムフォルダを消す <code>rm</code> をスクリプト内でも拒否</strong>する破壊的 <code>rm</code> ガードが入った。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='210' fill='#faf5ff' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>v2.1.347 の破壊的変更 → 対処</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#d8b4fe'></line>
+  <text x='24' y='54' font-size='9.5' font-weight='bold' fill='#7c3aed'>変更点</text>
+  <text x='320' y='54' font-size='9.5' font-weight='bold' fill='#15803d'>対処</text>
+  <line x1='16' y1='62' x2='584' y2='62' stroke='#ede9fe'></line>
+  <text x='24' y='84' font-size='9' fill='#334155'>CLAUDE_CONFIG_DIR 設定で ~/.claude 非読込</text>
+  <text x='320' y='84' font-size='9' fill='#334155'>必要指示は CLAUDE.md から import</text>
+  <line x1='16' y1='98' x2='584' y2='98' stroke='#f3f0ff'></line>
+  <text x='24' y='120' font-size='9' fill='#334155'>Bash 許可ルールが xargs 経由を対象外に</text>
+  <text x='320' y='120' font-size='9' fill='#334155'>確認/拒否前提で許可ルールを見直す</text>
+  <line x1='16' y1='134' x2='584' y2='134' stroke='#f3f0ff'></line>
+  <text x='24' y='156' font-size='9' fill='#334155'>CA 未指定/用途制限の TLS 証明書を拒否</text>
+  <text x='320' y='156' font-size='9' fill='#334155'>社内自己署名プロキシ証明書を再発行</text>
+  <line x1='16' y1='170' x2='584' y2='170' stroke='#f3f0ff'></line>
+  <text x='24' y='192' font-size='9' fill='#334155'>SDK/GitHub Actions の読み取り専用 Bash</text>
+  <text x='320' y='192' font-size='9' fill='#334155'>シェル構文のコマンドにも明示許可を付与</text>
+</svg><figcaption>図1：アップグレード前チェックリスト。特に CI/headless 自動化は xargs・TLS・読み取り専用 Bash の3点で新規プロンプト/拒否が出うる。</figcaption></figure>
+
+<h4 id="sec-2">実務での使いどころ</h4>
+<p>自分の運用なら、まず <strong>MCPタスクを fork/サブエージェントで並列に回す</strong>のが効く——長い MCP 呼び出しを待たずに別作業へ進める。自動化側は<strong>上の4点を上げる前に確認</strong>が必須で、とくに毎日のスケジュール/headless 実行は <code>CLAUDE_CONFIG_DIR</code> と xargs 経由コマンドの許可ルールを先に点検しておく。</p>
+
+<h4 id="sec-3">注意点：Vite 脆弱性で認証情報窃取</h4>
+<p>The Hacker News（12/14）報道。<strong>Vite の CVE-2026-140097（CVSS 9.1）</strong>を悪用し、ネットワーク到達可能になった開発サーバー経由で <code>/_sw_rpc</code> を潜ませ、<strong>Claude Code のログイン（<code>~/.claude/.credentials.json</code> と Keychain コピー）</strong>・Codex・Gemini CLI のトークンや AWS/K8s/Docker/.env の秘密まで奪うバックドアが観測され、<strong>CISA が悪用既知リスト入り</strong>（連邦修正期限 12/14）。対処は露出した開発サーバーの停止、攻撃者 SSH 鍵の削除、AIツールセッションの失効、参照可能な全シークレットのローテーション。<code>--host</code>/<code>server.host</code> で dev サーバーを無防備に公開しない運用を徹底したい。</p>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>機能面は <strong>MCPタスクの全環境展開</strong>が今日の主役。だが更新前に <strong>CLAUDE_CONFIG_DIR・xargs 許可・TLS 証明書・SDK/Actions の Bash 許可</strong>の4点を必ず確認し、並行して <strong>Vite dev サーバーの露出</strong>を塞ぐ——「便利さの追加」と「足元の守り」を同じ日に両方やるのが正解だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://kongchang.com/en/articles/claude-code-v2-1-347-update-security-hardening-mcp-tasks-and-multi-platform-improvements" target="_blank" rel="noopener noreferrer"> v2.1.347 解説（KongchangAI） </a> </li><li> <a href="https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html" target="_blank" rel="noopener noreferrer"> Vite CVE-2026-140097 悪用（The Hacker News） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が入ったか </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 実務での使いどころ </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 注意点：Vite 脆弱性で認証情報窃取 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-15</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
