@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/16の話題リポジトリ — 音声PC操作エージェント・VS CodeのRust移植・0.5MB最速リモデス ほか6本 — デイリー技術深掘り 読み物</title><meta name="description" content="AIにデスクトップを操作させる系と、エージェント運用を底上げする基盤が並んだ一日。モメンタム3本＋DevForge適合3本を「解決したい課題／提供する機能」で読む。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-16-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/16の話題リポジトリ — 音声PC操作エージェント・VS CodeのRust移植・0.5MB最速リモデス ほか6本 — デイリー技術深掘り 読み物"><meta property="og:description" content="AIにデスクトップを操作させる系と、エージェント運用を底上げする基盤が並んだ一日。モメンタム3本＋DevForge適合3本を「解決したい課題／提供する機能」で読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-16-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/16の話題リポジトリ — 音声PC操作エージェント・VS CodeのRust移植・0.5MB最速リモデス ほか6本</h1> <p class="lede">AIにデスクトップを操作させる系と、エージェント運用を底上げする基盤が並んだ一日。モメンタム3本＋DevForge適合3本を「解決したい課題／提供する機能」で読む。</p> <div class="meta"> <span>📅 2026年12月16日</span> <span>⏱ 約6分</span> <span>🔗 出典 6 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>本日の GitHub Trending は、AIがPCそのものを操作する系（音声エージェント・リモートデスクトップ・実機Android）と、コーディングエージェントの運用を底上げする基盤（成果物編集・マーケスキル集）が同居した。6本を「どんな課題を解こうとしているか」「実際に何ができるか」で並べる。</p>
+
+<figure class='fig'><svg viewBox='0 0 740 300' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='10.5'>
+  <rect x='0' y='0' width='740' height='300' fill='#f0fdf4'></rect>
+  <text x='12' y='22' font-size='13' font-weight='bold' fill='#166534'>リポジトリ × 解決する課題 / 提供する機能</text>
+  <g>
+    <rect x='12' y='34' width='150' height='24' fill='#dcfce7' stroke='#4ade80'></rect><text x='18' y='50' font-weight='bold' fill='#14532d'>リポジトリ</text>
+    <rect x='162' y='34' width='280' height='24' fill='#dcfce7' stroke='#4ade80'></rect><text x='168' y='50' font-weight='bold' fill='#14532d'>解決したい課題</text>
+    <rect x='442' y='34' width='286' height='24' fill='#dcfce7' stroke='#4ade80'></rect><text x='448' y='50' font-weight='bold' fill='#14532d'>提供する機能</text>
+  </g>
+  <g fill='#14532d'>
+    <rect x='12' y='58' width='150' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='18' y='74' font-weight='bold'>freefall</text><text x='18' y='90'>Python ⭐6.1k</text>
+    <rect x='162' y='58' width='280' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='168' y='74'>AIにPCを音声操作させたいがクラウド縛り</text><text x='168' y='90'>・特定モデル縛り・遅延がつらい</text>
+    <rect x='442' y='58' width='286' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='448' y='74'>任意モデルで画面+音声をストリームし発話</text><text x='448' y='90'>中から操作、計画は大/即断は高速に二分</text>
+
+    <rect x='12' y='98' width='150' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='18' y='114' font-weight='bold'>rscode</text><text x='18' y='130'>Rust ⭐10.8k</text>
+    <rect x='162' y='98' width='280' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='168' y='114'>VS Code は Electron/TS 由来で重い</text><text x='168' y='130'>／ネイティブで軽く動かしたい</text>
+    <rect x='442' y='98' width='286' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='448' y='114'>GPUI上のRustで再実装、既存拡張はBunの</text><text x='448' y='130'>拡張ホストで無改変動作（ポート専用）</text>
+
+    <rect x='12' y='138' width='150' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='18' y='154' font-weight='bold'>tailremote</text><text x='18' y='170'>C ⭐7.1k</text>
+    <rect x='162' y='138' width='280' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='168' y='154'>リモデスが重い(100MB級)・クラウド中継</text><text x='168' y='170'>で遅延する</text>
+    <rect x='442' y='138' width='286' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='448' y='154'>0.5MBホスト+ブラウザHEVC/WebRTCで</text><text x='448' y='170'>P2P最大120fps、Tailscale/LAN接続</text>
+
+    <rect x='12' y='178' width='150' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='18' y='194' font-weight='bold'>open-artifacts</text><text x='18' y='210'>TS ⭐1.6k</text>
+    <rect x='162' y='178' width='280' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='168' y='194'>エージェントの成果物が編集・コメント</text><text x='168' y='210'>しづらい／ベンダ依存</text>
+    <rect x='442' y='178' width='286' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='448' y='194'>ローカルファイルを実エディタで開き編集/</text><text x='448' y='210'>コメント/返送、モデル・ベンダ非依存</text>
+
+    <rect x='12' y='218' width='150' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='18' y='234' font-weight='bold'>boring-marketing</text><text x='18' y='250'>Python ⭐1.1k</text>
+    <rect x='162' y='218' width='280' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='168' y='234'>マーケ作業をエージェントで標準化・</text><text x='168' y='250'>再現したい</text>
+    <rect x='442' y='218' width='286' height='40' fill='#fff' stroke='#bbf7d0'></rect><text x='448' y='234'>32のマーケスキル、/start-hereがブランド</text><text x='448' y='250'>ファイルを生成し全スキルで共有</text>
+
+    <rect x='12' y='258' width='150' height='38' fill='#fff' stroke='#bbf7d0'></rect><text x='18' y='274' font-weight='bold'>droidpod</text><text x='18' y='290'>Java ⭐365</text>
+    <rect x='162' y='258' width='280' height='38' fill='#fff' stroke='#bbf7d0'></rect><text x='168' y='274'>実機Androidをエージェントから操作/観測</text><text x='168' y='290'>したい（ADB/USB/root なしで）</text>
+    <rect x='442' y='258' width='286' height='38' fill='#fff' stroke='#bbf7d0'></rect><text x='448' y='274'>端末内MCPサーバ常駐、HTTPS+OAuthで</text><text x='448' y='290'>アプリ操作・画面読取・通知返信</text>
+  </g>
+</svg><figcaption>図1：本日6本の「課題→機能」一望。上3本がモメンタム、下3本がDevForge適合枠。</figcaption></figure>
+
+<h4 id="sec-1">walidboulanouar/freefall（Python・⭐約6.1k）</h4>
+<p><strong>解決したい課題：</strong>AIにPCを音声で操作させたいが、クラウド縛り・特定モデル縛り・応答遅延が壁になる。<strong>提供する機能：</strong>OpenAI/Anthropic/Gemini/OpenRouter/ローカルのどのモデルでも動き、画面と音声をストリームしながら発話中からPC操作を始める macOS 向け音声＆スクリーンエージェント。計画は大きなモデル、即断は高速モデルに委ねる二段構えが特徴。公開初日で★約6.1k・fork約1,065と本日最速の新星で、『OpenAI Skydive のオープン代替』を掲げる。macOS14+（Win/Linux は preview、Apple Developer ID 未署名は要留意）。</p>
+
+<h4 id="sec-2">rokartur/rscode（Rust・⭐約10.8k）</h4>
+<p><strong>解決したい課題：</strong>VS Code は Electron/TS 由来で重く、ネイティブで軽快に動かしたい。<strong>提供する機能：</strong>VS Code 1.151.0 を GPUI 上の Rust ネイティブアプリとして作り直したエディタ。拡張は VS Code 既存の拡張ホスト（Bun）でそのまま動く。fork ではなく「ポート専用」リポで、上流はタグ付きチェックアウトを読むだけ。442部品/235マイルストンの移植進捗を ledger 公開。公開21日で★約10.8k。macOS/Linux/Windows 対応（拡張は Open VSX 由来、偽ドメイン注意）。</p>
+
+<h4 id="sec-3">LewisOrton/tailremote（C・⭐約7.1k）</h4>
+<p><strong>解決したい課題：</strong>既存リモデスは 100MB 級で重く、クラウド中継で遅延する。<strong>提供する機能：</strong>0.5MB のネイティブホストと、ブラウザの HW HEVC/WebRTC＋WireGuard トンネルで、クラウド中継なしの P2P・最大120fps を実現する『最速のリモートデスクトップ』。Tailscale(WireGuard)/LAN で接続、macOS/Windows/Omarchy 対応、リンクやQRで iPad/スマホからも閲覧可。公開14日で★約7.1k（AGPL-3.0＝製品組込は要注意）。</p>
+
+<h4 id="sec-4">openartifactsai/open-artifacts（TypeScript・⭐約1.6k）</h4>
+<p><strong>解決したい課題：</strong>コーディングエージェントが作る成果物（スライド/UI/ダッシュボード等）を、開いて編集・コメントしづらく、ベンダに縛られる。<strong>提供する機能：</strong>ローカルのプレーンファイルとして成果物を書き、ローカルページが実エディタで開く（タイトル/付箋編集・コメント・エクスポート）。『Send to agent』でコメントをエージェントのセッションに返送でき、Claude Code/Codex/Cursor/Copilot 対応・ローカル完結・モデル非依存。公開29日で★約1.6k（Apache-2.0）。1人×多PJで日々成果物を作る DevForge の運用に直結する候補。</p>
+
+<h4 id="sec-5">boringmarketer/boring-marketing-skills（Python・⭐約1.1k）</h4>
+<p><strong>解決したい課題：</strong>リサーチ/コピー/LP/SEO/広告/メール等のマーケ作業を、エージェントで標準化・再現したい。<strong>提供する機能：</strong>32個のマーケティング用エージェントスキル集（Claude Code/Codex/Cursor 対応）。<code>npx skills add</code> やプラグインで導入し、<code>/start-here</code> がサイトとレビューを読んでブランドファイルを生成、各スキルが共有する。全スキル有料ツール不要・実 campaign 由来。公開30日で★約1.1k（MIT）。</p>
+
+<h4 id="sec-6">HyunSeob/droidpod（Java・⭐約365）</h4>
+<p><strong>解決したい課題：</strong>使っていない実機 Android を、ADB/USB/root なしでエージェントから操作・観測したい。<strong>提供する機能：</strong>端末内に MCP サーバを常駐させ、Wi-Fi 接続のまま PC を切っても HTTPS＋OAuth でエージェントが接続。ネイティブアプリ起動・画面読取・通知のインライン返信・アプリ一覧取得が可能で、通知 webhook でイベント駆動連携も。APK 1つで導入（Accessibility/通知アクセス付与・自動操作の ToS/プライバシーは要留意、MIT）。公開6日で★約365。</p>
+
+<h4 id="sec-7">自分が試すなら</h4>
+<p>手元で効くのは open-artifacts（毎日作る成果物を実エディタで直せる）と、Flutter モバイルを抱えるなら droidpod の実機エージェント化。freefall と tailremote は「AIにローカルを触らせる」実験として触れておくと、computer-use 系トレンドの肌感がつかめる。いずれも未署名/AGPL/権限付与など導入前提の注意が付くので、試験導入に留めるのが無難。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/walidboulanouar/freefall" target="_blank" rel="noopener noreferrer"> walidboulanouar/freefall </a> </li><li> <a href="https://github.com/rokartur/rscode" target="_blank" rel="noopener noreferrer"> rokartur/rscode </a> </li><li> <a href="https://github.com/LewisOrton/tailremote" target="_blank" rel="noopener noreferrer"> LewisOrton/tailremote </a> </li><li> <a href="https://github.com/openartifactsai/open-artifacts" target="_blank" rel="noopener noreferrer"> openartifactsai/open-artifacts </a> </li><li> <a href="https://github.com/boringmarketer/boring-marketing-skills" target="_blank" rel="noopener noreferrer"> boringmarketer/boring-marketing-skills </a> </li><li> <a href="https://github.com/HyunSeob/droidpod" target="_blank" rel="noopener noreferrer"> HyunSeob/droidpod </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> walidboulanouar/freefall（Python・⭐約6.1k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> rokartur/rscode（Rust・⭐約10.8k） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> LewisOrton/tailremote（C・⭐約7.1k） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> openartifactsai/open-artifacts（TypeScript・⭐約1.6k） </a> </li><li> <a href="#sec-5" data-toc="sec-5"> boringmarketer/boring-marketing-skills（Python・⭐約1.1k） </a> </li><li> <a href="#sec-6" data-toc="sec-6"> HyunSeob/droidpod（Java・⭐約365） </a> </li><li> <a href="#sec-7" data-toc="sec-7"> 自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-16</div> <div>⏱ 読了 約6分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

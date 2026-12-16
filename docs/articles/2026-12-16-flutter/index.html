@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>版は据え置き5日目（stable 3.50.3 / beta 3.52.0-0.1.pre）、サイト追従でねじれ解消 — 今日は AnimationController 総ざらい — デイリー技術深掘り 読み物</title><meta name="description" content="12/12 の beta cut 以降バージョンは不動だが、flutterreleases.com が 3.52.0-0.1.pre に追従して一次と二次集計が一致。本日の深掘りは explicit アニメの駆動源 AnimationController。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-16-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="版は据え置き5日目（stable 3.50.3 / beta 3.52.0-0.1.pre）、サイト追従でねじれ解消 — 今日は AnimationController 総ざらい — デイリー技術深掘り 読み物"><meta property="og:description" content="12/12 の beta cut 以降バージョンは不動だが、flutterreleases.com が 3.52.0-0.1.pre に追従して一次と二次集計が一致。本日の深掘りは explicit アニメの駆動源 AnimationController。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-16-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>版は据え置き5日目（stable 3.50.3 / beta 3.52.0-0.1.pre）、サイト追従でねじれ解消 — 今日は AnimationController 総ざらい</h1> <p class="lede">12/12 の beta cut 以降バージョンは不動だが、flutterreleases.com が 3.52.0-0.1.pre に追従して一次と二次集計が一致。本日の深掘りは explicit アニメの駆動源 AnimationController。</p> <div class="meta"> <span>📅 2026年12月16日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="1"><p>まず版の現況。公式 <code>releases_macos.json</code> の実体で stable <strong>3.50.3 / Dart 3.14.3</strong>（12/10）・beta <strong>3.52.0-0.1.pre / Dart 3.15.0</strong>（12/12）＝据え置き5日目。これまで連日「flutterreleases.com の beta 行が 3.51.0-0.3.pre 止まりでねじれ」と報じてきたが、本日時点で同サイトが 3.52.0-0.1.pre に追従し一次と二次集計が一致した。ただし GitHub stable <code>CHANGELOG.md</code> は依然 3.50.1 止まりで、3.50.2/3.50.3 の cherry-pick 詳細は未反映。出荷判定は releases_macos.json を一次に、変更点は CHANGELOG を後追いする運用のまま。次 stable は Dart 3.15 を載せた 3.51 系が本命。</p>
+
+<h4 id="sec-1">本日の主役：AnimationController</h4>
+<p>組み込み Transition 群・AnimatedBuilder・staggered はいずれも 0.0→1.0 の進捗を受け取る「表示側」。その駆動源が AnimationController だ。生成は <code>AnimationController(duration:, vsync: this)</code>（既定 lowerBound 0.0 / upperBound 1.0）で、<code>SingleTickerProviderStateMixin</code> した State を vsync に渡し、<strong>initState で1回だけ作り dispose で破棄</strong>（毎 build で作らない）。複数 controller を1 State で持つなら <code>TickerProviderStateMixin</code>。</p>
+
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  C["AnimationController(duration, vsync)"] --> F["forward() / reverse()"]
+  C --> T["toggle() 現在の向きを自動反転"]
+  C --> A["animateTo(target, curve) 任意値へ"]
+  C --> R["repeat(reverse:true) 往復ループ"]
+  C --> FL["fling(velocity) 初速つきでバネに委ねる"]
+  F --> S["status: dismissed/forward/reverse/completed"]
+  T --> S
+  A --> S
+  R --> S
+  FL --> S
+  S --> L["addStatusListener で完了→次を発火"]</pre><figcaption>図1：AnimationController の再生系メソッドと status の関係。完了検知で直列アニメや往復を組む。</figcaption></figure>
+
+<p>再生系は、<code>forward({from})</code>/<code>reverse({from})</code> に加え、<code>animateTo(target, {curve})</code> で任意値へ曲線付き移動、<code>toggle()</code> が <code>isForwardOrCompleted</code> を見て向きを自動反転（タップ開閉のトグルに最適）。反復は <code>repeat({reverse, period, count})</code> で、<code>reverse:true</code> が end↔begin の往復（ローディングやパルスの定番）。物理は <code>fling({velocity})</code> が bounds 内でバネに委ね velocity を初速にする（スワイプ慣性向き）。いずれも <code>TickerFuture</code> を返し <code>.then()</code>/<code>.orCancel</code> で完了・中断を拾える。進捗監視は <code>status</code> と <code>addStatusListener</code> で、A完了→B開始の直列や completed→reverse の往復が書ける。</p>
+
+<h4 id="sec-2">あわせて今日の2トピック</h4>
+<p><strong>層境界のエラーは Result 型で明示</strong>：Dart の例外は unchecked で型に現れず、ViewModel が try/catch を忘れると落ちる。<code>sealed class Result&lt;T&gt;</code> を Ok/Error に分け、Service が try/catch を内側に閉じて <code>Result.ok</code>/<code>Result.error</code> を返すと、呼び出し側は Dart 3 の switch で Ok/Error を網羅せざるを得ず catch 忘れを防げる（公式 app-architecture の design pattern）。Riverpod の <code>AsyncValue</code> や freezed の sealed union と役割が重なるので、併用時はどちらに寄せるか統一する。</p>
+<p><strong>長大リストは builder＋固定 extent</strong>：<code>ListView.builder</code> は可視分だけ遅延生成し画面外で破棄。全項目が同じ高さなら <code>itemExtent</code>（dp 固定）か <code>prototypeItem</code>（見本 widget のサイズ）を与えると、位置計算を前計算で即決でき可変より高速（両方同時指定は不可、可変は <code>itemExtentBuilder</code>）。先読みは <code>cacheExtent</code> が v3.41 で deprecated→<code>scrollCacheExtent</code> へ。状態保持は KeepAlive / <code>AutomaticKeepAliveClientMixin</code>。</p>
+
+<h4 id="sec-3">ひとことまとめ</h4>
+<p>AnimationController は「作る場所（initState）・壊す場所（dispose）・回し方（forward/repeat/fling/toggle）・見張り方（status）」の4点を押さえれば大半のモーションを組める。版は据え置きなので、stable は 3.50.3、beta 先取りは 3.52.0-0.1.pre を pin。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://api.flutter.dev/flutter/animation/AnimationController-class.html" target="_blank" rel="noopener noreferrer"> AnimationController class（api.flutter.dev） </a> </li><li> <a href="https://docs.flutter.dev/app-architecture/design-patterns/result" target="_blank" rel="noopener noreferrer"> The Result pattern（docs.flutter.dev app-architecture） </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/ListView-class.html" target="_blank" rel="noopener noreferrer"> ListView class（api.flutter.dev） </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（storage.googleapis.com） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 本日の主役：AnimationController </a> </li><li> <a href="#sec-2" data-toc="sec-2"> あわせて今日の2トピック </a> </li><li> <a href="#sec-3" data-toc="sec-3"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-16</div> <div>⏱ 読了 約4分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

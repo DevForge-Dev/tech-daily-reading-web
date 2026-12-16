@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Server Actions セキュリティ — 「公開POSTエンドポイント」前提で守る — デイリー技術深掘り 読み物</title><meta name="description" content="'use server' 関数はビルド後、誰でも叩ける公開POSTになる。ページの認証ガードは当てにせず、認証・認可・入力検証・戻り値制御を各action内で毎回やる。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-16-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Server Actions セキュリティ — 「公開POSTエンドポイント」前提で守る — デイリー技術深掘り 読み物"><meta property="og:description" content="'use server' 関数はビルド後、誰でも叩ける公開POSTになる。ページの認証ガードは当てにせず、認証・認可・入力検証・戻り値制御を各action内で毎回やる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-16-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>Server Actions セキュリティ — 「公開POSTエンドポイント」前提で守る</h1> <p class="lede">&#39;use server&#39; 関数はビルド後、誰でも叩ける公開POSTになる。ページの認証ガードは当てにせず、認証・認可・入力検証・戻り値制御を各action内で毎回やる。</p> <div class="meta"> <span>📅 2026年12月16日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="0"><p>Server Actions は <code>&lt;form action&gt;</code> や <code>startTransition</code> から呼べる手軽な変更処理だが、ビルド時に <code>'use server'</code> 関数は client バンドルから「暗号化 action ID + dispatcher」へ置換され、実体はサーバに残る。つまり各 action は<strong>誰でも同じ POST を送れば到達できる公開 HTTP エンドポイント</strong>。ページ側の <code>auth()</code>→<code>redirect</code> は UI の出し分けに過ぎず、action のセキュリティ境界ではない。2026-11 更新の公式 Data Security / Server Actions ガイドが、この前提と「各 action 内で毎回 認証・認可・入力検証・戻り値制御を行う」ことを改めて明文化した。</p>
+
+<h4 id="sec-1">フレームワークが自動で守る範囲 / 自分で守る範囲</h4>
+<p>自動側は、CSRF（<code>Origin</code> と <code>Host</code>/<code>X-Forwarded-Host</code> を比較し不一致を拒否、POST 限定＋SameSite cookie）、未使用 action の dead code elimination、暗号化・非決定的で最大14日ごとにローテートする action ID、inline action が捕捉した<strong>クロージャ変数の自動暗号化</strong>（鍵はビルド毎）、1MB の body size limit。ただし「暗号化頼みで機密を渡す」のは公式も非推奨。アプリ側が必ずやるのは、各 action 内での<strong>認証＋認可の再チェック</strong>、IDOR 対策（client からは「対象 ID + 変更内容」だけ受け、所有権・本体はセッション起点でサーバ再取得）、全入力を untrusted 扱いする検証、そして戻り値の最小化（生の DB レコードを返さない）。</p>
+
+<figure class='fig'><svg viewBox='0 0 620 240' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='620' height='240' fill='#f0f9ff'></rect>
+  <text x='14' y='26' font-size='14' font-weight='bold' fill='#075985'>1本の action リクエストが通る関門</text>
+  <g font-size='11'>
+    <rect x='14' y='44' width='120' height='150' rx='8' fill='#e0f2fe' stroke='#38bdf8'></rect>
+    <text x='24' y='64' font-weight='bold' fill='#0c4a6e'>フレームが自動</text>
+    <text x='24' y='86' fill='#0c4a6e'>CSRF: Origin/Host</text>
+    <text x='24' y='104' fill='#0c4a6e'>POST限定+SameSite</text>
+    <text x='24' y='122' fill='#0c4a6e'>暗号化 action ID</text>
+    <text x='24' y='140' fill='#0c4a6e'>未使用は除去</text>
+    <text x='24' y='158' fill='#0c4a6e'>body 1MB 上限</text>
+    <text x='24' y='176' fill='#0c4a6e'>closure 変数 暗号化</text>
+
+    <path d='M138 119 L168 119' stroke='#0ea5e9' stroke-width='2' marker-end='url(#ar)'></path>
+
+    <rect x='172' y='44' width='250' height='150' rx='8' fill='#fef9c3' stroke='#eab308'></rect>
+    <text x='182' y='64' font-weight='bold' fill='#713f12'>アプリ側で必須（自動では守らない）</text>
+    <text x='182' y='88' fill='#713f12'>1. 認証 authenticate を再チェック</text>
+    <text x='182' y='108' fill='#713f12'>2. 認可 authorize を再チェック</text>
+    <text x='182' y='128' fill='#713f12'>3. 入力は全て untrusted 扱いで検証</text>
+    <text x='182' y='148' fill='#713f12'>4. IDOR: 所有権はセッション起点で再取得</text>
+    <text x='182' y='168' fill='#713f12'>5. 戻り値は UI 必要分だけに最小化</text>
+
+    <path d='M422 119 L452 119' stroke='#0ea5e9' stroke-width='2' marker-end='url(#ar)'></path>
+
+    <rect x='456' y='74' width='150' height='90' rx='8' fill='#dcfce7' stroke='#22c55e'></rect>
+    <text x='466' y='104' font-weight='bold' fill='#14532d'>DB 変更</text>
+    <text x='466' y='126' fill='#14532d'>server-only DAL</text>
+    <text x='466' y='144' fill='#14532d'>経由で実行</text>
+  </g>
+  <defs><marker id='ar' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0 0 L6 3 L0 6 z' fill='#0ea5e9'></path></marker></defs>
+</svg><figcaption>図1：自動で守られる関門（左）とアプリ側で毎回やる関門（中）。ページガードはこの図のどこにも現れない。</figcaption></figure>
+
+<h4 id="sec-2">IDOR を避けるコードの要点</h4>
+<pre><code>// NG: item を丸ごと受ける → 他人の行も更新できる（IDOR）
+export async function completeItemUnsafe(item: Item) {
+  await db.item.update({ where: { id: item.id }, data: { completed: true } })
+}
+
+// OK: 変更内容だけ受け、識別はセッション起点、所有権で引く
+'use server'
+export async function completeItem(itemId: string) {
+  const session = await auth()
+  if (!session?.user) return
+  const item = await db.item.findFirst({
+    where: { id: itemId, ownerId: session.user.id },
+  })
+  if (!item) return
+  await db.item.update({ where: { id: item.id }, data: { completed: true } })
+}</code></pre>
+<p>zod は入力の <em>shape</em> しか検証しない。整形済みでも他人の行を指せるので、所有権チェックは型検証とは別に必須。薄い action は <code>import 'server-only'</code> を付けた DAL に委譲し、認証・認可・所有権を DAL 側で完結させると取り回しが良い。</p>
+
+<h4 id="sec-3">セルフホスト / プロキシ配下</h4>
+<p>多重化で暗号鍵がバラつくと「Failed to find Server Action」や復号不整合が起きるため、<code>NEXT_SERVER_ACTIONS_ENCRYPTION_KEY</code>（<code>openssl rand -base64 32</code> で生成）を全インスタンスで共有して固定する。別ドメインの CDN/プロキシ配下では <code>experimental.serverActions.allowedOrigins</code>（必要なら <code>bodySizeLimit</code> も）を設定。<code>redirect</code> は制御フロー例外を throw するので、<code>revalidateTag</code>/<code>revalidatePath</code>/<code>updateTag</code> 系はその前に呼ぶ。</p>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>「ページで守っているから action は素通し」が最頻出ミス。各 action を独立した公開APIとみなし、認証・認可・検証・戻り値最小化・所有権再取得をテンプレ化しておくのが結局いちばん速い。監査では <code>"use server"</code> の引数検証・再認可・所有権・戻り値最小化・DAL経由の5点を機械的にチェックする。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://nextjs.org/docs/app/guides/data-security" target="_blank" rel="noopener noreferrer"> Next.js Docs — How to think about data security </a> </li><li> <a href="https://nextjs.org/docs/app/guides/server-actions" target="_blank" rel="noopener noreferrer"> Next.js Docs — Server Actions and Mutations </a> </li><li> <a href="https://nextjs.org/blog/security-nextjs-server-components-actions" target="_blank" rel="noopener noreferrer"> Next.js Blog — Security in Server Components and Server Actions </a> </li><li> <a href="https://cheatsheetseries.owasp.org/cheatsheets/Nextjs_Security_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer"> OWASP — Next.js Security Cheat Sheet </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> フレームワークが自動で守る範囲 / 自分で守る範囲 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> IDOR を避けるコードの要点 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> セルフホスト / プロキシ配下 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-16</div> <div>⏱ 読了 約4分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
