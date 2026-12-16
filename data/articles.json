@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-15T04:50:52.866Z",
+  "generatedAt": "2026-12-16T04:40:42.251Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,114 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "date": "2026-12-16",
+      "topic": "Claude Code",
+      "title": "v2.1.348（12/15公開）が最新 — UserPromptSubmitフックが添付を受け取れる・自動モードの誤ブロック修正・~/.claude.json自動復元、100超の修正",
+      "lede": "フック拡張・自動モードの実用性改善・設定の自己修復が揃った一本。前日(12/14)にはコンパクション要約の事前生成が既定オンに。",
+      "articleHtml": "<p>JST 12/16 時点の最新は <strong>v2.1.348</strong>（12/15 公開）。re:Invent 週の連日リリースが一段落したあと、フック周りの機能拡張と「見落とすと自動化が壊れる」破壊的変更、そして2.1.346/347 のリグレッション修正を含む <strong>100 超の修正</strong>がまとまって入った。※版・公開日は英語ソース（AI Agent News/AI・TLDR 12/15）の確認値、機能は日本語要約で一次情報は公式リリースノート。</p>\n\n<h4>何が入ったか</h4>\n<p>目玉は <strong>UserPromptSubmit フック</strong>がプロンプトに添付された画像・ドキュメントを受け取れるようになったこと（画像にはファイルパスが付く）。これで「送信時に添付を見て検査・前処理する」フックが書けるようになった。設定面では <code>CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP</code> を立てると、壊れた <code>~/.claude.json</code> を直近の正常バックアップから自動復元して <code>claude -p</code> が落ちなくなる。自動モードは、フックが package.json などへの初回編集に言及しただけでブロックしていた挙動を修正し、パイプや <code>&amp;&amp;</code> を含むコマンドを「今回限り」でなく<strong>セッション単位で許可</strong>できるようになった。安全面では Windows の Git Bash でホームフォルダ直下の破壊的 <code>rm</code> を拒否。加えて <code>MEMORY.md</code> が「厳密に従うべき指示」としては提示されなくなった。</p>\n\n<figure class='fig'><svg viewBox='0 0 620 230' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='620' height='230' fill='#fff7ed'/>\n  <text x='14' y='26' font-size='14' font-weight='bold' fill='#9a3412'>v2.1.348 変更点マップ</text>\n  <g font-size='11' fill='#431407'>\n    <rect x='14' y='40' width='185' height='78' rx='7' fill='#ffedd5' stroke='#fb923c'/>\n    <text x='24' y='58' font-weight='bold'>フック</text>\n    <text x='24' y='76'>UserPromptSubmit が</text>\n    <text x='24' y='90'>画像/ドキュメント添付を受領</text>\n    <text x='24' y='104'>（画像はパス付き）</text>\n\n    <rect x='217' y='40' width='185' height='78' rx='7' fill='#ffedd5' stroke='#fb923c'/>\n    <text x='227' y='58' font-weight='bold'>自動モード</text>\n    <text x='227' y='76'>初回編集の誤ブロック修正</text>\n    <text x='227' y='90'>パイプ/&amp;&amp; をセッション</text>\n    <text x='227' y='104'>単位で許可</text>\n\n    <rect x='420' y='40' width='186' height='78' rx='7' fill='#ffedd5' stroke='#fb923c'/>\n    <text x='430' y='58' font-weight='bold'>設定の自己修復</text>\n    <text x='430' y='76'>~/.claude.json を正常</text>\n    <text x='430' y='90'>バックアップから自動復元</text>\n    <text x='430' y='104'>（-p が落ちない）</text>\n\n    <rect x='14' y='128' width='290' height='78' rx='7' fill='#fef2f2' stroke='#f87171'/>\n    <text x='24' y='146' font-weight='bold' fill='#991b1b'>安全ガード</text>\n    <text x='24' y='164'>Windows Git Bash でホーム直下の</text>\n    <text x='24' y='178'>破壊的 rm を拒否</text>\n    <text x='24' y='192'>MEMORY.md は厳密指示扱いにしない</text>\n\n    <rect x='316' y='128' width='290' height='78' rx='7' fill='#fef2f2' stroke='#f87171'/>\n    <text x='326' y='146' font-weight='bold' fill='#991b1b'>破壊的変更（要注意）</text>\n    <text x='326' y='164'>セルフホストランナーに4件</text>\n    <text x='326' y='178'>（信頼なしワークスペースの</text>\n    <text x='326' y='192'>git read 厳格化 など）</text>\n  </g>\n</svg><figcaption>図1：v2.1.348 の主な変更。右下の破壊的変更はCI/自動化に波及しうる。</figcaption></figure>\n\n<h4>前日の地味だが効く変更：コンパクション事前生成</h4>\n<p>12/14 には <code>precomputeCompactionEnabled</code> が Pro/Max/Ultra/Team の端末 CLI・デスクトップで<strong>既定オン</strong>になった。従来は圧縮しきい値に達すると要約生成中にセッションが止まっていたが、コンテキスト約80%地点で高速な Haiku 系モデルが要約を先に下書きしサイドカーに保存（寿命7日）、自動コンパクト発動時に差し込む。待ち時間が消える代わりに、バックグラウンド呼び出しで追加のプラン使用量が発生する点とクラウドセッション未対応は留意。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart LR\n  A[\"会話が進む\"] --> B{\"文脈 約80%?\"}\n  B -- \"まだ\" --> A\n  B -- \"到達\" --> C[\"Haiku系が要約を下書きしサイドカー保存(寿命7日)\"]\n  C --> D{\"上限到達で自動コンパクト\"}\n  D -- \"下書きあり\" --> E[\"待たずに差し込みフリーズ回避\"]\n  D -- \"巨大な単一ターン\" --> F[\"従来どおり待ちが発生しうる\"]</pre><figcaption>図2：precomputeCompaction の流れ。80%で先に要約を作り、発動時に差し込む。</figcaption></figure>\n\n<h4>自分が試すなら</h4>\n<p>まず <code>claude update</code> で v2.1.348 に上げ、UserPromptSubmit フックで「添付画像のパスを受けて軽い検査（サイズ/拡張子）を通す」小さなフックを書いて挙動を確認する。CI でセルフホストランナーを使っているなら、git read 厳格化など4件の破壊的変更をリリースノートで先に読み、信頼なしワークスペースでの読み取りが前提の処理が壊れないか確認してから上げる。コンパクションの追加使用量が気になる端末では <code>/config</code> の Experimental か settings.json の <code>precomputeCompactionEnabled:false</code> で止められる。</p>\n\n<h4>落とし穴</h4>\n<p>セルフホスト/多重化での破壊的変更は「アップデートしたら急にCIが落ちた」になりやすい筆頭。MEMORY.md を厳密な指示として当てにしていたワークフローは、今回の提示方針変更で挙動が変わる可能性がある。事前生成コンパクションは下書きが陳腐化しうるので、長い単発ターンでは従来の待ちが残る点も頭に入れておく。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「フックで添付を扱える・設定が自己修復する・自動モードが実用的に緩む」の3点が実利の大きい回。多くの人は <code>claude update</code> だけでよいが、セルフホストランナー勢だけは破壊的変更4件を先に読むこと。</p>",
+      "sources": [
+        {
+          "title": "Claude Code v2.1.348 解説（AI Agent News）",
+          "url": "https://aiagentnews.io/stories/claude-code-v2-1-348-adds-hook-attachments-and-fixes-auto-mode-and-session-bugs"
+        },
+        {
+          "title": "コンパクション事前生成（AlphaSignal 12/14）",
+          "url": "https://alphasignal.ai/news/anthropic-s-claude-code-now-silently-summarizes-sessions-before-they-freeze"
+        },
+        {
+          "title": "What's New in Claude Code 12/7–12/13（AI Parabellum）",
+          "url": "https://aiparabellum.com/whats-new-in-claude-code-dec-7-13/"
+        }
+      ],
+      "id": "2026-12-16-claude-code"
+    },
+    {
+      "date": "2026-12-16",
+      "topic": "Next.js",
+      "title": "Server Actions セキュリティ — 「公開POSTエンドポイント」前提で守る",
+      "lede": "'use server' 関数はビルド後、誰でも叩ける公開POSTになる。ページの認証ガードは当てにせず、認証・認可・入力検証・戻り値制御を各action内で毎回やる。",
+      "articleHtml": "<p>Server Actions は <code>&lt;form action&gt;</code> や <code>startTransition</code> から呼べる手軽な変更処理だが、ビルド時に <code>'use server'</code> 関数は client バンドルから「暗号化 action ID + dispatcher」へ置換され、実体はサーバに残る。つまり各 action は<strong>誰でも同じ POST を送れば到達できる公開 HTTP エンドポイント</strong>。ページ側の <code>auth()</code>→<code>redirect</code> は UI の出し分けに過ぎず、action のセキュリティ境界ではない。2026-11 更新の公式 Data Security / Server Actions ガイドが、この前提と「各 action 内で毎回 認証・認可・入力検証・戻り値制御を行う」ことを改めて明文化した。</p>\n\n<h4>フレームワークが自動で守る範囲 / 自分で守る範囲</h4>\n<p>自動側は、CSRF（<code>Origin</code> と <code>Host</code>/<code>X-Forwarded-Host</code> を比較し不一致を拒否、POST 限定＋SameSite cookie）、未使用 action の dead code elimination、暗号化・非決定的で最大14日ごとにローテートする action ID、inline action が捕捉した<strong>クロージャ変数の自動暗号化</strong>（鍵はビルド毎）、1MB の body size limit。ただし「暗号化頼みで機密を渡す」のは公式も非推奨。アプリ側が必ずやるのは、各 action 内での<strong>認証＋認可の再チェック</strong>、IDOR 対策（client からは「対象 ID + 変更内容」だけ受け、所有権・本体はセッション起点でサーバ再取得）、全入力を untrusted 扱いする検証、そして戻り値の最小化（生の DB レコードを返さない）。</p>\n\n<figure class='fig'><svg viewBox='0 0 620 240' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='620' height='240' fill='#f0f9ff'/>\n  <text x='14' y='26' font-size='14' font-weight='bold' fill='#075985'>1本の action リクエストが通る関門</text>\n  <g font-size='11'>\n    <rect x='14' y='44' width='120' height='150' rx='8' fill='#e0f2fe' stroke='#38bdf8'/>\n    <text x='24' y='64' font-weight='bold' fill='#0c4a6e'>フレームが自動</text>\n    <text x='24' y='86' fill='#0c4a6e'>CSRF: Origin/Host</text>\n    <text x='24' y='104' fill='#0c4a6e'>POST限定+SameSite</text>\n    <text x='24' y='122' fill='#0c4a6e'>暗号化 action ID</text>\n    <text x='24' y='140' fill='#0c4a6e'>未使用は除去</text>\n    <text x='24' y='158' fill='#0c4a6e'>body 1MB 上限</text>\n    <text x='24' y='176' fill='#0c4a6e'>closure 変数 暗号化</text>\n\n    <path d='M138 119 L168 119' stroke='#0ea5e9' stroke-width='2' marker-end='url(#ar)'/>\n\n    <rect x='172' y='44' width='250' height='150' rx='8' fill='#fef9c3' stroke='#eab308'/>\n    <text x='182' y='64' font-weight='bold' fill='#713f12'>アプリ側で必須（自動では守らない）</text>\n    <text x='182' y='88' fill='#713f12'>1. 認証 authenticate を再チェック</text>\n    <text x='182' y='108' fill='#713f12'>2. 認可 authorize を再チェック</text>\n    <text x='182' y='128' fill='#713f12'>3. 入力は全て untrusted 扱いで検証</text>\n    <text x='182' y='148' fill='#713f12'>4. IDOR: 所有権はセッション起点で再取得</text>\n    <text x='182' y='168' fill='#713f12'>5. 戻り値は UI 必要分だけに最小化</text>\n\n    <path d='M422 119 L452 119' stroke='#0ea5e9' stroke-width='2' marker-end='url(#ar)'/>\n\n    <rect x='456' y='74' width='150' height='90' rx='8' fill='#dcfce7' stroke='#22c55e'/>\n    <text x='466' y='104' font-weight='bold' fill='#14532d'>DB 変更</text>\n    <text x='466' y='126' fill='#14532d'>server-only DAL</text>\n    <text x='466' y='144' fill='#14532d'>経由で実行</text>\n  </g>\n  <defs><marker id='ar' markerWidth='8' markerHeight='8' refX='6' refY='3' orient='auto'><path d='M0 0 L6 3 L0 6 z' fill='#0ea5e9'/></marker></defs>\n</svg><figcaption>図1：自動で守られる関門（左）とアプリ側で毎回やる関門（中）。ページガードはこの図のどこにも現れない。</figcaption></figure>\n\n<h4>IDOR を避けるコードの要点</h4>\n<pre><code>// NG: item を丸ごと受ける → 他人の行も更新できる（IDOR）\nexport async function completeItemUnsafe(item: Item) {\n  await db.item.update({ where: { id: item.id }, data: { completed: true } })\n}\n\n// OK: 変更内容だけ受け、識別はセッション起点、所有権で引く\n'use server'\nexport async function completeItem(itemId: string) {\n  const session = await auth()\n  if (!session?.user) return\n  const item = await db.item.findFirst({\n    where: { id: itemId, ownerId: session.user.id },\n  })\n  if (!item) return\n  await db.item.update({ where: { id: item.id }, data: { completed: true } })\n}</code></pre>\n<p>zod は入力の <em>shape</em> しか検証しない。整形済みでも他人の行を指せるので、所有権チェックは型検証とは別に必須。薄い action は <code>import 'server-only'</code> を付けた DAL に委譲し、認証・認可・所有権を DAL 側で完結させると取り回しが良い。</p>\n\n<h4>セルフホスト / プロキシ配下</h4>\n<p>多重化で暗号鍵がバラつくと「Failed to find Server Action」や復号不整合が起きるため、<code>NEXT_SERVER_ACTIONS_ENCRYPTION_KEY</code>（<code>openssl rand -base64 32</code> で生成）を全インスタンスで共有して固定する。別ドメインの CDN/プロキシ配下では <code>experimental.serverActions.allowedOrigins</code>（必要なら <code>bodySizeLimit</code> も）を設定。<code>redirect</code> は制御フロー例外を throw するので、<code>revalidateTag</code>/<code>revalidatePath</code>/<code>updateTag</code> 系はその前に呼ぶ。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「ページで守っているから action は素通し」が最頻出ミス。各 action を独立した公開APIとみなし、認証・認可・検証・戻り値最小化・所有権再取得をテンプレ化しておくのが結局いちばん速い。監査では <code>\"use server\"</code> の引数検証・再認可・所有権・戻り値最小化・DAL経由の5点を機械的にチェックする。</p>",
+      "sources": [
+        {
+          "title": "Next.js Docs — How to think about data security",
+          "url": "https://nextjs.org/docs/app/guides/data-security"
+        },
+        {
+          "title": "Next.js Docs — Server Actions and Mutations",
+          "url": "https://nextjs.org/docs/app/guides/server-actions"
+        },
+        {
+          "title": "Next.js Blog — Security in Server Components and Server Actions",
+          "url": "https://nextjs.org/blog/security-nextjs-server-components-actions"
+        },
+        {
+          "title": "OWASP — Next.js Security Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Nextjs_Security_Cheat_Sheet.html"
+        }
+      ],
+      "id": "2026-12-16-nextjs"
+    },
+    {
+      "date": "2026-12-16",
+      "topic": "Flutter",
+      "title": "版は据え置き5日目（stable 3.50.3 / beta 3.52.0-0.1.pre）、サイト追従でねじれ解消 — 今日は AnimationController 総ざらい",
+      "lede": "12/12 の beta cut 以降バージョンは不動だが、flutterreleases.com が 3.52.0-0.1.pre に追従して一次と二次集計が一致。本日の深掘りは explicit アニメの駆動源 AnimationController。",
+      "articleHtml": "<p>まず版の現況。公式 <code>releases_macos.json</code> の実体で stable <strong>3.50.3 / Dart 3.14.3</strong>（12/10）・beta <strong>3.52.0-0.1.pre / Dart 3.15.0</strong>（12/12）＝据え置き5日目。これまで連日「flutterreleases.com の beta 行が 3.51.0-0.3.pre 止まりでねじれ」と報じてきたが、本日時点で同サイトが 3.52.0-0.1.pre に追従し一次と二次集計が一致した。ただし GitHub stable <code>CHANGELOG.md</code> は依然 3.50.1 止まりで、3.50.2/3.50.3 の cherry-pick 詳細は未反映。出荷判定は releases_macos.json を一次に、変更点は CHANGELOG を後追いする運用のまま。次 stable は Dart 3.15 を載せた 3.51 系が本命。</p>\n\n<h4>本日の主役：AnimationController</h4>\n<p>組み込み Transition 群・AnimatedBuilder・staggered はいずれも 0.0→1.0 の進捗を受け取る「表示側」。その駆動源が AnimationController だ。生成は <code>AnimationController(duration:, vsync: this)</code>（既定 lowerBound 0.0 / upperBound 1.0）で、<code>SingleTickerProviderStateMixin</code> した State を vsync に渡し、<strong>initState で1回だけ作り dispose で破棄</strong>（毎 build で作らない）。複数 controller を1 State で持つなら <code>TickerProviderStateMixin</code>。</p>\n\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  C[\"AnimationController(duration, vsync)\"] --> F[\"forward() / reverse()\"]\n  C --> T[\"toggle() 現在の向きを自動反転\"]\n  C --> A[\"animateTo(target, curve) 任意値へ\"]\n  C --> R[\"repeat(reverse:true) 往復ループ\"]\n  C --> FL[\"fling(velocity) 初速つきでバネに委ねる\"]\n  F --> S[\"status: dismissed/forward/reverse/completed\"]\n  T --> S\n  A --> S\n  R --> S\n  FL --> S\n  S --> L[\"addStatusListener で完了→次を発火\"]</pre><figcaption>図1：AnimationController の再生系メソッドと status の関係。完了検知で直列アニメや往復を組む。</figcaption></figure>\n\n<p>再生系は、<code>forward({from})</code>/<code>reverse({from})</code> に加え、<code>animateTo(target, {curve})</code> で任意値へ曲線付き移動、<code>toggle()</code> が <code>isForwardOrCompleted</code> を見て向きを自動反転（タップ開閉のトグルに最適）。反復は <code>repeat({reverse, period, count})</code> で、<code>reverse:true</code> が end↔begin の往復（ローディングやパルスの定番）。物理は <code>fling({velocity})</code> が bounds 内でバネに委ね velocity を初速にする（スワイプ慣性向き）。いずれも <code>TickerFuture</code> を返し <code>.then()</code>/<code>.orCancel</code> で完了・中断を拾える。進捗監視は <code>status</code> と <code>addStatusListener</code> で、A完了→B開始の直列や completed→reverse の往復が書ける。</p>\n\n<h4>あわせて今日の2トピック</h4>\n<p><strong>層境界のエラーは Result 型で明示</strong>：Dart の例外は unchecked で型に現れず、ViewModel が try/catch を忘れると落ちる。<code>sealed class Result&lt;T&gt;</code> を Ok/Error に分け、Service が try/catch を内側に閉じて <code>Result.ok</code>/<code>Result.error</code> を返すと、呼び出し側は Dart 3 の switch で Ok/Error を網羅せざるを得ず catch 忘れを防げる（公式 app-architecture の design pattern）。Riverpod の <code>AsyncValue</code> や freezed の sealed union と役割が重なるので、併用時はどちらに寄せるか統一する。</p>\n<p><strong>長大リストは builder＋固定 extent</strong>：<code>ListView.builder</code> は可視分だけ遅延生成し画面外で破棄。全項目が同じ高さなら <code>itemExtent</code>（dp 固定）か <code>prototypeItem</code>（見本 widget のサイズ）を与えると、位置計算を前計算で即決でき可変より高速（両方同時指定は不可、可変は <code>itemExtentBuilder</code>）。先読みは <code>cacheExtent</code> が v3.41 で deprecated→<code>scrollCacheExtent</code> へ。状態保持は KeepAlive / <code>AutomaticKeepAliveClientMixin</code>。</p>\n\n<h4>ひとことまとめ</h4>\n<p>AnimationController は「作る場所（initState）・壊す場所（dispose）・回し方（forward/repeat/fling/toggle）・見張り方（status）」の4点を押さえれば大半のモーションを組める。版は据え置きなので、stable は 3.50.3、beta 先取りは 3.52.0-0.1.pre を pin。</p>",
+      "sources": [
+        {
+          "title": "AnimationController class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/animation/AnimationController-class.html"
+        },
+        {
+          "title": "The Result pattern（docs.flutter.dev app-architecture）",
+          "url": "https://docs.flutter.dev/app-architecture/design-patterns/result"
+        },
+        {
+          "title": "ListView class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/widgets/ListView-class.html"
+        },
+        {
+          "title": "releases_macos.json（storage.googleapis.com）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ],
+      "id": "2026-12-16-flutter"
+    },
+    {
+      "date": "2026-12-16",
+      "topic": "GitHub Trending",
+      "title": "12/16の話題リポジトリ — 音声PC操作エージェント・VS CodeのRust移植・0.5MB最速リモデス ほか6本",
+      "lede": "AIにデスクトップを操作させる系と、エージェント運用を底上げする基盤が並んだ一日。モメンタム3本＋DevForge適合3本を「解決したい課題／提供する機能」で読む。",
+      "articleHtml": "<p>本日の GitHub Trending は、AIがPCそのものを操作する系（音声エージェント・リモートデスクトップ・実機Android）と、コーディングエージェントの運用を底上げする基盤（成果物編集・マーケスキル集）が同居した。6本を「どんな課題を解こうとしているか」「実際に何ができるか」で並べる。</p>\n\n<figure class='fig'><svg viewBox='0 0 740 300' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='10.5'>\n  <rect x='0' y='0' width='740' height='300' fill='#f0fdf4'/>\n  <text x='12' y='22' font-size='13' font-weight='bold' fill='#166534'>リポジトリ × 解決する課題 / 提供する機能</text>\n  <g>\n    <rect x='12' y='34' width='150' height='24' fill='#dcfce7' stroke='#4ade80'/><text x='18' y='50' font-weight='bold' fill='#14532d'>リポジトリ</text>\n    <rect x='162' y='34' width='280' height='24' fill='#dcfce7' stroke='#4ade80'/><text x='168' y='50' font-weight='bold' fill='#14532d'>解決したい課題</text>\n    <rect x='442' y='34' width='286' height='24' fill='#dcfce7' stroke='#4ade80'/><text x='448' y='50' font-weight='bold' fill='#14532d'>提供する機能</text>\n  </g>\n  <g fill='#14532d'>\n    <rect x='12' y='58' width='150' height='40' fill='#fff' stroke='#bbf7d0'/><text x='18' y='74' font-weight='bold'>freefall</text><text x='18' y='90'>Python ⭐6.1k</text>\n    <rect x='162' y='58' width='280' height='40' fill='#fff' stroke='#bbf7d0'/><text x='168' y='74'>AIにPCを音声操作させたいがクラウド縛り</text><text x='168' y='90'>・特定モデル縛り・遅延がつらい</text>\n    <rect x='442' y='58' width='286' height='40' fill='#fff' stroke='#bbf7d0'/><text x='448' y='74'>任意モデルで画面+音声をストリームし発話</text><text x='448' y='90'>中から操作、計画は大/即断は高速に二分</text>\n\n    <rect x='12' y='98' width='150' height='40' fill='#fff' stroke='#bbf7d0'/><text x='18' y='114' font-weight='bold'>rscode</text><text x='18' y='130'>Rust ⭐10.8k</text>\n    <rect x='162' y='98' width='280' height='40' fill='#fff' stroke='#bbf7d0'/><text x='168' y='114'>VS Code は Electron/TS 由来で重い</text><text x='168' y='130'>／ネイティブで軽く動かしたい</text>\n    <rect x='442' y='98' width='286' height='40' fill='#fff' stroke='#bbf7d0'/><text x='448' y='114'>GPUI上のRustで再実装、既存拡張はBunの</text><text x='448' y='130'>拡張ホストで無改変動作（ポート専用）</text>\n\n    <rect x='12' y='138' width='150' height='40' fill='#fff' stroke='#bbf7d0'/><text x='18' y='154' font-weight='bold'>tailremote</text><text x='18' y='170'>C ⭐7.1k</text>\n    <rect x='162' y='138' width='280' height='40' fill='#fff' stroke='#bbf7d0'/><text x='168' y='154'>リモデスが重い(100MB級)・クラウド中継</text><text x='168' y='170'>で遅延する</text>\n    <rect x='442' y='138' width='286' height='40' fill='#fff' stroke='#bbf7d0'/><text x='448' y='154'>0.5MBホスト+ブラウザHEVC/WebRTCで</text><text x='448' y='170'>P2P最大120fps、Tailscale/LAN接続</text>\n\n    <rect x='12' y='178' width='150' height='40' fill='#fff' stroke='#bbf7d0'/><text x='18' y='194' font-weight='bold'>open-artifacts</text><text x='18' y='210'>TS ⭐1.6k</text>\n    <rect x='162' y='178' width='280' height='40' fill='#fff' stroke='#bbf7d0'/><text x='168' y='194'>エージェントの成果物が編集・コメント</text><text x='168' y='210'>しづらい／ベンダ依存</text>\n    <rect x='442' y='178' width='286' height='40' fill='#fff' stroke='#bbf7d0'/><text x='448' y='194'>ローカルファイルを実エディタで開き編集/</text><text x='448' y='210'>コメント/返送、モデル・ベンダ非依存</text>\n\n    <rect x='12' y='218' width='150' height='40' fill='#fff' stroke='#bbf7d0'/><text x='18' y='234' font-weight='bold'>boring-marketing</text><text x='18' y='250'>Python ⭐1.1k</text>\n    <rect x='162' y='218' width='280' height='40' fill='#fff' stroke='#bbf7d0'/><text x='168' y='234'>マーケ作業をエージェントで標準化・</text><text x='168' y='250'>再現したい</text>\n    <rect x='442' y='218' width='286' height='40' fill='#fff' stroke='#bbf7d0'/><text x='448' y='234'>32のマーケスキル、/start-hereがブランド</text><text x='448' y='250'>ファイルを生成し全スキルで共有</text>\n\n    <rect x='12' y='258' width='150' height='38' fill='#fff' stroke='#bbf7d0'/><text x='18' y='274' font-weight='bold'>droidpod</text><text x='18' y='290'>Java ⭐365</text>\n    <rect x='162' y='258' width='280' height='38' fill='#fff' stroke='#bbf7d0'/><text x='168' y='274'>実機Androidをエージェントから操作/観測</text><text x='168' y='290'>したい（ADB/USB/root なしで）</text>\n    <rect x='442' y='258' width='286' height='38' fill='#fff' stroke='#bbf7d0'/><text x='448' y='274'>端末内MCPサーバ常駐、HTTPS+OAuthで</text><text x='448' y='290'>アプリ操作・画面読取・通知返信</text>\n  </g>\n</svg><figcaption>図1：本日6本の「課題→機能」一望。上3本がモメンタム、下3本がDevForge適合枠。</figcaption></figure>\n\n<h4>walidboulanouar/freefall（Python・⭐約6.1k）</h4>\n<p><strong>解決したい課題：</strong>AIにPCを音声で操作させたいが、クラウド縛り・特定モデル縛り・応答遅延が壁になる。<strong>提供する機能：</strong>OpenAI/Anthropic/Gemini/OpenRouter/ローカルのどのモデルでも動き、画面と音声をストリームしながら発話中からPC操作を始める macOS 向け音声＆スクリーンエージェント。計画は大きなモデル、即断は高速モデルに委ねる二段構えが特徴。公開初日で★約6.1k・fork約1,065と本日最速の新星で、『OpenAI Skydive のオープン代替』を掲げる。macOS14+（Win/Linux は preview、Apple Developer ID 未署名は要留意）。</p>\n\n<h4>rokartur/rscode（Rust・⭐約10.8k）</h4>\n<p><strong>解決したい課題：</strong>VS Code は Electron/TS 由来で重く、ネイティブで軽快に動かしたい。<strong>提供する機能：</strong>VS Code 1.151.0 を GPUI 上の Rust ネイティブアプリとして作り直したエディタ。拡張は VS Code 既存の拡張ホスト（Bun）でそのまま動く。fork ではなく「ポート専用」リポで、上流はタグ付きチェックアウトを読むだけ。442部品/235マイルストンの移植進捗を ledger 公開。公開21日で★約10.8k。macOS/Linux/Windows 対応（拡張は Open VSX 由来、偽ドメイン注意）。</p>\n\n<h4>LewisOrton/tailremote（C・⭐約7.1k）</h4>\n<p><strong>解決したい課題：</strong>既存リモデスは 100MB 級で重く、クラウド中継で遅延する。<strong>提供する機能：</strong>0.5MB のネイティブホストと、ブラウザの HW HEVC/WebRTC＋WireGuard トンネルで、クラウド中継なしの P2P・最大120fps を実現する『最速のリモートデスクトップ』。Tailscale(WireGuard)/LAN で接続、macOS/Windows/Omarchy 対応、リンクやQRで iPad/スマホからも閲覧可。公開14日で★約7.1k（AGPL-3.0＝製品組込は要注意）。</p>\n\n<h4>openartifactsai/open-artifacts（TypeScript・⭐約1.6k）</h4>\n<p><strong>解決したい課題：</strong>コーディングエージェントが作る成果物（スライド/UI/ダッシュボード等）を、開いて編集・コメントしづらく、ベンダに縛られる。<strong>提供する機能：</strong>ローカルのプレーンファイルとして成果物を書き、ローカルページが実エディタで開く（タイトル/付箋編集・コメント・エクスポート）。『Send to agent』でコメントをエージェントのセッションに返送でき、Claude Code/Codex/Cursor/Copilot 対応・ローカル完結・モデル非依存。公開29日で★約1.6k（Apache-2.0）。1人×多PJで日々成果物を作る DevForge の運用に直結する候補。</p>\n\n<h4>boringmarketer/boring-marketing-skills（Python・⭐約1.1k）</h4>\n<p><strong>解決したい課題：</strong>リサーチ/コピー/LP/SEO/広告/メール等のマーケ作業を、エージェントで標準化・再現したい。<strong>提供する機能：</strong>32個のマーケティング用エージェントスキル集（Claude Code/Codex/Cursor 対応）。<code>npx skills add</code> やプラグインで導入し、<code>/start-here</code> がサイトとレビューを読んでブランドファイルを生成、各スキルが共有する。全スキル有料ツール不要・実 campaign 由来。公開30日で★約1.1k（MIT）。</p>\n\n<h4>HyunSeob/droidpod（Java・⭐約365）</h4>\n<p><strong>解決したい課題：</strong>使っていない実機 Android を、ADB/USB/root なしでエージェントから操作・観測したい。<strong>提供する機能：</strong>端末内に MCP サーバを常駐させ、Wi-Fi 接続のまま PC を切っても HTTPS＋OAuth でエージェントが接続。ネイティブアプリ起動・画面読取・通知のインライン返信・アプリ一覧取得が可能で、通知 webhook でイベント駆動連携も。APK 1つで導入（Accessibility/通知アクセス付与・自動操作の ToS/プライバシーは要留意、MIT）。公開6日で★約365。</p>\n\n<h4>自分が試すなら</h4>\n<p>手元で効くのは open-artifacts（毎日作る成果物を実エディタで直せる）と、Flutter モバイルを抱えるなら droidpod の実機エージェント化。freefall と tailremote は「AIにローカルを触らせる」実験として触れておくと、computer-use 系トレンドの肌感がつかめる。いずれも未署名/AGPL/権限付与など導入前提の注意が付くので、試験導入に留めるのが無難。</p>",
+      "sources": [
+        {
+          "title": "walidboulanouar/freefall",
+          "url": "https://github.com/walidboulanouar/freefall"
+        },
+        {
+          "title": "rokartur/rscode",
+          "url": "https://github.com/rokartur/rscode"
+        },
+        {
+          "title": "LewisOrton/tailremote",
+          "url": "https://github.com/LewisOrton/tailremote"
+        },
+        {
+          "title": "openartifactsai/open-artifacts",
+          "url": "https://github.com/openartifactsai/open-artifacts"
+        },
+        {
+          "title": "boringmarketer/boring-marketing-skills",
+          "url": "https://github.com/boringmarketer/boring-marketing-skills"
+        },
+        {
+          "title": "HyunSeob/droidpod",
+          "url": "https://github.com/HyunSeob/droidpod"
+        }
+      ],
+      "id": "2026-12-16-github-trending"
+    },
     {
       "id": "2026-12-15-claude-code",
       "date": "2026-12-15",
@@ -2061,122 +2169,6 @@
         {
           "title": "Microsoft enterprise study — token budget governance",
           "url": "https://therouter.ai/news/claude-code-microsoft-enterprise-study-token-budget-governance/"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-03-nextjs",
-      "date": "2026-09-03",
-      "topic": "Next.js",
-      "title": "Drizzle ORM を App Router で使う — db.tsシングルトン × RSC直クエリ × サーバーレス/エッジのドライバ選択",
-      "lede": "「App RouterでDBにどう触るか」の土台をDrizzleで固める回。Drizzle Clientは約60KB（Prismaの約1/10）で純TS・エンジンレス、サーバーレス/エッジのコールドスタートに効く。RSCから await で直接クエリでき、書込はServer Actions＋キャッシュ失効。最大の設計判断はドライバ選択で、ここを外すとコネクション枯渇やエッジで動かない事故になる。",
-      "articleHtml": "<p>認証やデータ取得は扱ってきたのに、ORM本体は空白だった。2026年、<b>Drizzle ORM がNext.js新規の事実上デフォルト</b>になった理由は明快で、TypeScript最速・薄い（Client約60KB＝Prismaの約1/10、Rustエンジンを持たない純TS）、schema-as-codeでSQLをほぼそのまま型付きで書ける、そして<b>serverless/edge第一級</b>だからだ。RSCから <code>await db.select()...</code> でHTTPを挟まず直接DBを読める。</p><h4>最重要はドライバ選択</h4><p>サーバーレスは関数ごとに接続が捨てられる。だから <b>HTTPドライバ(<code>neon()</code>)かプーラ経由</b>にし、Pooled接続URL（<code>-pooler</code>ホスト）を使い、<code>pg.Pool</code>を関数内で新規生成しないのが鉄則。常駐サーバーなら <code>postgres-js</code> の内蔵プールが素直だ。</p><figure class='fig'><svg viewBox='0 0 600 250' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='250' fill='#f6f8fa' rx='8'/><text x='16' y='26' font-size='14' font-weight='700' fill='#111'>ドライバ選択（デプロイ先 → 推奨）</text><rect x='16' y='40' width='275' height='95' rx='6' fill='#ffffff' stroke='#8957e5'/><text x='28' y='62' font-size='12' font-weight='700' fill='#6e40c9'>サーバーレス / エッジ</text><text x='28' y='84' font-size='11' fill='#24292f'>neon() = HTTP（単発クエリ）</text><text x='28' y='104' font-size='11' fill='#24292f'>複数クエリ/Txは Pool/Client(WS)</text><text x='28' y='124' font-size='11' fill='#24292f'>必ず pooled URL を使う</text><rect x='309' y='40' width='275' height='95' rx='6' fill='#ffffff' stroke='#1f6feb'/><text x='321' y='62' font-size='12' font-weight='700' fill='#1f6feb'>常駐サーバー / セルフホスト</text><text x='321' y='84' font-size='11' fill='#24292f'>postgres-js（TCP・内蔵プール）</text><text x='321' y='104' font-size='11' fill='#24292f'>Node専用・Edge非対応</text><text x='321' y='124' font-size='11' fill='#24292f'>max / idle_timeout を設定</text><rect x='16' y='150' width='568' height='84' rx='6' fill='#fff5f5' stroke='#d1242f'/><text x='28' y='172' font-size='12' font-weight='700' fill='#d1242f'>落とし穴</text><text x='28' y='194' font-size='11' fill='#24292f'>・neon() のHTTPは複数クエリ1接続/トランザクション不可</text><text x='28' y='213' font-size='11' fill='#24292f'>・サーバーレスで pg.Pool を関数内生成 → コネクション枯渇</text><text x='28' y='229' font-size='11' fill='#24292f'>・直結URL（非pooler）は max connections を即超過</text></svg><figcaption>図1：デプロイ先で決まるドライバと典型的な事故</figcaption></figure><h4>読み取りと書込・キャッシュ</h4><p>読み取りは <b>RSCで直クエリ</b>（<code>'use client'</code>不要）、認可はDAL（<code>verifySession()</code>を<code>cache()</code>でメモ化・<code>server-only</code>）に集約しDTOで列を絞る。書込は <code>'use server'</code> 内で <code>db.insert/update/delete</code> し、直後に <code>updateTag</code>（read-your-own-writes）や <code>revalidateTag/revalidatePath</code> で失効。<b>DrizzleのクエリはfetchではないのでNext.jsの自動キャッシュ対象外</b>＝デフォルト動的。キャッシュは <code>use cache</code>＋<code>cacheTag</code> で包むか、Drizzle組み込みキャッシュ（v0.44+、<code>.$withCache()</code>/Upstash Redis、常にopt-in）を使う。</p><figure class='fig'><pre class='mermaid'>flowchart LR\n  RSC[\"Server Component\"] -->|await 直クエリ| DB[(\"Postgres\")]\n  Action[\"Server Action ('use server')\"] -->|insert/update| DB\n  Action -->|updateTag / revalidateTag| Cache[\"Next.js Cache\"]\n  RSC -->|use cache + cacheTag| Cache</pre><figcaption>図2：RSCで読む／Server Actionsで書いて失効させる流れ</figcaption></figure><h4>移行と注意点</h4><p>drizzle-kitは <code>generate</code>（生SQL移行を出力→必ず目視レビュー）→ <code>migrate</code>（本番適用）が基本線。<code>push</code>は移行ファイルを作らず直接反映でプロトタイプ専用、<b>本番で使うとデータ損失リスク</b>。DB URLは <code>NEXT_PUBLIC_*</code> に絶対に置かない。</p><p><b>まとめ：</b>選定軸はパフォーマンス/バンドル/SQL制御=Drizzle、手厚いDXと成熟した移行=Prisma。まずデプロイ先からドライバを決め、pooled URLとキャッシュ戦略をセットで設計する。</p>",
-      "sources": [
-        {
-          "title": "Drizzle ORM: Next.js + Neon tutorial",
-          "url": "https://orm.drizzle.team/docs/tutorials/drizzle-nextjs-neon"
-        },
-        {
-          "title": "Drizzle ORM: Migrations / drizzle-kit",
-          "url": "https://orm.drizzle.team/docs/kit-overview"
-        },
-        {
-          "title": "Drizzle ORM: Cache",
-          "url": "https://orm.drizzle.team/docs/cache"
-        },
-        {
-          "title": "Neon: choose connection (HTTP vs WebSocket / pooled)",
-          "url": "https://neon.com/docs/connect/choose-connection"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-03-flutter",
-      "date": "2026-09-03",
-      "topic": "Flutter",
-      "title": "Flutter 3.47 — Impellerが全デスクトップで既定＆dropped frames約90%削減、実験的multi-window、Riverpod 3.3.1が新規既定",
-      "lede": "描画エンジンの世代交代が完了に近づく回。ImpellerがmacOS/Windows/Linuxでも既定レンダラに昇格し、shader compilation jankをほぼ解消してdropped framesを約90%削減。3.47は実験的なmulti-windowデスクトップAPIとWindows/Linuxのflavorsを前進させた。状態管理の新規既定はRiverpod 3.3.1＋codegen、大規模監査はBloc 9.0という基本線も明確だ。",
-      "articleHtml": "<p>2026年秋のFlutterは、長く続いたレンダラ移行がひと区切りついた。現行安定版は <b>Flutter 3.47.1 / Dart 3.13.1</b>（確認は <code>flutter --version</code>、更新は <code>flutter upgrade</code>）。年4回（2/5/8/11月）サイクルで、次の機能リリースは2026年11月だ。</p><h4>Impellerが全デスクトップで既定に</h4><p>目玉は <b>ImpellerがmacOS/Windows/Linuxでも既定レンダラ</b>に昇格したこと。Impellerは<b>shaderを事前コンパイル</b>して予測可能な性能を出すため、初回操作で固まる shader compilation jank がほぼ消える。テレメトリでは新エンジンで <b>dropped framesが約90%削減</b>され、複雑UIでも90–120fpsを安定維持する。iOSは3.16・Androidは3.22以降で既定、3.47でデスクトップ3OSも既定になった。あわせてWidget Previewsがstable化し、アプリ全体をビルドせず個別widgetを即renderできる。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='210' fill='#f3f9ff' rx='8'/><text x='16' y='26' font-size='14' font-weight='700' fill='#0553b1'>フレーム予算とImpellerの効果</text><text x='16' y='52' font-size='11' fill='#24292f'>60fps = 16ms</text><rect x='150' y='42' width='320' height='14' rx='3' fill='#54aeff'/><text x='16' y='84' font-size='11' fill='#24292f'>90fps = 11ms</text><rect x='150' y='74' width='220' height='14' rx='3' fill='#1f6feb'/><text x='16' y='116' font-size='11' fill='#24292f'>120fps = 8.3ms</text><rect x='150' y='106' width='166' height='14' rx='3' fill='#0553b1'/><line x1='150' y1='34' x2='150' y2='128' stroke='#9aa' stroke-dasharray='3 3'/><text x='150' y='146' font-size='9' fill='#57606a'>0ms</text><rect x='16' y='158' width='568' height='40' rx='6' fill='#ffffff' stroke='#1f6feb'/><text x='28' y='183' font-size='12' fill='#0553b1' font-weight='700'>Impeller: shader事前コンパイル → dropped frames 約90%削減（jankをほぼ解消）</text></svg><figcaption>図1：fps別のフレーム予算と、Impellerによるjank低減</figcaption></figure><h4>状態管理と設計の基本線</h4><p>新規の多くは <b>Riverpod 3.3.1＋code generation</b> が既定：compile-time safety・context-free reads・first-class async・3.0のresilience（automatic retry等）をProvider並みのboilerplateで得られる。20人超の大規模・監査重視は <b>Bloc 9.0</b> でevents/states/business logicを厳格分離。生の性能差は小さく決定要因にすべきでなく、<b>副作用をstate graphの縁（edges）に寄せて</b>UI rebuildを予測可能にするのが要。購読は <code>ref.watch(provider.select(...))</code> で最小スライスに。</p><h4>実務での使いどころ・注意点</h4><p>デスクトップ配布を狙うなら3.47のImpeller既定化とWindows/Linux flavorsは追い風。ただしRiveなど外部ランタイムとImpellerの組み合わせは描画・性能の差異が出るので<b>実機検証</b>し、<code>.riv</code>は事前ロード＋<code>RepaintBoundary</code>でrepaintを隔離する。パフォーマンスの最大の敵は依然として<b>不要なwidget rebuild</b>で、<code>const</code>で完全スキップ・大きな<code>build()</code>を分割・<code>Selector</code>/<code>select</code>で局所再描画。計測は必ずprofileモードでDevToolsを使う（debug VMは遅い）。</p><p><b>まとめ：</b>Impeller全面既定でデスクトップの描画が一段安定。新規はRiverpod 3.3.1、大規模はBloc 9.0、性能はrebuild削減とフレーム予算（16/11/8.3ms）を軸に。</p>",
-      "sources": [
-        {
-          "title": "What's new in the docs (Flutter)",
-          "url": "https://docs.flutter.dev/release/whats-new"
-        },
-        {
-          "title": "Flutter 3.47 Is Here (BiDev)",
-          "url": "https://www.bidev.dev/blog/flutter-3-47-whats-new"
-        },
-        {
-          "title": "How Impeller is Transforming Flutter UI Rendering in 2026",
-          "url": "https://dev.to/eira-wexford/how-impeller-is-transforming-flutter-ui-rendering-in-2026-3dpd"
-        },
-        {
-          "title": "Best Flutter State Management Libraries 2026",
-          "url": "https://foresightmobile.com/blog/best-flutter-state-management"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-02-claude-code",
-      "date": "2026-09-02",
-      "topic": "Claude Code",
-      "title": "起動高速化＋バイナリ340MB→75MB圧縮、モデル切替フックPreModelSwitch/PostModelSwitch新設（v2.1.251）——足回りと事業の両輪が加速",
-      "lede": "新モデルではなく「速さ・軽さ・制御性」を固める一日。サンドボックス/MCPの起動が初回描画をブロックしなくなり、Linux x64バイナリは約340MB→約75MBへ圧縮。v2.1.251でモデル切替の前後に発火するPreModelSwitch/PostModelSwitchが追加され、SessionStart resumeは陳腐化と再キャッシュ推定コストを受け取れる。事業面ではAnthropicがQ2 2026に初の営業黒字（売上109億ドル・営業利益5.59億ドル）。",
-      "articleHtml": "<p>今日のClaude Codeは新モデル投入ではなく、<strong>日常の立ち上げ体験と運用制御性</strong>を底上げする更新が中心だった。まず体感速度：<strong>サンドボックスとMCPの起動が最初のフレーム描画をブロックしなくなり</strong>、コマンド直後から画面が出る。あわせて配布サイズも改善し、<strong>Linux x64のネイティブバイナリが約340MB→約75MB</strong>へ圧縮された。ダウンロードや自動更新の負荷が軽くなる地味だが効く変更だ。</p>\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='200' fill='#f5fbf6'/><text x='16' y='26' font-size='13' font-weight='700' fill='#1a7f37'>Linux x64 ネイティブバイナリの圧縮</text><rect x='120' y='52' width='420' height='34' rx='6' fill='#c9e7d1' stroke='#1a7f37'/><text x='110' y='74' text-anchor='end' fill='#333'>Before</text><text x='534' y='74' text-anchor='end' font-weight='700' fill='#1a7f37'>約340MB</text><rect x='120' y='108' width='93' height='34' rx='6' fill='#3fb950' stroke='#1a7f37'/><text x='110' y='130' text-anchor='end' fill='#333'>After</text><text x='223' y='130' font-weight='700' fill='#1a7f37'>約75MB（約78%減）</text><text x='16' y='178' font-size='10.5' fill='#777'>※ 起動時はサンドボックス/MCPの立ち上げが初回フレーム描画をブロックしなくなり体感が軽い。</text></svg><figcaption>図1：バイナリは約340MB→約75MBへ圧縮。更新・配布コストが下がる。</figcaption></figure>\n<h4>何が新しいか</h4>\n<p>制御面の目玉は<strong>v2.1.251で追加されたモデル切替フック</strong>だ。切替の前後で発火する<code>PreModelSwitch</code>/<code>PostModelSwitch</code>により、モデル変更を<strong>ブロック・確認・注記</strong>できる。さらに<code>SessionStart</code>のresumeフックが、再開しようとするセッションの<strong>陳腐化状況</strong>と<strong>再キャッシュに要する推定コスト</strong>を受け取れるようになった。長時間・複数セッション運用で「無駄な再開」を避ける判断材料になる。信頼性修正もまとまり、自動更新後のChrome接続断・VSCodeの権限モード不起動・壊れたPRステータスキャッシュによる起動クラッシュなどが解消された。</p>\n<h4>使い分けの判断軸</h4>\n<p>今日は運用ノウハウも整理された。要点は一言で<strong>「Skillはhow（手順）を教え、Hookはルールを強制し、Subagentは作業を隔離する」</strong>。必ず守らせたい規則はHookや権限で、文脈的な知識はSkillで、委譲の境界はSubagentで、常時のプロジェクト指針はCLAUDE.mdに短く——という対応づけだ。サブエージェントは仕様が更新され、<strong>ネスト最大3階層・同時実行はデフォルト20体</strong>だが、実務では<strong>3〜5体にまとめる</strong>のが目安（多数起動は調整オーバーヘッドとトークン増を招く）。副次タスクはクリーンな文脈で走らせ要約だけ返させるのが本番運用の型。</p>\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  Q[\"やらせたいこと\"] --> A{\"種類は？\"}\n  A -->|\"手順・知識を教える\"| S[\"Skill（how を追加）\"]\n  A -->|\"必ず守らせる規則\"| H[\"Hook / 権限（強制）\"]\n  A -->|\"重い/散らかる作業\"| G[\"Subagent（隔離して委譲）\"]\n  A -->|\"常時の方針\"| C[\"CLAUDE.md（短く）\"]</pre><figcaption>図2：Skill=how／Hook=強制／Subagent=隔離／CLAUDE.md=方針、の判断軸。</figcaption></figure>\n<h4>事業サイド・自分が試すなら</h4>\n<p>事業面ではAnthropicが<strong>Q2 2026に四半期売上109億ドル（前四半期比127%増）・営業利益5.59億ドル</strong>で初の営業黒字。Claude Codeの年換算売上は5億ドル（25/9）→25億ドル（26/2）→約80億ドル（26/5）と拡大し、売上の過半をエンタープライズが占める。日本でも楽天が新機能導入を80%短縮、みずほFGは約3万人が業務活用という事例が出ている。自分の多PJ運用なら、まず<code>PreModelSwitch</code>で高コストモデルへの切替時に確認を挟み、resumeの再キャッシュ推定コストを見て「本当に再開すべきセッション」だけ復帰させる運用を試したい。</p>\n<h4>注意点・ひとこと</h4>\n<p>フックは強力だが増やしすぎると発火の見通しが悪くなる。公式推奨どおり<strong>まずCLAUDE.mdを整え、譲れない部分だけHookを足す</strong>のが安全。派手さはないが、速さ・軽さ・制御性がまとめて前進した実用的な一日だった。</p>",
-      "sources": [
-        {
-          "title": "Claude Code changelog（起動高速化・バイナリ圧縮）",
-          "url": "https://code.claude.com/docs/en/changelog"
-        },
-        {
-          "title": "PreModelSwitch/PostModelSwitch・SessionStart resume（v2.1.251）",
-          "url": "https://releasebot.io/updates/anthropic/claude-code"
-        },
-        {
-          "title": "信頼性修正まとめ（Chrome接続断・VSCode権限モード他）",
-          "url": "https://www.gradually.ai/en/changelogs/claude-code/"
-        },
-        {
-          "title": "Skill/Hook/Subagent 使い分けガイド2026",
-          "url": "https://dev.to/vibehackers/claude-code-hooks-subagents-power-features-the-complete-guide-2026-c71"
-        },
-        {
-          "title": "サブエージェント使い方ガイド（AI革命）",
-          "url": "https://ai-revolution.co.jp/media/claude-code-subagents-guide/"
-        },
-        {
-          "title": "Anthropic Q2 2026 初の営業黒字",
-          "url": "https://zenaicorp.com/en/news/anthropic-q2-2026-revenue-10-billion-first-profit"
-        },
-        {
-          "title": "日本企業のClaude Code導入事例集2026",
-          "url": "https://claudecode.digirise.ai/blog/claude-code-case-studies-2026"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-02-nextjs",
-      "date": "2026-09-02",
-      "topic": "Next.js",
-      "title": "成功時のコンフェッティ／セレブレーション・バースト——canvas・依存ゼロ・reduced-motion対応でServer Actionの成功を祝う",
-      "lede": "購入完了やオンボーディング達成など「一度きりの達成」を祝う紙吹雪バーストを、外部依存ゼロのvanilla canvasで実装する。全画面固定オーバーレイ＋pointer-events:none、粒子物理（velocity→gravity→drag）、prefers-reduced-motionでの全面ゲート、useActionStateの成功結果をuseEffectで監視して発火——App Routerでの組み込みまで。多用は禁物、本当に嬉しい節目に限定する。",
-      "articleHtml": "<p>コンフェッティ（紙吹雪）バーストは、GitHub・Linear・Stripeなどが要所で使う定番の“喜びのマイクロインタラクション”だ。トーストや送信ボタンの成功モーフが<strong>状態を伝える</strong>フィードバックなのに対し、コンフェッティは<strong>情報量ゼロの純粋な情緒的報酬</strong>——「やった！」の一瞬を演出する。だからこそ決済成功・実績解除・オンボーディング完走のような<strong>稀で本当に嬉しい節目</strong>に限定し、フォーム保存のたびに撒かない。実装はデファクトの<code>canvas-confetti</code>（約6KB）を入れるか、<strong>40〜60行のvanilla canvas自前</strong>か。ここでは依存ゼロの自前を軸にする。</p>\n<h4>なぜ DOM でなく canvas か</h4>\n<p>数十〜数百個の紙片を同時に動かすと、各粒子を<code>&lt;div&gt;</code>にした場合は毎フレーム数百要素の<code>transform</code>書き換え・レイヤ合成でカクつく。canvasなら<strong>1要素</strong>に全粒子を<code>fillRect</code>で描くだけで、リフローもDOMミューテーションも起きず60fpsを保ちやすい。最重要の実務ポイントは置き方で、祝いは画面全体に降らせたいので<strong>全画面固定オーバーレイ</strong>にし、必ず<code>pointer-events:none</code>を付ける（忘れるとページ全体がクリック不能になる最頻出事故）。canvas内部解像度は<code>devicePixelRatio</code>を掛けないとRetinaでぼやける。祝い終わったら要素をDOMから外してGPUメモリを解放する。</p>\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'><rect x='0' y='0' width='600' height='210' fill='#f3f8ff'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1f6feb'>粒子の物理：velocity → gravity → drag → life</text><circle cx='90' cy='120' r='6' fill='#1f6feb'/><text x='90' y='150' text-anchor='middle' font-size='10.5' fill='#333'>生成（原点）</text><text x='90' y='166' text-anchor='middle' font-size='9.5' fill='#777'>angle,speed→vx,vy</text><path d='M96 116 Q210 40 320 110' stroke='#1f6feb' stroke-width='2' fill='none' marker-end='url(#ah)'/><defs><marker id='ah' markerWidth='9' markerHeight='9' refX='6' refY='3' orient='auto'><path d='M0,0 L6,3 L0,6 Z' fill='#1f6feb'/></marker></defs><text x='210' y='60' text-anchor='middle' font-size='10.5' fill='#1f6feb'>vx*=drag(0.94) / vy+=gravity(0.35)</text><path d='M320 110 Q420 150 520 190' stroke='#74a8ff' stroke-width='2' fill='none'/><text x='470' y='150' font-size='10.5' fill='#5a5a60'>life 1→0 で alpha 減衰</text><rect x='300' y='96' width='16' height='22' rx='2' fill='#ff5d5d' transform='rotate(20 308 107)'/><rect x='360' y='120' width='16' height='22' rx='2' fill='#ffd93d' transform='rotate(-15 368 131)'/><rect x='440' y='150' width='16' height='22' rx='2' fill='#6bcB77' transform='rotate(35 448 161)'/><text x='16' y='198' font-size='10.5' fill='#777'>※ 紙片らしさ＝縦長長方形＋rotation＋wobble＋scaleXの伸縮。粒子数は150〜250で十分華やか。</text></svg><figcaption>図1：初速で飛び散り、重力で落ち、drag で減速、life で自然消滅。全粒子の life が尽きたらループを止める。</figcaption></figure>\n<h4>App Routerでの組み込み（本題の肝）</h4>\n<p>canvas/<code>window</code>/<code>matchMedia</code>/<code>requestAnimationFrame</code>はブラウザAPIなので、撃つコンポーネントは<code>'use client'</code>。ただし<strong>島を最小化</strong>し、ページ本体・データ取得はRSCのまま。決済/登録はServer Actionで行い、<strong>サーバーの成功をクライアントのcanvasへ橋渡し</strong>する。定番は<code>useActionState</code>の戻り値を<code>useEffect</code>で監視して発火する構図だ。</p>\n<pre><code>useEffect(() =&gt; {\n  if (state.ok &amp;&amp; state.ts !== fired.current) {\n    fired.current = state.ts;\n    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) fireConfetti();\n  }\n}, [state]);</code></pre>\n<p>Server Action側は<code>{ ok:true, ts:Date.now() }</code>のように<strong>tsを必ず返す</strong>。同じ<code>ok:true</code>の連続でもuseEffectを再発火させるためだ。<code>redirect()</code>を挟むと同一stateで発火しないので、祝ってから遷移するなら遷移前に撃つか、遷移先でcookieフラッシュして1回だけ撃つ。SSRでcanvasを触らなければhydration mismatchも起きず、JS未ロードでも<code>&lt;form action&gt;</code>の素のPOSTで購入自体は成立する（プログレッシブエンハンスメント）。</p>\n<h4>アクセシビリティ（必須）</h4>\n<p>コンフェッティは動きが激しく、前庭障害等で動きに敏感なユーザーに有害になりうる。<code>canvas-confetti</code>でも「reduced-motionで止まらない」ことが長く課題だったので、<strong>自前なら発火直前に必ず<code>matchMedia('(prefers-reduced-motion: reduce)').matches</code>で全面ゲート</strong>し、trueなら一切出さない。成功の事実は必ず<strong>静的テキスト＋<code>role=\"status\" aria-live=\"polite\"</code></strong>で伝え、canvasは<code>aria-hidden=\"true\"</code>の純装飾に留める。明滅・ストロボは避ける。</p>\n<h4>ひとこと</h4>\n<p>紙吹雪は“撒きすぎると陳腐化する”のが最大の落とし穴。頻度の高いフィードバックはトーストやボタンモーフに任せ、コンフェッティは本当の節目にだけ。自前実装なら挙動を完全制御でき、バンドルも増やさずに済む。</p>",
-      "sources": [
-        {
-          "title": "catdad/canvas-confetti（デファクト・依存ゼロ・6KB）",
-          "url": "https://github.com/catdad/canvas-confetti"
-        },
-        {
-          "title": "canvas-confetti reduced-motion 課題（issue #114）",
-          "url": "https://github.com/catdad/canvas-confetti/issues/114"
-        },
-        {
-          "title": "Accessible Animations in React with prefers-reduced-motion（Josh W. Comeau）",
-          "url": "https://www.joshwcomeau.com/react/prefers-reduced-motion/"
-        },
-        {
-          "title": "MDN: prefers-reduced-motion",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion"
         }
       ]
     }
