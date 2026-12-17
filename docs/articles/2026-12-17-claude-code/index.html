@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.349／350 — MCPイベント購読・組み込み『Claude Platform』・サブエージェント同時実行64へ — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/17の目玉は公式 v2.1.349 と直後の v2.1.350。349 は MCP サーバーのイベント購読（Pro/Max/Ultra のオプトイン・ベータ）と組み込みプラグイン『Claude Platform』（API ドキュメントの対話検索）を追加し、サブエージェント同時実行の既定上限を20→64（4GB以下は32）へ引き上げ、CLAUDE_CODE_WEB_SEARCH_MODEL を新設。350 は続くバグ修正・信頼性改善。国内採用も加速（ゴムマリの伴走支援、第一生命・NEC・SBI・NRI 事例）。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-17-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="v2.1.349／350 — MCPイベント購読・組み込み『Claude Platform』・サブエージェント同時実行64へ — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/17の目玉は公式 v2.1.349 と直後の v2.1.350。349 は MCP サーバーのイベント購読（Pro/Max/Ultra のオプトイン・ベータ）と組み込みプラグイン『Claude Platform』（API ドキュメントの対話検索）を追加し、サブエージェント同時実行の既定上限を20→64（4GB以下は32）へ引き上げ、CLAUDE_CODE_WEB_SEARCH_MODEL を新設。350 は続くバグ修正・信頼性改善。国内採用も加速（ゴムマリの伴走支援、第一生命・NEC・SBI・NRI 事例）。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-17-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>v2.1.349／350 — MCPイベント購読・組み込み『Claude Platform』・サブエージェント同時実行64へ</h1> <p class="lede">JST 12/17の目玉は公式 v2.1.349 と直後の v2.1.350。349 は MCP サーバーのイベント購読（Pro/Max/Ultra のオプトイン・ベータ）と組み込みプラグイン『Claude Platform』（API ドキュメントの対話検索）を追加し、サブエージェント同時実行の既定上限を20→64（4GB以下は32）へ引き上げ、CLAUDE_CODE_WEB_SEARCH_MODEL を新設。350 は続くバグ修正・信頼性改善。国内採用も加速（ゴムマリの伴走支援、第一生命・NEC・SBI・NRI 事例）。</p> <div class="meta"> <span>📅 2026年12月17日</span> <span>⏱ 約3分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>本日（JST 12/17）の目玉は公式 <strong>v2.1.349</strong> と、その直後の <strong>v2.1.350</strong>。349 がまとまった機能強化、350 が後追いの「バグ修正・信頼性改善」という二段構えだ。※版・項目は公式 CHANGELOG と AI Agent News（12/16）の確認値、英語ソースは日本語要約。</p>
+
+<h4 id="sec-1">何が新しいか</h4>
+<p>v2.1.349 の柱は3つ。(1) <strong>MCP サーバーのイベント購読</strong>が Pro/Max/Ultra 向けオプトイン・ベータで追加され、ツール実行中に MCP サーバーや claude.ai コネクタが認証を要求するとサインインを促すようになった。(2) 組み込みプラグイン <strong>「Claude Platform」</strong>で Claude API ドキュメントを対話セッションから検索でき（<code>/plugin</code> で無効化可）、あわせて Web 検索に使うモデルを選ぶ <code>CLAUDE_CODE_WEB_SEARCH_MODEL</code> を新設。(3) <strong>サブエージェント同時実行の既定上限を 20→64</strong>（メモリ 4GB 以下は 32）へ引き上げ、長時間のバックグラウンドコマンドはタイムアウト時に自動で background 化するよう変更。サンドボックスの未許可サイトは即時失敗させ、ターン後に許可可否を尋ねる方式になった。v2.1.350 はこれらに続く小粒のリグレッション/細部修正リリースだ。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='190' fill='#faf5ff' rx='10'></rect>
+  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>v2.1.349：サブエージェント同時実行の既定上限</text>
+  <text x='24' y='62' font-size='10' fill='#334155'>旧（〜2.1.348）</text>
+  <rect x='150' y='50' width='140' height='18' fill='#c4b5fd' rx='4'></rect>
+  <text x='300' y='64' font-size='10' font-weight='bold' fill='#6b21a8'>20</text>
+  <text x='24' y='100' font-size='10' fill='#334155'>新（4GB以下）</text>
+  <rect x='150' y='88' width='224' height='18' fill='#a78bfa' rx='4'></rect>
+  <text x='384' y='102' font-size='10' font-weight='bold' fill='#6b21a8'>32</text>
+  <text x='24' y='138' font-size='10' fill='#334155'>新（既定）</text>
+  <rect x='150' y='126' width='448' height='18' fill='#7c3aed' rx='4'></rect>
+  <text x='586' y='140' text-anchor='end' font-size='10' font-weight='bold' fill='#ffffff'>64</text>
+  <text x='300' y='176' text-anchor='middle' font-size='9' fill='#64748b'>並列探索・横断調査のスループットがそのまま約3倍に</text>
+</svg><figcaption>図1：同時実行の既定が20→64に。メモリ4GB以下の環境のみ32に留まる。</figcaption></figure>
+
+<h4 id="sec-2">実務での使いどころ</h4>
+<p>いちばん効くのは <strong>同時実行64への引き上げ</strong>——探索や横断調査を多数のサブエージェントに撒く運用では、これまで20で頭打ちだった並列度がそのまま3倍になる（4GB 以下機では32に留まる点だけ注意）。<code>CLAUDE_CODE_WEB_SEARCH_MODEL</code> は、重い調査だけ上位モデルに寄せ日常検索は軽量モデルで回す、といったコスト最適化に使える。「Claude Platform」プラグインは API を書く日に常時オンにしておくと、ドキュメントを別タブで引く手間が消える。</p>
+
+<h4 id="sec-3">注意点</h4>
+<p>イベント購読と MCP 認証プロンプトは<strong>対話前提</strong>の挙動なので、headless／スケジュール実行では認証要求で止まりうる——無人運用の MCP 連携は事前にサインイン状態を固めておきたい。未許可サイトの即時失敗も、ネットワークを触る自動化では新たな失敗点になりうる。</p>
+
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>国内の採用も加速している。ゴムマリが開発以外（経理・人事・営業企画など）の業務基盤化を導入～定着まで伴走する支援を 12/13 開始、skillty のまとめでは第一生命（契約者データのサイバー防御に Claude Mythos を使う計画、2027年2月目標）・NEC（システム刷新サービスで工数約70%減）・SBI・NRI の事例が並ぶ（いずれも各社発表・報道ベース）。機能は「64並列」、足元は「無人運用での認証ハンドリング」——この両取りが今日の要点だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://aiagentnews.io/stories/claude-code-v2-1-349-adds-mcp-event-subscriptions-and-a-built-in-claude-platform" target="_blank" rel="noopener noreferrer"> Claude Code v2.1.349 adds MCP event subscriptions and a built-in Claude Platform (AI Agent News) </a> </li><li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://www.excite.co.jp/news/article/Prtimes_2026-12-16-185093-221/" target="_blank" rel="noopener noreferrer"> ゴムマリ「Claude Code 業務活用の伴走支援」提供開始（エキサイト/PR TIMES） </a> </li><li> <a href="https://www.skillty.jp/article/claude-dounyu-jirei" target="_blank" rel="noopener noreferrer"> 日本企業の Claude／Claude Code 導入事例まとめ（skillty） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しいか </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 実務での使いどころ </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 注意点 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-17</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
