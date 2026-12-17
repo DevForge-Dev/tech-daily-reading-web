@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-16T04:40:42.251Z",
+  "generatedAt": "2026-12-17T04:44:58.823Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,106 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-17-claude-code",
+      "date": "2026-12-17",
+      "topic": "Claude Code",
+      "title": "v2.1.349／350 — MCPイベント購読・組み込み『Claude Platform』・サブエージェント同時実行64へ",
+      "lede": "JST 12/17の目玉は公式 v2.1.349 と直後の v2.1.350。349 は MCP サーバーのイベント購読（Pro/Max/Ultra のオプトイン・ベータ）と組み込みプラグイン『Claude Platform』（API ドキュメントの対話検索）を追加し、サブエージェント同時実行の既定上限を20→64（4GB以下は32）へ引き上げ、CLAUDE_CODE_WEB_SEARCH_MODEL を新設。350 は続くバグ修正・信頼性改善。国内採用も加速（ゴムマリの伴走支援、第一生命・NEC・SBI・NRI 事例）。",
+      "articleHtml": "<p>本日（JST 12/17）の目玉は公式 <strong>v2.1.349</strong> と、その直後の <strong>v2.1.350</strong>。349 がまとまった機能強化、350 が後追いの「バグ修正・信頼性改善」という二段構えだ。※版・項目は公式 CHANGELOG と AI Agent News（12/16）の確認値、英語ソースは日本語要約。</p>\n\n<h4>何が新しいか</h4>\n<p>v2.1.349 の柱は3つ。(1) <strong>MCP サーバーのイベント購読</strong>が Pro/Max/Ultra 向けオプトイン・ベータで追加され、ツール実行中に MCP サーバーや claude.ai コネクタが認証を要求するとサインインを促すようになった。(2) 組み込みプラグイン <strong>「Claude Platform」</strong>で Claude API ドキュメントを対話セッションから検索でき（<code>/plugin</code> で無効化可）、あわせて Web 検索に使うモデルを選ぶ <code>CLAUDE_CODE_WEB_SEARCH_MODEL</code> を新設。(3) <strong>サブエージェント同時実行の既定上限を 20→64</strong>（メモリ 4GB 以下は 32）へ引き上げ、長時間のバックグラウンドコマンドはタイムアウト時に自動で background 化するよう変更。サンドボックスの未許可サイトは即時失敗させ、ターン後に許可可否を尋ねる方式になった。v2.1.350 はこれらに続く小粒のリグレッション/細部修正リリースだ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='190' fill='#faf5ff' rx='10'/>\n  <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>v2.1.349：サブエージェント同時実行の既定上限</text>\n  <text x='24' y='62' font-size='10' fill='#334155'>旧（〜2.1.348）</text>\n  <rect x='150' y='50' width='140' height='18' fill='#c4b5fd' rx='4'/>\n  <text x='300' y='64' font-size='10' font-weight='bold' fill='#6b21a8'>20</text>\n  <text x='24' y='100' font-size='10' fill='#334155'>新（4GB以下）</text>\n  <rect x='150' y='88' width='224' height='18' fill='#a78bfa' rx='4'/>\n  <text x='384' y='102' font-size='10' font-weight='bold' fill='#6b21a8'>32</text>\n  <text x='24' y='138' font-size='10' fill='#334155'>新（既定）</text>\n  <rect x='150' y='126' width='448' height='18' fill='#7c3aed' rx='4'/>\n  <text x='586' y='140' text-anchor='end' font-size='10' font-weight='bold' fill='#ffffff'>64</text>\n  <text x='300' y='176' text-anchor='middle' font-size='9' fill='#64748b'>並列探索・横断調査のスループットがそのまま約3倍に</text>\n</svg><figcaption>図1：同時実行の既定が20→64に。メモリ4GB以下の環境のみ32に留まる。</figcaption></figure>\n\n<h4>実務での使いどころ</h4>\n<p>いちばん効くのは <strong>同時実行64への引き上げ</strong>——探索や横断調査を多数のサブエージェントに撒く運用では、これまで20で頭打ちだった並列度がそのまま3倍になる（4GB 以下機では32に留まる点だけ注意）。<code>CLAUDE_CODE_WEB_SEARCH_MODEL</code> は、重い調査だけ上位モデルに寄せ日常検索は軽量モデルで回す、といったコスト最適化に使える。「Claude Platform」プラグインは API を書く日に常時オンにしておくと、ドキュメントを別タブで引く手間が消える。</p>\n\n<h4>注意点</h4>\n<p>イベント購読と MCP 認証プロンプトは<strong>対話前提</strong>の挙動なので、headless／スケジュール実行では認証要求で止まりうる——無人運用の MCP 連携は事前にサインイン状態を固めておきたい。未許可サイトの即時失敗も、ネットワークを触る自動化では新たな失敗点になりうる。</p>\n\n<h4>ひとことまとめ</h4>\n<p>国内の採用も加速している。ゴムマリが開発以外（経理・人事・営業企画など）の業務基盤化を導入～定着まで伴走する支援を 12/13 開始、skillty のまとめでは第一生命（契約者データのサイバー防御に Claude Mythos を使う計画、2027年2月目標）・NEC（システム刷新サービスで工数約70%減）・SBI・NRI の事例が並ぶ（いずれも各社発表・報道ベース）。機能は「64並列」、足元は「無人運用での認証ハンドリング」——この両取りが今日の要点だ。</p>",
+      "sources": [
+        {
+          "title": "Claude Code v2.1.349 adds MCP event subscriptions and a built-in Claude Platform (AI Agent News)",
+          "url": "https://aiagentnews.io/stories/claude-code-v2-1-349-adds-mcp-event-subscriptions-and-a-built-in-claude-platform"
+        },
+        {
+          "title": "Claude Code CHANGELOG（公式）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "ゴムマリ「Claude Code 業務活用の伴走支援」提供開始（エキサイト/PR TIMES）",
+          "url": "https://www.excite.co.jp/news/article/Prtimes_2026-12-16-185093-221/"
+        },
+        {
+          "title": "日本企業の Claude／Claude Code 導入事例まとめ（skillty）",
+          "url": "https://www.skillty.jp/article/claude-dounyu-jirei"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-17-nextjs",
+      "date": "2026-12-17",
+      "topic": "Next.js",
+      "title": "ストーリー型セグメント・プログレスバー — CSS駆動とrAF、2方式の作り分けと落とし穴",
+      "lede": "Instagram/Shorts でおなじみの、上部で現在スライドだけ左→右に満ちて自動送りするプログレスバー。本質は『状態の持ち方』と『タイマーの正確さ・一時停止』で、素朴に作ると定番バグを総なめする。方式A＝CSSアニメ駆動（transform:scaleX＋animationend＋animation-play-state）、方式B＝rAF＋実時刻（累積時間でpause耐性）。App Router では 'use client'＋RSCからprops注入、WCAG 2.2.2 Pause/Stop/Hide への配慮が必須。",
+      "articleHtml": "<p>Instagram／WhatsApp／YouTube Shorts でおなじみの、画面上部で<strong>細いセグメントが現在のスライドだけ左→右に満ち、満ちきると自動で次へ送る</strong>ストーリー型プログレスバー。見た目は単純だが「状態の持ち方」と「タイマーの正確さ・一時停止」が本質で、素朴に作ると定番バグを総なめする。実装は大きく2方式だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='196' fill='#f8fafc' rx='10'/>\n  <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#0f172a'>2方式の作り分け</text>\n  <line x1='16' y1='36' x2='584' y2='36' stroke='#cbd5e1'/>\n  <text x='22' y='52' font-size='9' font-weight='bold' fill='#334155'>観点</text>\n  <text x='215' y='52' font-size='9' font-weight='bold' fill='#1d4ed8'>方式A：CSS駆動</text>\n  <text x='410' y='52' font-size='9' font-weight='bold' fill='#b45309'>方式B：rAF＋実時刻</text>\n  <line x1='16' y1='60' x2='584' y2='60' stroke='#e2e8f0'/>\n  <text x='22' y='80' font-size='8.6' fill='#334155'>送りの基準</text>\n  <text x='215' y='80' font-size='8.6' fill='#334155'>animationend を購読</text>\n  <text x='410' y='80' font-size='8.6' fill='#334155'>Date.now() の経過差分</text>\n  <line x1='16' y1='90' x2='584' y2='90' stroke='#f1f5f9'/>\n  <text x='22' y='110' font-size='8.6' fill='#334155'>満ちる表現</text>\n  <text x='215' y='110' font-size='8.6' fill='#334155'>transform: scaleX</text>\n  <text x='410' y='110' font-size='8.6' fill='#334155'>progress 値を描画</text>\n  <line x1='16' y1='120' x2='584' y2='120' stroke='#f1f5f9'/>\n  <text x='22' y='140' font-size='8.6' fill='#334155'>一時停止</text>\n  <text x='215' y='140' font-size='8.6' fill='#334155'>animation-play-state</text>\n  <text x='410' y='140' font-size='8.6' fill='#334155'>累積時間に足し込む</text>\n  <line x1='16' y1='150' x2='584' y2='150' stroke='#f1f5f9'/>\n  <text x='22' y='170' font-size='8.6' fill='#334155'>向く場面</text>\n  <text x='215' y='170' font-size='8.6' fill='#334155'>定番・最小JSで安定</text>\n  <text x='410' y='170' font-size='8.6' fill='#334155'>可変尺・精密な制御</text>\n</svg><figcaption>図1：まずは方式A、尺が可変だったり厳密同期が要る時だけ方式Bに落とす。</figcaption></figure>\n\n<h4>方式A：CSS アニメーション駆動（第一候補）</h4>\n<p>各セグメントは外枠＋中身の2要素。満ちる表現は <code>width</code> ではなく <strong><code>transform: scaleX(0→1)</code> ＋ <code>transform-origin:left</code></strong> を使う（width はレイアウト/ペイントを毎フレーム起こすが、transform はコンポジタ合成でカクつかない）。自動送りは <code>setTimeout</code> を使わず、<strong>アクティブな fill の <code>animationend</code> を1個だけ購読して次へ</strong>——アニメ時間とタイマーが本質的に同期し「満タンなのにまだ進まない」ズレが消える。一時停止は <code>animation-play-state: paused</code> を立てるだけ。同じスライドを再生し直すには <code>style.animation='none'</code> → <code>void el.offsetWidth</code>（強制リフロー）→ 戻す、の3手順が要る（省くと再生されない古典的な罠）。</p>\n\n<h4>方式B：requestAnimationFrame ＋ 実時刻</h4>\n<p>尺が可変（動画）だったり残り時間を他UIと厳密に同期したい時はこちら。フレーム数でなく<strong>壁時計で経過を測る</strong>のが肝で、<code>elapsed = (Date.now() - start) + accumulated</code> とし、一時停止で経過を <code>accumulated</code> に足し込む「累積時間」方式なら何度止めても累計が壊れない（react-insta-stories の useTimer と同じ設計）。rAF はタブ非アクティブで自然停止するので無駄な進行が出ないが、復帰時に即 resume してユーザーの明示停止を上書きする事故に注意する。</p>\n\n<h4>Next.js（App Router）での組み込み</h4>\n<p>本体は必ず <code>'use client'</code>（タイマー・<code>pointerdown</code>・rAF・<code>visibilitychange</code> は全てクライアント専用）。<strong>スライド配列は RSC で取得して props で注入</strong>し、クライアント島は「動かす」責務だけに絞ると画像最適化やキャッシュの恩恵をそのまま受けられる。初期 <code>currentIndex</code> は決め打ちにして <code>localStorage</code> はレンダー中に読まない（SSR 不一致＝ハイドレーション mismatch を避ける）。URL 付きストーリーなら現在位置を <code>searchParams</code> に載せると共有・リロード耐性が出る。</p>\n\n<h4>アクセシビリティとまとめ</h4>\n<p>自動で動き・自動送りするので <strong>WCAG 2.2.2 Pause, Stop, Hide</strong> に正面から当たる（5秒以上動くなら一時停止手段が必須）。<code>prefers-reduced-motion: reduce</code> では満ちるアニメを即満タン表示に差し替え、既定を手動送りにするか停止トグルを常設する。要は「<strong>CSSで宣言し、animationend で送り、paused で止める</strong>」が基本形、精密制御が要る時だけ rAF＋実時刻に落とす——それだけで定番バグは踏まない。</p>",
+      "sources": [
+        {
+          "title": "react-insta-stories（npm・props一覧）",
+          "url": "https://www.npmjs.com/package/react-insta-stories"
+        },
+        {
+          "title": "Story Progress Bars — HTML/CSS/JS 実装解説（webdevpuneet）",
+          "url": "https://webdevpuneet.com/ui-snippets/story-progress-bars/"
+        },
+        {
+          "title": "W3C WAI: Understanding SC 2.2.2 Pause, Stop, Hide",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide"
+        },
+        {
+          "title": "MDN: Page Visibility API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-17-flutter",
+      "date": "2026-12-17",
+      "topic": "Flutter",
+      "title": "版据え置き中のpin戦略 ＋ 1本のcontrollerで作るstaggered／Commandパターン／描画3大コスト",
+      "lede": "stable 3.50.3（Dart 3.14.3）・beta 3.52.0-0.1.pre が12/12以降不動で据え置き6日目。通常運用は最新patchの3.50.3、安定最優先は3.47.9、先取りはbeta。実装面は今日の技法＝1本のAnimationControllerにInterval(begin,end)を噛ませて複数プロパティを時間差で動かすstaggered animation。あわせてCommandパターン（アクションの実行状態をwidgetに配線）と、描画を重くする3大要因＝saveLayer/Opacity/クリップの回避も整理。",
+      "articleHtml": "<p>stable <code>3.50.3</code>（Dart 3.14.3）・beta <code>3.52.0-0.1.pre</code>（Dart 3.15.0）で版は12/12以降動かず据え置き6日目。今日は「どの版に pin するか」のチャネル戦略の整理が主題だ。通常運用は最新 patch の <strong>3.50.3</strong> を既定に、安定最優先の大規模組織は \"one release behind\" の <strong>3.47.9</strong>（Dart 3.13.7）、先取りは beta <strong>3.52.0-0.1.pre</strong>——いずれも各マイナーの最新 patch を当てるのが前提。なお GitHub の stable CHANGELOG は <code>3.50.1</code> 止まりで、出荷判定は一次情報の <code>releases_macos.json</code> を見て変更点は後追いで確認する運用が続く。</p>\n\n<h4>今日の技法：1本の AnimationController で staggered</h4>\n<p>複数プロパティを時間差で動かす staggered animation は、<strong>controller 1本（value は 0.0→1.0）</strong>に対し各プロパティへ <code>Interval(begin, end, curve:)</code> を噛ませた <code>CurvedAnimation</code> を渡して実現する。<code>Interval(0, 0.1)</code> なら controller が 0→0.1 の区間だけそのアニメが 0→1 に進み、以降は 1 で静止——「いつ動くか」をタイムラインの区間で宣言する発想だ。公式 stagger 例の割り当ては opacity=0〜0.1 / width=0.125〜0.25 / height・padding=0.25〜0.375 / borderRadius=0.375〜0.5 / color=0.5〜0.75 で、最後の25%は全プロパティ静止する。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='210' fill='#eff6ff' rx='10'/>\n  <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>1本のcontrollerを Interval で区間分割（0.0→1.0）</text>\n  <line x1='120' y1='40' x2='120' y2='172' stroke='#bfdbfe'/>\n  <line x1='230' y1='40' x2='230' y2='172' stroke='#bfdbfe'/>\n  <line x1='340' y1='40' x2='340' y2='172' stroke='#bfdbfe'/>\n  <line x1='450' y1='40' x2='450' y2='172' stroke='#bfdbfe'/>\n  <line x1='560' y1='40' x2='560' y2='172' stroke='#bfdbfe'/>\n  <text x='20' y='60' font-size='8.4' fill='#334155'>opacity</text>\n  <rect x='120' y='50' width='44' height='13' fill='#2563eb' rx='3'/>\n  <text x='20' y='86' font-size='8.4' fill='#334155'>width</text>\n  <rect x='175' y='76' width='55' height='13' fill='#3b82f6' rx='3'/>\n  <text x='20' y='112' font-size='8.4' fill='#334155'>height・padding</text>\n  <rect x='230' y='102' width='55' height='13' fill='#60a5fa' rx='3'/>\n  <text x='20' y='138' font-size='8.4' fill='#334155'>borderRadius</text>\n  <rect x='285' y='128' width='55' height='13' fill='#38bdf8' rx='3'/>\n  <text x='20' y='164' font-size='8.4' fill='#334155'>color</text>\n  <rect x='340' y='154' width='110' height='13' fill='#0ea5e9' rx='3'/>\n  <text x='116' y='186' text-anchor='middle' font-size='8' fill='#64748b'>0.0</text>\n  <text x='230' y='186' text-anchor='middle' font-size='8' fill='#64748b'>0.25</text>\n  <text x='340' y='186' text-anchor='middle' font-size='8' fill='#64748b'>0.5</text>\n  <text x='450' y='186' text-anchor='middle' font-size='8' fill='#64748b'>0.75</text>\n  <text x='560' y='186' text-anchor='middle' font-size='8' fill='#64748b'>1.0</text>\n  <text x='300' y='204' text-anchor='middle' font-size='8.6' fill='#1e40af'>最後の25%（0.75→1.0）は全プロパティが静止。gap も overlap も自由</text>\n</svg><figcaption>図1：各プロパティの Interval をタイムライン上に並べた図。区間の外では値は固定される。</figcaption></figure>\n\n<p>区間は gap（隙間）を置くのも overlap させるのも自由で、Tween は double に限らず <code>BorderRadiusTween</code>／<code>ColorTween</code>／<code>EdgeInsetsTween</code> など begin/end が Tween 可能なら何でも載る。配線は Animation 群を <code>AnimatedBuilder</code> で購読し、controller を持つ親が <code>forward().orCancel</code>→<code>reverse().orCancel</code> で駆動する。</p>\n\n<h4>あわせて：Command パターンと描画コスト</h4>\n<p>アーキ回は、ViewModel の各アクションを <strong><code>Command0</code>／<code>Command1</code></strong> でカプセル化する公式パターン。command 自身が <code>running</code>／<code>error</code>／<code>completed</code>／<code>result</code> を持ち、<code>execute()</code> は実行中の二重起動を弾いて前後で notify、UI は ViewModel でなく <strong>command を <code>ListenableBuilder</code> で購読</strong>する——SnackBar のような一回きり副作用の再発火も <code>clearResult()</code> で制御できる。パフォ回は描画を重くする3大要因＝<strong><code>saveLayer()</code>／<code>Opacity</code>／クリップ</strong>で、半透明は Opacity でなく半透明色で直接描く、角丸は ClipRRect でなく widget の <code>borderRadius</code>、アニメ中の opacity は <code>FadeTransition</code> に逃がす、が公式の指針だ。</p>\n\n<h4>ひとことまとめ</h4>\n<p>版が止まっている今は <strong>3.50.3 を既定 pin</strong> に据えるのが素直。実装面では staggered の <code>Interval</code>（時間を区間で割る）・Command（アクションの実行状態を widget に配線）・描画3大コストの回避、どれも<strong>追加パッケージ不要の素の Flutter</strong> で効く——「版は守りに、実装は素の道具で攻める」が今日の落とし所だ。</p>",
+      "sources": [
+        {
+          "title": "Stagger animations（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/ui/animations/staggered-animations"
+        },
+        {
+          "title": "The Command pattern（docs.flutter.dev app-architecture）",
+          "url": "https://docs.flutter.dev/app-architecture/design-patterns/command"
+        },
+        {
+          "title": "Performance best practices（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/perf/best-practices"
+        },
+        {
+          "title": "Flutter releases_macos.json（storage.googleapis.com）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-17-github-trending",
+      "date": "2026-12-17",
+      "topic": "GitHub Trending",
+      "title": "12/17の話題リポジトリ — ブラウザ3Dキャラ統合・ローカル人間声TTS・加速度センサで打鍵復元",
+      "lede": "本日のモメンタム上位3本（humanoit／caramel-2／keytremor）は狙いこそバラバラだが、いずれも『重い/専門的なことを、クラウドや専用アプリに頼らず手元のデバイスだけで完結させる』点で通底する。",
+      "articleHtml": "<p>本日のモメンタム上位3本は、<strong>ブラウザ3Dキャラ統合・ローカル人間声TTS・端末センサからの打鍵復元</strong>と狙いはバラバラだが、いずれも「重い／専門的なことを、クラウドや専用アプリに頼らず<strong>手元のデバイスだけで完結</strong>させる」点で通底する。各リポジトリを「解決したい課題」と「提供する機能」で読む。※スター/増加は GitHub Search/Repos API 実測の概算、当日単独増加値が取れないため平均★/日で代替。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='0' y='0' width='600' height='196' fill='#f0fdf4' rx='10'/>\n  <text x='300' y='24' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text>\n  <line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'/>\n  <text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text>\n  <text x='210' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text>\n  <text x='410' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text>\n  <line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'/>\n  <text x='20' y='84' font-size='8.6' fill='#0f172a'>azakhary/humanoit</text>\n  <text x='20' y='97' font-size='7.5' fill='#64748b'>JavaScript ⭐約531</text>\n  <text x='210' y='90' font-size='8' fill='#334155'>体型/ヘア/衣服が</text>\n  <text x='210' y='101' font-size='8' fill='#334155'>別アプリに分散</text>\n  <text x='410' y='90' font-size='8' fill='#334155'>ブラウザ1タブに</text>\n  <text x='410' y='101' font-size='8' fill='#334155'>3D制作を統合</text>\n  <line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'/>\n  <text x='20' y='132' font-size='8.6' fill='#0f172a'>naklecha/caramel-2</text>\n  <text x='20' y='145' font-size='7.5' fill='#64748b'>Python ⭐約433</text>\n  <text x='210' y='138' font-size='8' fill='#334155'>人間声TTSがクラウド</text>\n  <text x='210' y='149' font-size='8' fill='#334155'>依存・不自然・高コスト</text>\n  <text x='410' y='138' font-size='8' fill='#334155'>Apple Silicon常駐の</text>\n  <text x='410' y='149' font-size='8' fill='#334155'>1.1Bローカル英語TTS</text>\n  <line x1='16' y1='158' x2='584' y2='158' stroke='#dcfce7'/>\n  <text x='20' y='180' font-size='8.6' fill='#0f172a'>ds-kimi/keytremor</text>\n  <text x='20' y='192' font-size='7.5' fill='#64748b'>Python ⭐約609</text>\n  <text x='210' y='186' font-size='8' fill='#334155'>センサが無許可で読める盲点</text>\n  <text x='410' y='186' font-size='8' fill='#334155'>振動→打鍵復元の実証一式</text>\n</svg><figcaption>図1：切り口は「統合／ローカル化／セキュリティ実証」と違うが、いずれも手元で完結する道具だ。</figcaption></figure>\n\n<h4>azakhary/humanoit（JavaScript・⭐約531）</h4>\n<p><strong>解決したい課題：</strong>3Dキャラ制作では体型・顔の造形、ヘアグルーミング、衣服のパターン縫製がそれぞれ別アプリに分かれ、ファイルを移しながら作業するのが面倒。<strong>提供する機能：</strong>MetaHuman 風の体型/顔コントロール・Ornatrix 風のストランド単位ヘア・Marvelous Designer 風の2Dパターン縫製とドレープを、<strong>ブラウザのタブ1つ</strong>（Three.js 製）に統合。体型変更→衣服の再フィットまでアプリ間移動なしで完結し、GLB/OBJ 書き出しに対応（ローカル実行・Node 22.12+/Chrome・Edge・MIT）。<strong>なぜ急上昇：</strong>12/15公開から2日で⭐約531・fork約85（平均約266★/日）の新星。</p>\n\n<h4>naklecha/caramel-2（Python・⭐約433）</h4>\n<p><strong>解決したい課題：</strong>人間らしい音声合成はクラウド依存・不自然・コスト高になりがち。<strong>提供する機能：</strong><strong>1.1B パラメータで Apple Silicon にオフライン常駐</strong>し、笑い・ためらい・どもりまで含め人間のように話す英語 TTS。男女2ボイスをローカル完結で動かせ、Hugging Face 配布・商用含め無料（Apache-2.0）。導入は Claude Code/Codex/Cursor に貼るプロンプトでエージェントに任せられる導線付き。<strong>なぜ急上昇：</strong>12/16公開からわずか1日で⭐約433（平均約433★/日）の本日最速級、SOTA 狙いの触りやすさが刺さった。</p>\n\n<h4>ds-kimi/keytremor（Python・⭐約609）</h4>\n<p><strong>解決したい課題：</strong>macOS 26/27 では任意アプリが許可もインジケータもなくモーションセンサを毎秒800回読め、これがプライバシー上の盲点になりうる。<strong>提供する機能：</strong>内蔵の加速度センサ/ジャイロの<strong>振動だけから打鍵文字を復元</strong>するサイドチャネル攻撃の実証＋ブラウザ実演ゲーム＋評価コード＋防御策一式。各キーの筐体上の位置で振動が異なる点を小型 NN で学習し、未学習のタイピングでも打鍵タイミング既知で87.9%復元（タイミングも HIDIdleTime で無許可取得）、マイク/カメラ/キーロガー不要と示す（MIT・macOS 26/27 対象の注意喚起あり）。<strong>なぜ急上昇：</strong>12/14公開から3日で⭐約609・fork約54。セキュリティ/プライバシー研究として注目。</p>\n\n<h4>まとめ：自分が試すなら</h4>\n<p>いちばん無害に遊べるのは <strong>humanoit</strong>——ブラウザだけで3Dキャラを一気通貫に作れて当たりが早い。<strong>caramel-2</strong> はローカル TTS をエージェント任せで立てられるので、オフライン音声の実験台に良い。<strong>keytremor</strong> は動かすより「<strong>無許可で読めるセンサが何を漏らすか</strong>」を学ぶ読み物として押さえ、手元の端末のセンサ権限を見直すきっかけにしたい。</p>",
+      "sources": [
+        {
+          "title": "azakhary/humanoit",
+          "url": "https://github.com/azakhary/humanoit"
+        },
+        {
+          "title": "naklecha/caramel-2",
+          "url": "https://github.com/naklecha/caramel-2"
+        },
+        {
+          "title": "ds-kimi/keytremor",
+          "url": "https://github.com/ds-kimi/keytremor"
+        }
+      ]
+    },
     {
       "date": "2026-12-16",
       "topic": "Claude Code",
@@ -2069,106 +2169,6 @@
         {
           "title": "Claude Code changelog",
           "url": "https://code.claude.com/docs/en/changelog"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-04-nextjs",
-      "date": "2026-09-04",
-      "topic": "Next.js",
-      "title": "Vaul（ドロワー/ボトムシート）を App Router で — iOS級のドラッグ体験と『Vaul実質メンテ停止→shadcnはBase UIへ』の現況",
-      "lede": "モバイルの“掴んで動かすシート”を自前で作ると地雷だらけ（60fps維持・スクロール競合・キーボード追従・a11y）。VaulはRadix Dialog上にiOS由来のイージングで組み、ドラッグで閉じる・スナップ・背景スケールを最初から備える。2026年の要点は現況——Vaulは1.1.2で実質メンテ停止、shadcn/uiはDrawerの依存をBase UIへ移行した。新規はどちらを選ぶかの判断が要る。",
-      "articleHtml": "<p>Apple Maps のボトムシートのような“掴んで動かせるシート”をWebで再現する定番が <b>Vaul</b>（Sonner作者 Emil Kowalski 製）。<code>shadcn/ui</code> の <code>Drawer</code> の実装母体としても広く使われ、週数百万DL規模だ。自前実装は<b>スクロールとドラッグの競合・慣性・マルチタッチ・仮想キーボード追従・a11y</b>と地雷だらけで、そこをiOS由来の作法でまとめてあるのが価値。</p><h4>仕組み（要点）</h4><p>土台は <b>Radix Dialog</b>で、フォーカストラップ・Escで閉じる・ARIA・bodyスクロールロックといったa11y配線を継承する。ドラッグは再レンダーを避けるため <b>対象要素の <code>style.transform</code> を命令的に直接更新</b>（当初のCSS変数方式は子要素が増えると全子孫のstyle再計算で重くなった）。速度が閾値を超えたら閉じる“慣性”、上端での“ダンピング”、中身が最上部の時だけ引ける <code>shouldDrag</code>、そして仮想キーボードは <b>Visual Viewport API</b> でドロワー高さを追従させる。iOS由来のカーブ <code>cubic-bezier(0.32,0.72,0,1)</code> と 500ms で“あの感触”を模す。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='210' rx='8' fill='#f5f8ff'/><text x='16' y='26' font-size='14' font-weight='700' fill='#1f6feb'>2026の現況: Vaul → Base UI</text><rect x='16' y='40' width='275' height='150' rx='6' fill='#ffffff' stroke='#1f6feb'/><text x='28' y='62' font-size='12' font-weight='700' fill='#1f6feb'>Vaul（1.1.2 / 実質メンテ停止）</text><text x='28' y='86' font-size='11' fill='#24292f'>Radix Dialog 継承・機能は一通り揃う</text><text x='28' y='106' font-size='11' fill='#24292f'>direction=\"bottom\" / \"top\"</text><text x='28' y='126' font-size='11' fill='#24292f'>npm install vaul</text><text x='28' y='150' font-size='11' fill='#24292f'>既存で安定なら急ぎ剥がさなくてよい</text><text x='28' y='172' font-size='11' fill='#24292f'>ポート vaul-base(1.0.0) も存在</text><rect x='309' y='40' width='275' height='150' rx='6' fill='#ffffff' stroke='#8957e5'/><text x='321' y='62' font-size='12' font-weight='700' fill='#6e40c9'>shadcn Drawer（Base UI版）</text><text x='321' y='86' font-size='11' fill='#24292f'>@base-ui-components/react の Dialog</text><text x='321' y='106' font-size='11' fill='#24292f'>swipeDirection=\"down\" / \"up\"</text><text x='321' y='126' font-size='11' fill='#24292f'>left/right はそのまま</text><text x='321' y='150' font-size='11' fill='#24292f'>長期メンテ重視の新規はこちら推奨</text><text x='321' y='172' font-size='11' fill='#24292f'>体験（スナップ/背景スケール）は同等</text></svg><figcaption>図1：API差分と選び方（direction→swipeDirection、依存の置換）。</figcaption></figure><h4>App Router での組み込み</h4><p><code>'use client'</code> 必須の完全クライアント部品なので、<b>ドロワーの島だけClient Componentに隔離</b>し、ページ本体・データ取得はRSCのまま。中身はRSCで生成してpropsで渡す。閉じた初期状態はサーバー/クライアントで一致するので <b>hydration mismatchは起きない</b>。フォームは <code>&lt;form action={serverAction}&gt;</code> をドロワー内に置けてServer Actionsと素直に噛む。背景スケールを使うならルート直下ラッパに <code>vaul-drawer-wrapper</code> 属性を付ける。<b>a11yでは <code>Drawer.Title</code> が事実上必須</b>（無いと警告＝SRにダイアログ名が伝わらない。見せたくなければ <code>sr-only</code>）。</p><h4>注意点・自分が試すなら</h4><p>最大の判断は <b>VaulのままかBase UI版か</b>。既存プロジェクトでVaulが安定動作なら1.1.2で機能は揃っており急いで剥がす必要はない。<b>新規で長期メンテ重視ならBase UI版Drawer</b>が今の推奨線で、移行は <code>direction</code>→<code>swipeDirection</code> と依存パッケージの置換が中心。落とし穴は中身スクロールとの競合（<code>handleOnly</code> でハンドル限定にすると誤操作減）、iOS PWA standalone でのポインタ分離不具合報告、背景スケールの <code>vaul-drawer-wrapper</code> 付け忘れ。</p><p><b>まとめ：</b>“iOS級のシート”は自作せずVaul/Base UIに任せる。新規は<b>Base UI版Drawer</b>を基本線に、a11yの <code>Title</code> だけは必ず入れる。</p>",
-      "sources": [
-        {
-          "title": "Vaul 公式（Emil Kowalski）",
-          "url": "https://vaul.emilkowal.ski/"
-        },
-        {
-          "title": "Building a drawer component（仕組み一次資料）",
-          "url": "https://emilkowal.ski/ui/building-a-drawer-component"
-        },
-        {
-          "title": "shadcn/ui Drawer（Base UI版）",
-          "url": "https://ui.shadcn.com/docs/components/base/drawer"
-        },
-        {
-          "title": "『Vaul is unmaintained』discussion",
-          "url": "https://github.com/shadcn-ui/ui/discussions/8982"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-04-flutter",
-      "date": "2026-09-04",
-      "topic": "Flutter",
-      "title": "Flutter 3.47.1 / Dart 3.13.1 — webOS(スマートTV)公式SDKへ、ImpellerのAndroid移行完遂とWasmをWeb既定へ",
-      "lede": "現行安定版は Flutter 3.47.1 / Dart 3.13.1（年4回=2/5/8/11月）。2026ロードマップはプラットフォーム拡張が目玉で、GoogleがLGと協業しwebOS(スマートTV)向け公式SDKをH1目標。描画はImpellerのAndroid移行完遂、WebはWebAssemblyを既定コンパイルターゲットへ。状態管理は新規=Riverpod 3.3系、監査/大規模=Bloc 9.0という基本線。",
-      "articleHtml": "<p>この回のFlutterは“到達点の移行が仕上げに入る”話が中心だ。現行安定版は <b>Flutter 3.47.1 / Dart 3.13.1</b>、次の機能リリースは <b>2026年11月</b>（年4回サイクル）。2026ロードマップの4本柱は Performance(Impeller)・Tooling/DX・Web/Accessibility・Stability に AI を加えた構成で、地味だが土台の総取り替えが進む。</p><h4>何が新しい/重要か</h4><p>プラットフォーム面の目玉は <b>webOS(スマートTV)向け公式Flutter SDK</b>。GoogleがLGと協業し <b>2026年前半（H1）リリース目標</b>で、モバイル/デスクトップ/Webに続く新ターゲットになる。描画は <b>Impeller の Android 移行完遂</b>をコミット（既存の shader を build時にオフラインコンパイルして pipeline state を事前構築し、runtimeのshader compilation jankを排除）。独立ベンチでは複雑シーンの <b>raster時間を約50%短縮</b>、Skia比 <b>約100MB少ないメモリ</b>で、mid-range Android でも複雑アニメを 120fps 維持と報告される。Webは <b>WebAssembly を既定コンパイルターゲット</b>へ（現状 <code>--wasm</code> フラグ必須、描画は最大2倍高速）。3.38 での WasmGC 統合ではベンチで <b>読込時間を最大約40%短縮</b>。iOSプラグインは <b>Swift Package Manager が既定</b>へ移りつつある。</p><figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='200' rx='8' fill='#f2f9ff'/><text x='16' y='26' font-size='14' font-weight='700' fill='#0277bd'>2026 ロードマップ 4本柱 ＋ 数値</text><rect x='16' y='40' width='140' height='142' rx='6' fill='#ffffff' stroke='#56c5f5'/><text x='26' y='62' font-size='12' font-weight='700' fill='#0277bd'>Performance</text><text x='26' y='84' font-size='10.5' fill='#24292f'>Impeller Android</text><text x='26' y='100' font-size='10.5' fill='#24292f'>移行完遂</text><text x='26' y='122' font-size='10.5' fill='#24292f'>raster 約-50%</text><text x='26' y='140' font-size='10.5' fill='#24292f'>メモリ 約-100MB</text><text x='26' y='160' font-size='10.5' fill='#24292f'>120fps 維持</text><rect x='162' y='40' width='140' height='142' rx='6' fill='#ffffff' stroke='#56c5f5'/><text x='172' y='62' font-size='12' font-weight='700' fill='#0277bd'>Web / A11y</text><text x='172' y='84' font-size='10.5' fill='#24292f'>Wasm を既定へ</text><text x='172' y='100' font-size='10.5' fill='#24292f'>描画 最大2倍</text><text x='172' y='122' font-size='10.5' fill='#24292f'>WasmGC 統合</text><text x='172' y='140' font-size='10.5' fill='#24292f'>読込 最大 約-40%</text><rect x='308' y='40' width='140' height='142' rx='6' fill='#ffffff' stroke='#56c5f5'/><text x='318' y='62' font-size='12' font-weight='700' fill='#0277bd'>Tooling / DX</text><text x='318' y='84' font-size='10.5' fill='#24292f'>iOS: SPM 既定へ</text><text x='318' y='104' font-size='10.5' fill='#24292f'>Dart/Flutter</text><text x='318' y='120' font-size='10.5' fill='#24292f'>MCP Server</text><text x='318' y='142' font-size='10.5' fill='#24292f'>GenUI SDK alpha</text><rect x='454' y='40' width='130' height='142' rx='6' fill='#ffffff' stroke='#56c5f5'/><text x='464' y='62' font-size='12' font-weight='700' fill='#0277bd'>Platform</text><text x='464' y='84' font-size='10.5' fill='#24292f'>webOS 公式SDK</text><text x='464' y='104' font-size='10.5' fill='#24292f'>(LGと協業/H1)</text><text x='464' y='126' font-size='10.5' fill='#24292f'>スマートTVへ</text></svg><figcaption>図1：4本柱の要点と主な数値（raster約-50% / 読込約-40% など）。</figcaption></figure><h4>アーキテクチャ/状態管理の基本線</h4><p>公式推奨は <b>MVVM × Feature-First</b>（機能ごとに Views／ViewModels／Repositories／Services の4層）。Riverpod と組むと <code>AsyncNotifier</code>／<code>NotifierProvider</code> で API・stream・loading/error を first-class に扱え、最小boilerplateでViewModelを書ける。選定は「新規＝<b>Riverpod 3.3系</b>（唯一のFlutter Favorite汎用状態管理・compile-time safety・大規模は @riverpod codegen 推奨）」「監査証跡が要る規制業界（fintech/healthcare）＝<b>Bloc 9.0</b>（event→state を厳格分離しaudit trail生成）」が基本線。パフォーマンスは“性能問題の約80%が不要なwidget rebuild”で、<code>const</code> 徹底・build分割・<code>select</code>/<code>buildWhen</code> で局所再描画。計測は必ず profile モードで DevTools（16ms=60fps／11ms=90fps）。</p><h4>注意点・自分が試すなら</h4><p>webOSは<b>まだ目標段階</b>なので本番採用は様子見。Impeller/Wasm はいずれも“既定化へ”の途上で、Webの <code>--wasm</code> は当面フラグ運用と割り切る。まず既存アプリを profile モードで測り、rebuild削減（<code>const</code>・<code>select</code>）から着手するのが費用対効果が高い。</p><p><b>まとめ：</b>描画（Impeller）とWeb（Wasm）の“既定化”が仕上げに入り、新ターゲットのwebOSが加わる。土台の移行期こそ、計測とrebuild削減の基本を固めておきたい。</p>",
-      "sources": [
-        {
-          "title": "Flutter & Dart's 2026 roadmap",
-          "url": "https://flutter.dev/blog/flutter-darts-2026-roadmap"
-        },
-        {
-          "title": "Flutter release notes",
-          "url": "https://docs.flutter.dev/release/release-notes"
-        },
-        {
-          "title": "Impeller rendering engine",
-          "url": "https://docs.flutter.dev/perf/impeller"
-        },
-        {
-          "title": "Best Flutter State Management 2026",
-          "url": "https://foresightmobile.com/blog/best-flutter-state-management"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-04-github-trending",
-      "date": "2026-09-04",
-      "topic": "GitHub Trending",
-      "title": "9/4の話題リポジトリ — 束ねる推論サーバ・自作できるメタスキル・従量課金エンジン",
-      "lede": "AIスキル一色の上位で、勢いの出た3本は毛色が違う。superlinked/sie（複数モデル＋ベクトル検索を1つの推論サーバに）、coreyhaines31/makerskills（スキルを自作するメタスキル束・増加率約80%）、flexprice/flexprice（Go製の従量課金エンジン）。“基盤を自前で持つ”方向で共通し、AIと非AIの多様性が同居した日。",
-      "articleHtml": "<p>本日の急上昇3本を貫くのは「<b>基盤を自前で持つ</b>」だ。モデル推論を1台に束ねる基盤、スキル自体を増やすメタスキル、そして課金の土台——上流の推論から下流のマネタイズまで、セルフホスト可能な“土台”系が同日に伸びた。データ源は当日の増加スターを実測する GitTrend で、率を主軸に評価している。</p><figure class='fig'><svg viewBox='0 0 620 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='10' y='8' width='150' height='26' fill='#eafaf0' stroke='#cfe9d6'/><rect x='160' y='8' width='225' height='26' fill='#eafaf0' stroke='#cfe9d6'/><rect x='385' y='8' width='225' height='26' fill='#eafaf0' stroke='#cfe9d6'/><text x='20' y='26' font-size='12' font-weight='700' fill='#1a7f37'>リポジトリ</text><text x='170' y='26' font-size='12' font-weight='700' fill='#1a7f37'>解決したい課題</text><text x='395' y='26' font-size='12' font-weight='700' fill='#1a7f37'>提供する機能</text><rect x='10' y='34' width='150' height='62' fill='#ffffff' stroke='#cfe9d6'/><rect x='160' y='34' width='225' height='62' fill='#f7fdf9' stroke='#cfe9d6'/><rect x='385' y='34' width='225' height='62' fill='#ffffff' stroke='#cfe9d6'/><text x='20' y='58' font-size='11' font-weight='700' fill='#24292f'>superlinked/sie</text><text x='20' y='76' font-size='10' fill='#57606a'>Python ⭐約3.1k +1.0k</text><text x='170' y='56' font-size='10.5' fill='#333'>モデル基盤を自前で束ねたい</text><text x='170' y='72' font-size='10.5' fill='#333'>（検索/RAGが分散）</text><text x='395' y='56' font-size='10.5' fill='#333'>複数モデル＋ベクトル検索/RAGを</text><text x='395' y='72' font-size='10.5' fill='#333'>1つの本番推論サーバに統合</text><rect x='10' y='96' width='150' height='62' fill='#ffffff' stroke='#cfe9d6'/><rect x='160' y='96' width='225' height='62' fill='#f7fdf9' stroke='#cfe9d6'/><rect x='385' y='96' width='225' height='62' fill='#ffffff' stroke='#cfe9d6'/><text x='20' y='120' font-size='11' font-weight='700' fill='#24292f'>makerskills</text><text x='20' y='138' font-size='10' fill='#57606a'>⭐約757 +602 (約80%)</text><text x='170' y='118' font-size='10.5' fill='#333'>個人運営の意思決定/リサーチを</text><text x='170' y='134' font-size='10.5' fill='#333'>回すスキルが足りない</text><text x='395' y='118' font-size='10.5' fill='#333'>セカンドブレイン等のスキル群＋</text><text x='395' y='134' font-size='10.5' fill='#333'>スキルを自作するメタスキル</text><rect x='10' y='158' width='150' height='64' fill='#ffffff' stroke='#cfe9d6'/><rect x='160' y='158' width='225' height='64' fill='#f7fdf9' stroke='#cfe9d6'/><rect x='385' y='158' width='225' height='64' fill='#ffffff' stroke='#cfe9d6'/><text x='20' y='182' font-size='11' font-weight='700' fill='#24292f'>flexprice</text><text x='20' y='200' font-size='10' fill='#57606a'>Go ⭐約4.7k +674</text><text x='170' y='180' font-size='10.5' fill='#333'>使った分だけ課金する仕組みを</text><text x='170' y='196' font-size='10.5' fill='#333'>自前で作るのは重い</text><text x='395' y='180' font-size='10.5' fill='#333'>従量課金・使用量メータリング＋</text><text x='395' y='196' font-size='10.5' fill='#333'>クレジット/機能制御をノーコードUIで</text></svg><figcaption>図1：本日3本の「解決したい課題」と「提供する機能」。</figcaption></figure><h4>superlinked/sie（Python・⭐約3.1k／本日+1.0k・増加率約32%）</h4><p><b>解決したい課題：</b>エージェントが必要とするモデルやベクトル検索・RAGが別々に散らばり、自前で“モデル基盤”を持つのが難しい。<b>提供する機能：</b>複数モデルとベクトル検索・RAG・セマンティック検索を <b>1つの推論サーバ＆本番クラスタに束ねる</b>オープンソース。自前でAIインフラを持ちたい層に刺さり、既出を除く新星で最大級の実増加（+1.0k）を記録した。</p><h4>coreyhaines31/makerskills（⭐約757／本日+602・増加率約80%）</h4><p><b>解決したい課題：</b>個人オペレーターの意思決定・リサーチ・セカンドブレイン・コンテンツ運用を回す“型”が足りない。<b>提供する機能：</b>それらをこなす <b>AIエージェント・スキル束</b>（Claude Code/Codex/Cursor対応）で、<b>スキルを自作するためのメタスキルを同梱</b>する点が特徴。増加率約80%と本日最速級で、“自分でスキルを増やす”設計が個人開発者の関心を集めた。</p><h4>flexprice/flexprice（Go・⭐約4.7k／本日+674）</h4><p><b>解決したい課題：</b>従量課金（使った分だけ）を自前実装するとメータリングやクレジット管理が重い。<b>提供する機能：</b>リアルタイム使用量計測・クレジット/トップアップ・機能アクセス制御を <b>ノーコードUI付き</b>で提供し、クラウドでもセルフホストでも動く <b>開発者向け課金エンジン</b>。AI/スキルが席巻する上位で、Go製・非AIという明確な多様性枠として安定的に急伸した。</p><h4>まとめ：自分が試すなら</h4><p>最短で効くのは <b>flexprice</b>——自作サービスにUsage-based課金を入れるならメータリング基盤として評価する価値がある。<b>sie</b> はモデル基盤を1台に束ねる思想を、小さなRAG用途で試して肌感を掴みたい。<b>makerskills</b> は“メタスキルでスキルを増やす”という自分の日次運用にも通じる発想なので、構成を眺めておく。いずれも公開直後は情報が薄く、ライセンス・成熟度は各リポで要確認だ。</p>",
-      "sources": [
-        {
-          "title": "superlinked/sie",
-          "url": "https://github.com/superlinked/sie"
-        },
-        {
-          "title": "coreyhaines31/makerskills",
-          "url": "https://github.com/coreyhaines31/makerskills"
-        },
-        {
-          "title": "flexprice/flexprice",
-          "url": "https://github.com/flexprice/flexprice"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-03-claude-code",
-      "date": "2026-09-03",
-      "topic": "Claude Code",
-      "title": "Fable 5.1が既定に（1Mコンテキスト）＋自動モードにContainment Escape、旧macOS起動不能も修正（v2.1.257/258）",
-      "lede": "派手な新機能よりも「賢さ・安全・安定」を一段ずつ底上げした数日。Fable 5.1が既定Fableモデルになり1Mトークン文脈へ拡張、自動モードはクラウド資格情報の取得やテナント越境を既定で自動承認しなくなった。macOS 12の起動不能リグレッションとスケジュール実行の権限再送エラーも解消。折しもMicrosoft Researchの査読論文はClaude Code採用でマージPRが約24%増と報告している。",
-      "articleHtml": "<p>この数日のClaude Codeは、モデルの賢さ・エージェント運用の安全境界・地味だが効く安定化が同時に進んだ。単発の目玉ではなく、日々の運用が静かに軽く・堅くなるタイプの更新だ。</p><h4>何が新しいか</h4><p>v2.1.257で <b>Claude Fable 5.1（claude-fable-5-1）が既定のFableモデル</b>に昇格した。1Mトークンの文脈に対応し、価格は入出力$10/$50 per Mtok、<b>キャッシュ読み出しは$0.25/Mtok</b>と安い。大きなリポジトリを丸ごと文脈に載せる運用でも、キャッシュを効かせればコストを抑えやすい。あわせて <code>timeFormat</code>/<code>timeZone</code> 設定が追加され、ターン終了時の時計やトランスクリプトのタイムスタンプを12/24時間制・UTC・任意のstrftimeパターンで表示できる。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='210' fill='#f6f8fa' rx='8'/><text x='16' y='28' font-size='14' font-weight='700' fill='#1a7f37'>v2.1.257 / v2.1.258 の要点</text><rect x='16' y='44' width='270' height='150' rx='6' fill='#ffffff' stroke='#3fb950'/><text x='30' y='66' font-size='12' font-weight='700' fill='#1a7f37'>v2.1.257</text><text x='30' y='90' font-size='11' fill='#24292f'>Fable 5.1 が既定（1Mコンテキスト）</text><text x='30' y='110' font-size='11' fill='#24292f'>キャッシュ読み $0.25/Mtok</text><text x='30' y='130' font-size='11' fill='#24292f'>timeFormat / timeZone 追加</text><text x='30' y='150' font-size='11' fill='#24292f'>Containment Escape ルール</text><text x='30' y='170' font-size='11' fill='#24292f'>SUBAGENT_MODEL_FORCE</text><rect x='314' y='44' width='270' height='150' rx='6' fill='#ffffff' stroke='#1a7f37'/><text x='328' y='66' font-size='12' font-weight='700' fill='#1a7f37'>v2.1.258（安定化）</text><text x='328' y='90' font-size='11' fill='#24292f'>macOS 12 起動不能を修正</text><text x='328' y='110' font-size='11' fill='#24292f'>（2.1.255 由来のリグレッション）</text><text x='328' y='134' font-size='11' fill='#24292f'>権限再送→リモート/スケジュール</text><text x='328' y='152' font-size='11' fill='#24292f'>実行失敗を解消</text></svg><figcaption>図1：直近リリースの要点（機能追加と安定化の二段構え）</figcaption></figure><h4>安全境界が既定で厳しくなった</h4><p>自動モードに <b>Containment Escape（封じ込め回避）ルール</b>が新設された。クラウドのメタデータ資格情報の取得、egress回避、クロステナントへの到達といった操作は、<b>環境側が『想定内』と明示しない限り自動承認されない</b>。CI/クラウド上でエージェントを回すときの事故を構造的に防ぐ変更だ。加えて <code>CLAUDE_CODE_SUBAGENT_MODEL_FORCE</code> で、全サブエージェントに主モデル（または指定モデル）を強制適用できるようになり、コスト・挙動のばらつきを抑えられる。</p><h4>実務での使いどころ・注意点</h4><p>自動化パイプラインを組んでいるなら、まず v2.1.258 まで上げて権限再送のスケジュール実行バグを回避したい。クラウド実行では『想定内』の明示（許可すべき操作の宣言）を先に設計しておかないと、Containment Escapeで意図した処理まで止まる可能性がある。Microsoft Researchの査読論文（4か月観測でマージPR約24%増）や『最も愛される46%』調査は導入の後押しになるが、記事群が口を揃えて指摘するのは<b>トークン支出の予算ガバナンス</b>だ。1M文脈は強力な反面、キャッシュ設計を怠るとコストが膨らむ。</p><p><b>まとめ：</b>賢さ（Fable 5.1・1M文脈）と堅さ（安全境界・安定化）が同時に前進。上げるなら258まで、回すなら予算とキャッシュ設計をセットで。</p>",
-      "sources": [
-        {
-          "title": "Claude Code Changelog",
-          "url": "https://code.claude.com/docs/en/changelog"
-        },
-        {
-          "title": "Anthropic Claude Code updates (releasebot)",
-          "url": "https://releasebot.io/updates/anthropic/claude-code"
-        },
-        {
-          "title": "Claude Code release notes (claudelog)",
-          "url": "https://claudelog.com/faqs/claude-code-release-notes/"
-        },
-        {
-          "title": "Microsoft enterprise study — token budget governance",
-          "url": "https://therouter.ai/news/claude-code-microsoft-enterprise-study-token-budget-governance/"
         }
       ]
     }
