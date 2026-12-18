@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Route Segment Config の二層モデル — cacheComponents の有無で使える config が丸ごと入れ替わる — デイリー技術深掘り 読み物</title><meta name="description" content="page/layout/route から定数を export するだけでそのセグメントの静的/動的・キャッシュ・ランタイムを宣言する Route Segment Config。Next.js 16 で cacheComponents フラグを境に『使える config』がまるごと入れ替わり、ネット記事の export const dynamic = 'force-dynamic' が設定次第で正解にも即ビルドエラーにもなる。どちらのモデルにいるかを先に確定させる判断が必須スキルになった。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-18-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Route Segment Config の二層モデル — cacheComponents の有無で使える config が丸ごと入れ替わる — デイリー技術深掘り 読み物"><meta property="og:description" content="page/layout/route から定数を export するだけでそのセグメントの静的/動的・キャッシュ・ランタイムを宣言する Route Segment Config。Next.js 16 で cacheComponents フラグを境に『使える config』がまるごと入れ替わり、ネット記事の export const dynamic = 'force-dynamic' が設定次第で正解にも即ビルドエラーにもなる。どちらのモデルにいるかを先に確定させる判断が必須スキルになった。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-18-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>Route Segment Config の二層モデル — cacheComponents の有無で使える config が丸ごと入れ替わる</h1> <p class="lede">page/layout/route から定数を export するだけでそのセグメントの静的/動的・キャッシュ・ランタイムを宣言する Route Segment Config。Next.js 16 で cacheComponents フラグを境に『使える config』がまるごと入れ替わり、ネット記事の export const dynamic = &#39;force-dynamic&#39; が設定次第で正解にも即ビルドエラーにもなる。どちらのモデルにいるかを先に確定させる判断が必須スキルになった。</p> <div class="meta"> <span>📅 2026年12月18日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="0"><p><code>page.tsx</code>/<code>layout.tsx</code>/<code>route.ts</code> から <code>export const dynamic = ...</code> のように<strong>定数を export するだけ</strong>で、そのセグメント（と配下）の静的/動的レンダリング・キャッシュ・ランタイムを宣言するのが Route Segment Config。App Router 古参の制御面だが、<strong>Next.js 16 でこの面が二層に分裂した</strong>のが今日の注目点だ。※挙動は公式リファレンスと migration ガイドに基づく。</p>
+
+<h4 id="sec-1">何が変わったか — cacheComponents が境界線</h4>
+<p><strong>従来モデル</strong>（<code>cacheComponents</code> 無効）では <code>dynamic</code>/<code>dynamicParams</code>/<code>revalidate</code>/<code>fetchCache</code>/<code>runtime</code>/<code>preferredRegion</code>/<code>maxDuration</code> が全部使える。ところが <strong>Cache Components モデル</strong>（<code>cacheComponents: true</code>）では <code>dynamic</code>/<code>dynamicParams</code>/<code>revalidate</code>/<code>fetchCache</code> が <strong>v16.0.0 で削除され、書くとエラー</strong>になる。代わりに <code>"use cache"</code> ＋ <code>cacheLife</code> ＋ <code>cacheTag</code> と、新 config <code>ensureStatic</code> で制御する（<code>experimental_ppr</code> も削除）。つまり「ネットで見た <code>export const dynamic = 'force-dynamic'</code>」が、プロジェクトの設定次第で<strong>正解にも即ビルドエラーにもなる</strong>。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 212' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='212' fill='#f8fafc' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#0f172a'>同じ config が、モデルで真逆の扱いに</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#cbd5e1'></line>
+  <text x='24' y='54' font-size='9' font-weight='bold' fill='#334155'>config</text>
+  <text x='250' y='54' font-size='9' font-weight='bold' fill='#1d4ed8'>従来（cacheComponents無効）</text>
+  <text x='452' y='54' font-size='9' font-weight='bold' fill='#b45309'>Cache Components</text>
+  <line x1='16' y1='62' x2='584' y2='62' stroke='#e2e8f0'></line>
+  <text x='24' y='82' font-size='8.6' fill='#334155'>dynamic / revalidate</text><text x='250' y='82' font-size='8.6' fill='#16a34a'>使える</text><text x='452' y='82' font-size='8.6' fill='#dc2626'>削除（書くとエラー）</text>
+  <line x1='16' y1='92' x2='584' y2='92' stroke='#f1f5f9'></line>
+  <text x='24' y='112' font-size='8.6' fill='#334155'>fetchCache / dynamicParams</text><text x='250' y='112' font-size='8.6' fill='#16a34a'>使える</text><text x='452' y='112' font-size='8.6' fill='#dc2626'>削除</text>
+  <line x1='16' y1='122' x2='584' y2='122' stroke='#f1f5f9'></line>
+  <text x='24' y='142' font-size='8.6' fill='#334155'>runtime = 'edge'</text><text x='250' y='142' font-size='8.6' fill='#b45309'>非推奨</text><text x='452' y='142' font-size='8.6' fill='#dc2626'>runtime export 自体 NG</text>
+  <line x1='16' y1='152' x2='584' y2='152' stroke='#f1f5f9'></line>
+  <text x='24' y='172' font-size='8.6' fill='#334155'>キャッシュ指定の方法</text><text x='250' y='172' font-size='8.6' fill='#334155'>config で宣言</text><text x='452' y='172' font-size='8.6' fill='#334155'>"use cache"+cacheLife</text>
+  <line x1='16' y1='182' x2='584' y2='182' stroke='#f1f5f9'></line>
+  <text x='24' y='202' font-size='8.6' fill='#334155'>静的維持</text><text x='250' y='202' font-size='8.6' fill='#334155'>dynamic='force-static'</text><text x='452' y='202' font-size='8.6' fill='#334155'>ensureStatic（新）</text>
+</svg><figcaption>図1：コピペ前に next.config.ts の cacheComponents を確認する——これが正誤を分ける。</figcaption></figure>
+
+<h4 id="sec-2">置き換えの指針と落とし穴</h4>
+<p>公式 migration の指針はおおむね「config を directive へ移す」だ。<code>dynamic='force-dynamic'</code> は<strong>削除</strong>（未キャッシュデータと Request-time API は元々リクエスト時に走る）、<code>dynamic='force-static'</code> は削除し該当データを <code>"use cache"</code>＋<code>cacheLife</code> に（必要なら <code>ensureStatic='navigation'</code>）、<code>revalidate</code>（&gt;0）は <code>"use cache"</code>＋<code>cacheLife</code> へ、<code>fetchCache</code> はデータ取得元で <code>"use cache"</code> を使う。最大の落とし穴は<strong>モデルの取り違え</strong>——<code>cacheComponents</code> 有効時に残った <code>dynamic</code>/<code>revalidate</code>/<code>fetchCache</code> export はビルドを即落とす（<code>@next/codemod</code> で機械移行可）。値が静的解析不能（<code>60*10</code> 等）だと無視/エラーになる点も不変だ。</p>
+
+<h4 id="sec-3">ひとことまとめ</h4>
+<p>Next.js 16 の実装者に求められる新スキルは<strong>「自分がどちらのモデルにいるか」をまず確定させてから config を書く</strong>こと。従来モデルは <code>dynamic</code>/<code>revalidate</code>/<code>fetchCache</code> が主役、Cache Components モデルは同じ意思決定を <code>"use cache"</code> の付与位置と <code>&lt;Suspense&gt;</code> 境界の位置で表現する——config から directive へ、が今日の要点だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config" target="_blank" rel="noopener noreferrer"> Route Segment Config（公式リファレンス） </a> </li><li> <a href="https://nextjs.org/docs/app/guides/migrating-to-cache-components" target="_blank" rel="noopener noreferrer"> Migrating to Cache Components（公式） </a> </li><li> <a href="https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents" target="_blank" rel="noopener noreferrer"> cacheComponents フラグ（公式 config リファレンス） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が変わったか — cacheComponents が境界線 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 置き換えの指針と落とし穴 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-18</div> <div>⏱ 読了 約3分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

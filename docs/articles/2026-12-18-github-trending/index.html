@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/18の話題リポジトリ — 声で動くアバター動画基盤・Rust製Blender MCP・実Office入りAIワークスペース — デイリー技術深掘り 読み物</title><meta name="description" content="本日のモメンタム上位3本（Vidu-S3／rust-blender-mcp／MRNote）は、動画生成・3D自動化・ドキュメント統合と狙いはバラバラだが、いずれも『これまで専用ツールや別アプリに分かれていた重い作業を、1つの基盤に束ねて手早く回す』点で通底する。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-18-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/18の話題リポジトリ — 声で動くアバター動画基盤・Rust製Blender MCP・実Office入りAIワークスペース — デイリー技術深掘り 読み物"><meta property="og:description" content="本日のモメンタム上位3本（Vidu-S3／rust-blender-mcp／MRNote）は、動画生成・3D自動化・ドキュメント統合と狙いはバラバラだが、いずれも『これまで専用ツールや別アプリに分かれていた重い作業を、1つの基盤に束ねて手早く回す』点で通底する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-18-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/18の話題リポジトリ — 声で動くアバター動画基盤・Rust製Blender MCP・実Office入りAIワークスペース</h1> <p class="lede">本日のモメンタム上位3本（Vidu-S3／rust-blender-mcp／MRNote）は、動画生成・3D自動化・ドキュメント統合と狙いはバラバラだが、いずれも『これまで専用ツールや別アプリに分かれていた重い作業を、1つの基盤に束ねて手早く回す』点で通底する。</p> <div class="meta"> <span>📅 2026年12月18日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>本日のモメンタム上位3本は<strong>動画基盤モデル・3DエージェントMCP・AIワークスペース</strong>と顔ぶれは多彩だが、いずれも「<strong>これまで専用ツールや別アプリに分かれていた重い作業を、1つの基盤に束ねて手早く回す</strong>」点で通底する。各リポジトリを「解決したい課題」と「提供する機能」で読む。※スター/増加は GitHub Search/Repos API 実測の概算で、当日単独増加値が取れないため公開からの平均★/日で代替。</p>
+
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <rect x='0' y='0' width='600' height='200' fill='#f0fdf4' rx='10'></rect>
+  <text x='300' y='24' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text>
+  <line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'></line>
+  <text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text>
+  <text x='210' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text>
+  <text x='410' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text>
+  <line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'></line>
+  <text x='20' y='84' font-size='8.6' fill='#0f172a'>shengshu-ai/Vidu-S3</text>
+  <text x='20' y='97' font-size='7.5' fill='#64748b'>Python ⭐約1.8k</text>
+  <text x='210' y='84' font-size='8' fill='#334155'>アバター駆動とライブ編集が</text>
+  <text x='210' y='95' font-size='8' fill='#334155'>別々・クラウド頼み</text>
+  <text x='410' y='84' font-size='8' fill='#334155'>Avatar＋Editing を1つの</text>
+  <text x='410' y='95' font-size='8' fill='#334155'>OSS動画基盤モデルに</text>
+  <line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'></line>
+  <text x='20' y='132' font-size='8.6' fill='#0f172a'>EL4CTEO/rust-blender-mcp</text>
+  <text x='20' y='145' font-size='7.5' fill='#64748b'>Rust ⭐約1.6k</text>
+  <text x='210' y='132' font-size='8' fill='#334155'>Python製Blender MCPが</text>
+  <text x='210' y='143' font-size='8' fill='#334155'>遅く壊れやすい</text>
+  <text x='410' y='132' font-size='8' fill='#334155'>Rustで約30倍速・21型付</text>
+  <text x='410' y='143' font-size='8' fill='#334155'>ツール＋トランザクション</text>
+  <line x1='16' y1='158' x2='584' y2='158' stroke='#dcfce7'></line>
+  <text x='20' y='180' font-size='8.6' fill='#0f172a'>mrnote-ai/MRNote</text>
+  <text x='20' y='192' font-size='7.5' fill='#64748b'>TypeScript ⭐約3.4k</text>
+  <text x='210' y='186' font-size='8' fill='#334155'>ノート/図/実Officeがバラバラ</text>
+  <text x='410' y='186' font-size='8' fill='#334155'>1ワークスペースで共同編集</text>
+</svg><figcaption>図1：狙いは「動画／3D／文書」と違うが、いずれも分散した重い作業を一枚に束ねる道具だ。</figcaption></figure>
+
+<h4 id="sec-1">shengshu-ai/Vidu-S3（Python・⭐約1.8k）</h4>
+<p><strong>解決したい課題：</strong>顔写真をしゃべらせるアバター生成と、ライブ映像の着替え・エフェクト編集は、別々のツールやクラウドサービスに分かれていて扱いにくい。<strong>提供する機能：</strong>顔写真1枚を声でしゃべらせ小道具も持たせる <strong>Avatar</strong> と、ライブ映像を参照画像＋テキストで衣装・小物・エフェクトまで変える <strong>Editing</strong> を1つにまとめたオープンソースの動画基盤モデル。Avatar/Editing それぞれに Pro/Mini 2バックボーン＋タスク別リファイナを同梱し、arXiv レポートと Hugging Face/ModelScope 配布あり。<strong>なぜ急上昇：</strong>12/07公開から11日で⭐約1,830（平均約166★/日）の新星。※ライセンスは独自の「Vidu S3 Community Model License」で完全な OSS ではない点に留意。</p>
+
+<h4 id="sec-2">EL4CTEO/rust-blender-mcp（Rust・⭐約1.6k）</h4>
+<p><strong>解決したい課題：</strong>コーディングエージェントから Blender を操る MCP は Python 実装だとツール呼び出しが遅く、失敗時のロールバックも難しい。<strong>提供する機能：</strong>Blender 操作の MCP サーバを <strong>Rust で実装し約30倍高速化</strong>。モデリング/マテリアル/UV/ベイク/アニメ/レンダリング/書き出しの<strong>21の型付きツール</strong>を備え、<code>batch</code> で最大200操作を1往復・all-or-nothing で実行。各変更はトランザクション（1undo・シーン差分の返却・失敗時ロールバック）で、ラベル付き多視点画像でシーンを「見る」機能も持つ。Apache-2.0・crates.io/npm 配布。<strong>なぜ急上昇：</strong>12/03公開から15日で⭐約1,580（平均約105★/日・Trendshift 日次 Rust 4位）。</p>
+
+<h4 id="sec-3">mrnote-ai/MRNote（TypeScript・⭐約3.4k）</h4>
+<p><strong>解決したい課題：</strong>ノート・無限キャンバス・DB と、本物の Office 文書が別アプリに散らばり、横断した編集・共同作業がしにくい。<strong>提供する機能：</strong>ノート/キャンバス/DB に加え<strong>本物の Word/Excel/PowerPoint/PDF を1つの AI ワークスペース</strong>で扱える、Notion＋Miro＋Microsoft Office の代替（セルフホスト可）。同一キャンバスにドキュメント/スライド/表を窓として並べて複数人で同時編集でき、AIアプリ向け MCP と npm 埋め込み SDK（mroffice-embed）も提供。<strong>なぜ急上昇：</strong>12/02公開から16日で⭐約3,426（平均約214★/日）。※AGPL-3.0 のため製品への組み込みは要注意。</p>
+
+<h4 id="sec-4">まとめ：自分が試すなら</h4>
+<p>いちばん手元の開発に効くのは <strong>rust-blender-mcp</strong>——Claude Code 等から Blender をエージェント操作でき、トランザクションで壊れにくい。<strong>MRNote</strong> はセルフホストで「文書も図も1枚で」を体験する台に、<strong>Vidu-S3</strong> はアバター駆動＋ライブ編集を1モデルで試せるが独自ライセンスだけ先に確認したい。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/shengshu-ai/Vidu-S3" target="_blank" rel="noopener noreferrer"> shengshu-ai/Vidu-S3 </a> </li><li> <a href="https://github.com/EL4CTEO/rust-blender-mcp" target="_blank" rel="noopener noreferrer"> EL4CTEO/rust-blender-mcp </a> </li><li> <a href="https://github.com/mrnote-ai/MRNote" target="_blank" rel="noopener noreferrer"> mrnote-ai/MRNote </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> shengshu-ai/Vidu-S3（Python・⭐約1.8k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> EL4CTEO/rust-blender-mcp（Rust・⭐約1.6k） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> mrnote-ai/MRNote（TypeScript・⭐約3.4k） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> まとめ：自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-18</div> <div>⏱ 読了 約4分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
