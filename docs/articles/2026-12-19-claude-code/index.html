@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>v2.1.352 — スタックした複数ブランチを一括レビューする /code-review --stack と、MCPツール「引数1個単位」のdeny/ask — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/19時点の最新は v2.1.352（米国時間12/17）。スタックした複数ブランチをまとめてレビューし指摘をブランチ別に整理する /code-review --stack、MCPツールの引数1個単位に許可/確認ルールを書ける機能、組織が審査済みプラグインへ移行させる pluginRedirects、/diff の複数リポジトリ対応などを追加。改善6・バグ修正73件を同梱し、更新は claude update で取得できる。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-19-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="v2.1.352 — スタックした複数ブランチを一括レビューする /code-review --stack と、MCPツール「引数1個単位」のdeny/ask — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/19時点の最新は v2.1.352（米国時間12/17）。スタックした複数ブランチをまとめてレビューし指摘をブランチ別に整理する /code-review --stack、MCPツールの引数1個単位に許可/確認ルールを書ける機能、組織が審査済みプラグインへ移行させる pluginRedirects、/diff の複数リポジトリ対応などを追加。改善6・バグ修正73件を同梱し、更新は claude update で取得できる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-19-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>v2.1.352 — スタックした複数ブランチを一括レビューする /code-review --stack と、MCPツール「引数1個単位」のdeny/ask</h1> <p class="lede">JST 12/19時点の最新は v2.1.352（米国時間12/17）。スタックした複数ブランチをまとめてレビューし指摘をブランチ別に整理する /code-review --stack、MCPツールの引数1個単位に許可/確認ルールを書ける機能、組織が審査済みプラグインへ移行させる pluginRedirects、/diff の複数リポジトリ対応などを追加。改善6・バグ修正73件を同梱し、更新は claude update で取得できる。</p> <div class="meta"> <span>📅 2026年12月19日</span> <span>⏱ 約3分</span> <span>🔗 出典 2 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>JST 12/19 時点の公式 CHANGELOG 最新は <strong>v2.1.352</strong>（米国時間 12/17 公開）。ここ数日はバグ修正中心の小刻みなリリース（12/16 の v2.1.350/351）が続いていたが、352 で<strong>レビューと権限まわりの実用機能</strong>がまとまって入った。※版・項目は公式リリースノートの確認値。</p> <h4 id="sec-1">何が新しいか</h4> <p>目玉は <code>/code-review --stack</code>。複数のブランチを積み重ねて開発する「スタック」運用で、スタック全体を一括レビューし、指摘を<strong>ブランチ別に整理</strong>してくれる。<code>--comment</code> を付ければ各ブランチの PR にコメントとして自動投稿する。もう一つは MCP の権限制御で、設定ファイルに <strong>ツールの引数1個単位</strong>の deny/ask ルールを書けるようになった（例：<code>mcp__github__create_pull_request(repo:acme*)</code>）。ほかに、組織が利用者を審査済みプラグインへ移行させる managed 設定 <code>pluginRedirects</code>、<code>/diff</code> の複数リポジトリ対応タブ、macOS で特定 localhost ポートへの接続を許可する <code>sandbox.network.allowLocalPorts</code>、Google Cloud 上の Claude での高速モード <code>/fast</code> などを追加。改善6・バグ修正73件を同梱する。</p> <figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'> <rect x='0' y='0' width='600' height='196' fill='#faf5ff' rx='10'></rect> <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>MCPツール権限：「ツール単位」から「引数単位」へ</text> <rect x='26' y='46' width='258' height='128' rx='10' fill='#ffffff' stroke='#d6bcfa'></rect> <text x='155' y='68' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>従来：ツール単位</text> <text x='42' y='94' font-size='9.5' fill='#334155'>allow mcp__github__create_pull_request</text> <text x='42' y='116' font-size='9.5' fill='#dc2626'>→ どのリポジトリでも作成が通る</text> <text x='42' y='146' font-size='8.6' fill='#64748b'>粒度が粗く、絞り込めない</text> <rect x='316' y='46' width='258' height='128' rx='10' fill='#ffffff' stroke='#d6bcfa'></rect> <text x='445' y='68' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>v2.1.352：引数単位</text> <text x='332' y='94' font-size='9.5' fill='#334155'>...create_pull_request(repo:acme*)</text> <text x='332' y='116' font-size='9.5' fill='#16a34a'>→ acme* のみ許可 / 他は ask・deny</text> <text x='332' y='146' font-size='8.6' fill='#64748b'>書き込み系をリポジトリ単位で封じ込め</text> </svg><figcaption>図1：MCPツールの許可を「引数1個単位」で宣言できるようになった。</figcaption></figure> <h4 id="sec-2">実務での使いどころ</h4> <p>スタック運用（1本の大改修を小さなブランチに積む）をしている人は、<code>/code-review --stack --comment</code> を一度回すだけで、各 PR にレビュー指摘が整理されて並ぶ。レビュー往復の手数がまとめて減らせる。MCP の引数単位ルールは、<code>github</code> や社内 MCP に<strong>書き込み系ツール</strong>を開けつつ「本番リポジトリだけは ask」のように、事故を起こしやすい操作だけ確認を挟む設計が書ける。</p> <h4 id="sec-3">注意点</h4> <p>折しも 12/14 には、公開された Vite 開発サーバーの重大脆弱性 <strong>CVE-2026-140097</strong>（CVSS 9.1）を悪用し、<code>~/.claude/.credentials.json</code> など<strong>Claude Code の認証情報を優先的に窃取</strong>する implant が報じられた（The Hacker News）。dev サーバーを外部公開しない、露出時はセッション失効と全シークレットのローテーションを——という基本が改めて重い。引数単位 deny/ask は、万一の侵入時に MCP 経由の書き込み範囲を狭める「保険」としても効く。</p> <h4 id="sec-4">ひとことまとめ</h4> <p>352 は「<strong>スタックを一括で見る</strong>」「<strong>MCPの許可をリポジトリ単位で締める</strong>」という、チーム開発の現実に寄せた一歩。まず <code>claude update</code> で上げて、スタック運用なら --stack を、MCP を開けているなら引数単位ルールの棚卸しを試したい。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html" target="_blank" rel="noopener noreferrer"> Vite の重大脆弱性を悪用しAIツールの認証情報を窃取（The Hacker News） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しいか </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 実務での使いどころ </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 注意点 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-19</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

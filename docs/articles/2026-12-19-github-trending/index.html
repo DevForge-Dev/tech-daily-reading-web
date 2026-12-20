@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/19の話題リポジトリ — x86バイト列まで検証するRustライク言語・$5でモデム/SIM無しLTE・スマホ動画を実寸Blender化 — デイリー技術深掘り 読み物</title><meta name="description" content="本日 GitHub で急伸した3本は、いずれも「低レイヤー × 検証/再現」に振れている。生成コードの正しさを実行バイナリまで保証する言語、専用ハード無しでLTEに繋ぐ無線実装、スマホ動画から実寸の3Dシーンを起こすツール。『どんな課題を解き、何ができるのか』で並べる。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-19-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/19の話題リポジトリ — x86バイト列まで検証するRustライク言語・$5でモデム/SIM無しLTE・スマホ動画を実寸Blender化 — デイリー技術深掘り 読み物"><meta property="og:description" content="本日 GitHub で急伸した3本は、いずれも「低レイヤー × 検証/再現」に振れている。生成コードの正しさを実行バイナリまで保証する言語、専用ハード無しでLTEに繋ぐ無線実装、スマホ動画から実寸の3Dシーンを起こすツール。『どんな課題を解き、何ができるのか』で並べる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-19-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/19の話題リポジトリ — x86バイト列まで検証するRustライク言語・$5でモデム/SIM無しLTE・スマホ動画を実寸Blender化</h1> <p class="lede">本日 GitHub で急伸した3本は、いずれも「低レイヤー × 検証/再現」に振れている。生成コードの正しさを実行バイナリまで保証する言語、専用ハード無しでLTEに繋ぐ無線実装、スマホ動画から実寸の3Dシーンを起こすツール。『どんな課題を解き、何ができるのか』で並べる。</p> <div class="meta"> <span>📅 2026年12月19日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>本日の急上昇3本は、抽象度の高い AI プロダクトより<strong>低レイヤーの「正しさ」と「再現」</strong>に寄った顔ぶれ。生成物を実行バイナリまで検証する言語、専用チップ無しで通信する無線実装、現実空間を実寸で3D化するツール——それぞれ解く課題と提供機能で読み解く。</p> <figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'> <rect x='0' y='0' width='600' height='232' fill='#f0fdf4' rx='10'></rect> <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>3本：解決したい課題 → 提供する機能</text> <line x1='16' y1='34' x2='584' y2='34' stroke='#bbf7d0'></line> <text x='24' y='52' font-size='9.5' font-weight='bold' fill='#14532d'>リポジトリ</text> <text x='180' y='52' font-size='9.5' font-weight='bold' fill='#991b1b'>解決したい課題</text> <text x='400' y='52' font-size='9.5' font-weight='bold' fill='#1d4ed8'>提供する機能</text> <line x1='16' y1='60' x2='584' y2='60' stroke='#dcfce7'></line> <text x='24' y='82' font-size='8.8' fill='#0f172a'>anthropics/</text><text x='24' y='94' font-size='8.8' fill='#0f172a'>rattle</text> <text x='180' y='88' font-size='8.6' fill='#334155'>生成コードの正しさを実行</text><text x='180' y='100' font-size='8.6' fill='#334155'>バイナリまで保証したい</text> <text x='400' y='88' font-size='8.6' fill='#334155'>Rustライク+依存型で x86</text><text x='400' y='100' font-size='8.6' fill='#334155'>バイト列までE2E検証</text> <line x1='16' y1='112' x2='584' y2='112' stroke='#dcfce7'></line> <text x='24' y='134' font-size='8.8' fill='#0f172a'>jonathanmuller/</text><text x='24' y='146' font-size='8.8' fill='#0f172a'>NoModem</text> <text x='180' y='140' font-size='8.6' fill='#334155'>専用モデム/SIM無しで</text><text x='180' y='152' font-size='8.6' fill='#334155'>LTEに繋ぎたい/学びたい</text> <text x='400' y='140' font-size='8.6' fill='#334155'>$5 ESP32のWi-FiをSDR化</text><text x='400' y='152' font-size='8.6' fill='#334155'>SoftSIM+実IP+UDP/TCP</text> <line x1='16' y1='164' x2='584' y2='164' stroke='#dcfce7'></line> <text x='24' y='186' font-size='8.8' fill='#0f172a'>TiElixir/</text><text x='24' y='198' font-size='8.8' fill='#0f172a'>blender-anything</text> <text x='180' y='192' font-size='8.6' fill='#334155'>実空間を手早く正確に</text><text x='180' y='204' font-size='8.6' fill='#334155'>3D化したい</text> <text x='400' y='192' font-size='8.6' fill='#334155'>スマホ動画+既知サイズ→</text><text x='400' y='204' font-size='8.6' fill='#334155'>実寸でBlender再構築</text> <line x1='16' y1='216' x2='584' y2='216' stroke='#dcfce7'></line> <text x='300' y='228' text-anchor='middle' font-size='8' fill='#64748b'>いずれも新規公開から数日で急伸（Trendshift日次）</text> </svg><figcaption>図1：3本の「課題→機能」対応。低レイヤーの検証・再現がテーマ。</figcaption></figure> <h4 id="sec-1">anthropics/rattle（Rust系・⭐約7.3k）</h4> <p><strong>解決したい課題：</strong>コンパイラやコード生成の「正しさ」は、ふつう途中の中間表現までしか保証されない。最終的に走る<strong>x86バイナリのバイト列</strong>まで正しいと言い切りたい、という要求に応える。<strong>提供する機能：</strong>Rustライクな構文に<strong>依存型</strong>を加え、コンパイラのバックエンドまで検証済みで、生成した実行ファイルをバイト列レベルまでエンドツーエンドに形式検証する（Lean で形式化）。高速デバッグビルドと高速バイナリの両立も掲げる。12/17 公開から2日で★約7.3k・本日 Trendshift 日次1位と最速の新星。※READMEは「リサーチプレビュー・未メンテ・未監査、本番や信頼できないコードには使うな」と明記（Apache-2.0・Anthropic PBC）。</p> <h4 id="sec-2">jonathanmuller/NoModem（C+Python・⭐約2.0k）</h4> <p><strong>解決したい課題：</strong>LTE 通信には専用モデムチップと SIM が要る——この前提を外して、安価なマイコンだけで通信したい／無線の中身を自作で学びたい。<strong>提供する機能：</strong>$5 の ESP32-S3 の Wi-Fi 無線を<strong>ソフトウェア無線(SDR)</strong>として使い、物理 SIM の代わりに SoftSIM プロファイルで LTE に接続、実 IP を取得して UDP/TCP を流す。受信専用の基地局スキャナも同梱。12/17 公開から2日で★約2.0k。※送信はデフォルト無効、READMEは許可済みの管理ラボ限定・電波法規順守を明記（AGPL-3.0）。</p> <h4 id="sec-3">TiElixir/blender-anything（Python・⭐約876）</h4> <p><strong>解決したい課題：</strong>現実の部屋や物を 3D シーンに起こすのは手間で、スケールもずれがち。<strong>提供する機能：</strong>スマホで撮った動画と既知サイズ（床タイル等）を渡すと、カメラパスとシーン形状を解いて<strong>実寸のまま Blender に再構築</strong>する。各オブジェクトを measured/estimated/guessed とラベル付けし、照明もマッチングする“まず測ってから当てる”方針。12/16 公開から3日で★約876。※人・画面・ナンバープレートを避けるプライバシー配慮を推奨（Python・MIT）。</p> <h4 id="sec-4">ひとことまとめ</h4> <p>自分が試すなら、まず <strong>rattle</strong> の README とサンプルで「検証済みコンパイル」の手触りを掴む（本番投入は不可）。<strong>blender-anything</strong> は MIT で実務の 3D キャプチャに転用しやすく、<strong>NoModem</strong> は無線の原理を手を動かして学ぶ教材として、法規を守れるラボ前提で眺めたい。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer"> anthropics/rattle </a> </li><li> <a href="https://github.com/jonathanmuller/NoModem" target="_blank" rel="noopener noreferrer"> jonathanmuller/NoModem </a> </li><li> <a href="https://github.com/TiElixir/blender-anything" target="_blank" rel="noopener noreferrer"> TiElixir/blender-anything </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> anthropics/rattle（Rust系・⭐約7.3k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> jonathanmuller/NoModem（C+Python・⭐約2.0k） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> TiElixir/blender-anything（Python・⭐約876） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-19</div> <div>⏱ 読了 約3分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

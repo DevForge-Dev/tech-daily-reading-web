@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>implicitアニメは AnimatedContainer だけじゃない — プロパティ別 Animated* の総ざらいと選び方 — デイリー技術深掘り 読み物</title><meta name="description" content="版は据え置き8日目（stable 3.50.3 / beta 3.52.0-0.1.pre）で動かないので、今日は『controller不要で書けるimplicitアニメ』を棚卸し。AnimatedContainer と TweenAnimationBuilder の間に、1プロパティ専用の軽量 Animated* ウィジェット群がある。いずれも target 値を setState で変えるだけで旧値→新値を自動補間する。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-19-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="implicitアニメは AnimatedContainer だけじゃない — プロパティ別 Animated* の総ざらいと選び方 — デイリー技術深掘り 読み物"><meta property="og:description" content="版は据え置き8日目（stable 3.50.3 / beta 3.52.0-0.1.pre）で動かないので、今日は『controller不要で書けるimplicitアニメ』を棚卸し。AnimatedContainer と TweenAnimationBuilder の間に、1プロパティ専用の軽量 Animated* ウィジェット群がある。いずれも target 値を setState で変えるだけで旧値→新値を自動補間する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-19-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>implicitアニメは AnimatedContainer だけじゃない — プロパティ別 Animated* の総ざらいと選び方</h1> <p class="lede">版は据え置き8日目（stable 3.50.3 / beta 3.52.0-0.1.pre）で動かないので、今日は『controller不要で書けるimplicitアニメ』を棚卸し。AnimatedContainer と TweenAnimationBuilder の間に、1プロパティ専用の軽量 Animated* ウィジェット群がある。いずれも target 値を setState で変えるだけで旧値→新値を自動補間する。</p> <div class="meta"> <span>📅 2026年12月19日</span> <span>⏱ 約3分</span> <span>🔗 出典 2 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>Flutter の版は 12/12 の beta cut 以降<strong>据え置き8日目</strong>（stable <code>3.50.3</code>/Dart 3.14.3、beta <code>3.52.0-0.1.pre</code>/Dart 3.15.0）。動きがない今日は、<strong>controller 不要で書ける implicit アニメーション</strong>を体系的に棚卸しする。<code>AnimatedContainer</code> だけが implicit ではない。</p> <h4 id="sec-1">プロパティ別の専用ウィジェット群</h4> <p>コア群は <code>ImplicitlyAnimatedWidget</code> を継承し、<strong><code>duration</code> 必須</strong>＋<code>curve</code>（既定 linear）。新しい値を渡して再 build すれば旧値→新値を自動補間し、<code>onEnd</code> で完了通知が来る。切り替えは <strong>setState で target を変えるだけ</strong>だ。</p> <figure class='fig'><svg viewBox='0 0 600 230' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'> <rect x='0' y='0' width='600' height='230' fill='#eefcff' rx='10'></rect> <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>動かしたいプロパティ → 専用 Animated* ウィジェット</text> <line x1='300' y1='34' x2='300' y2='220' stroke='#bae6fd'></line> <text x='24' y='56' font-size='10' fill='#0f172a'>不透明度 →</text><text x='120' y='56' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedOpacity</text> <text x='24' y='82' font-size='10' fill='#0f172a'>整列 →</text><text x='120' y='82' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedAlign</text> <text x='24' y='108' font-size='10' fill='#0f172a'>Stack内の位置 →</text><text x='120' y='108' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedPositioned</text> <text x='24' y='134' font-size='10' fill='#0f172a'>サイズ →</text><text x='120' y='134' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedSize</text> <text x='24' y='160' font-size='10' fill='#0f172a'>拡大縮小 →</text><text x='120' y='160' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedScale</text> <text x='24' y='186' font-size='10' fill='#0f172a'>余白 →</text><text x='120' y='186' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedPadding</text> <text x='318' y='56' font-size='10' fill='#0f172a'>回転 →</text><text x='410' y='56' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedRotation</text> <text x='318' y='82' font-size='10' fill='#0f172a'>スライド →</text><text x='410' y='82' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedSlide</text> <text x='318' y='108' font-size='10' fill='#0f172a'>文字スタイル →</text><text x='410' y='108' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedDefaultTextStyle</text> <text x='318' y='134' font-size='10' fill='#0f172a'>影/elevation →</text><text x='410' y='134' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedPhysicalModel</text> <text x='318' y='160' font-size='10' fill='#0f172a'>2子の切替 →</text><text x='410' y='160' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedCrossFade</text> <text x='318' y='186' font-size='10' fill='#0f172a'>複数同時 →</text><text x='410' y='186' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedContainer</text> <text x='24' y='214' font-size='8.6' fill='#64748b'>専用版が無いプロパティは TweenAnimationBuilder で後付け、繰返/反転/物理は explicit controller</text> </svg><figcaption>図1：動かしたい1プロパティには、まず専用のAnimated*を。これが最小記述になる。</figcaption></figure> <h4 id="sec-2">選び方の指針</h4> <p>専用ウィジェットがあるプロパティは<strong>それが最小記述</strong>（opacity→AnimatedOpacity、位置→AnimatedAlign/Positioned、サイズ→AnimatedSize）。複数プロパティを同時に動かすなら <code>AnimatedContainer</code>、アニメ版の無いプロパティ（サードパーティ含む）は <code>TweenAnimationBuilder</code>、繰り返し・反転・物理・ステガーが要るなら explicit の <code>AnimationController</code>＋<code>*Transition</code> に進む。</p> <h4 id="sec-3">注意点</h4> <p>共通して <code>duration</code> は必須で、切替は setState で target を変えるだけ。ひっかかりやすいのは起点の違いで、<code>AnimatedContainer</code> は「<strong>自身の</strong>プロパティ変化」が起点なのに対し、<code>AnimatedSize</code> は「<strong>子の</strong>サイズ変化」が起点。また、アニメ中の不透明度は素の <code>Opacity</code> より <code>AnimatedOpacity</code> が推奨（saveLayer の扱いで有利）。<code>AnimatedCrossFade</code> は固定2子の往復で、任意の差し替えが要るなら <code>AnimatedSwitcher</code> と使い分ける。</p> <h4 id="sec-4">ひとことまとめ</h4> <p>「1プロパティ＝専用Animated*、複数＝AnimatedContainer、無ければTweenAnimationBuilder、凝るならcontroller」。この早見で、implicit で済む UI 遷移はほぼ controller なしに書ける。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://docs.flutter.dev/ui/widgets/animation" target="_blank" rel="noopener noreferrer"> Animation and motion widgets（docs.flutter.dev） </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/AnimatedPositioned-class.html" target="_blank" rel="noopener noreferrer"> AnimatedPositioned class（api.flutter.dev） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> プロパティ別の専用ウィジェット群 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 選び方の指針 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 注意点 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-19</div> <div>⏱ 読了 約3分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
