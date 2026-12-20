@@ -1,0 +1,98 @@
+[
+  {
+    "date": "2026-12-20",
+    "topic": "Claude Code",
+    "title": "v2.1.353 — MCPサーバー発スキルがGA、autoモードが permissions.deny / autoMode ルールを尊重、ctrl+x d でサイト/コマンド拒否（バグ修正90件）",
+    "lede": "JST 12/20時点の最新は v2.1.353（米国時間12/18）。MCPサーバーが提供するスキルが正式機能(GA)になり、autoモードが設定の permissions.deny と autoMode ルールを読んで禁止操作をより正確に止めるようになった。ctrl+x d でブロック中のサイト/コマンドを拒否、全画面での画像サムネイル、claude doctor の Claude in Chrome 診断、Opus 4.1 のリタイア警告なども追加。バグ修正は90件。",
+    "articleHtml": "<p>JST 12/20 時点の公式 CHANGELOG 最新は <strong>v2.1.353</strong>（米国時間 12/18 公開）。ここ数日はバグ修正中心の小刻みなリリースが続いていたが、今回は「無人・自動運用」をさらに締めつつ使い勝手を足す実機能が複数入った。目玉は <strong>MCP サーバーが提供するスキルの正式提供（GA）</strong>と、<strong>auto モードが設定の <code>permissions.deny</code> と autoMode ルールを読む</strong>ようになった点だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='210' fill='#faf5ff' rx='10'/>\n<text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>v2.1.353 の主な追加</text>\n<line x1='16' y1='32' x2='584' y2='32' stroke='#e9d5ff'/>\n<text x='28' y='48' font-size='9.5' font-weight='bold' fill='#581c87'>項目</text>\n<text x='168' y='48' font-size='9.5' font-weight='bold' fill='#581c87'>内容</text>\n<line x1='16' y1='56' x2='584' y2='56' stroke='#f3e8ff'/>\n<text x='28' y='76' font-size='9' fill='#0f172a'>MCP発スキル</text>\n<text x='168' y='76' font-size='8.8' fill='#334155'>正式提供（GA）＝サーバーに繋ぐだけで配布・更新できる</text>\n<line x1='16' y1='88' x2='584' y2='88' stroke='#f3e8ff'/>\n<text x='28' y='106' font-size='9' fill='#0f172a'>autoモード</text>\n<text x='168' y='106' font-size='8.8' fill='#334155'>permissions.deny / autoMode ルールを尊重し禁止操作を停止</text>\n<line x1='16' y1='118' x2='584' y2='118' stroke='#f3e8ff'/>\n<text x='28' y='136' font-size='9' fill='#0f172a'>ctrl+x d</text>\n<text x='168' y='136' font-size='8.8' fill='#334155'>ブロック中のサイト/コマンドを拒否・全画面で画像サムネイル</text>\n<line x1='16' y1='148' x2='584' y2='148' stroke='#f3e8ff'/>\n<text x='28' y='166' font-size='9' fill='#0f172a'>診断/警告</text>\n<text x='168' y='166' font-size='8.8' fill='#334155'>claude doctor に Chrome 診断・Opus 4.1 リタイア警告</text>\n<line x1='16' y1='178' x2='584' y2='178' stroke='#f3e8ff'/>\n<text x='300' y='197' text-anchor='middle' font-size='8.5' fill='#7c3aed'>バグ修正90件（macOSのsandbox全ブロック・find の -prune+-delete・/rewind・MCP再接続 等）</text>\n</svg><figcaption>図1：v2.1.353 の主な追加。無人運用の安全柵と使い勝手の両面。</figcaption></figure>\n\n<h4>何が新しいか</h4>\n<p><strong>MCP 発スキルが GA</strong>：これまで試験的だった「MCP サーバー側が配るスキル」が正式機能になり、サーバーに繋ぐだけでそのスキル群が使える。チーム共通のスキルをサーバー1つで配布・更新できるのが利点だ。<strong>auto モードの deny 尊重</strong>：従来の安全分類器に加え、ユーザーが <code>permissions.deny</code> や autoMode ルールに書いた禁止操作を auto 実行中にも読むようになり、無人運用で踏ませたくない操作をより正確に止められる。</p>\n\n<p>UI 面では、ブロック中のサイト/コマンドを <code>ctrl+x d</code> で即拒否、全画面トランスクリプトで画像サムネイル表示（Ghostty/kitty）、<code>claude doctor</code> に Claude in Chrome 診断セクション、<strong>Opus 4.1 の提供終了（リタイア）警告</strong>も追加。直近の 2.1.349/348 では MCP イベント購読のベータ（Pro/Max/Ultra）、サブエージェント既定上限 20→64（4GB以下は32）、サンドボックスが許可外サイトへのコマンドを即失敗させる変更も入っている。</p>\n\n<h4>実務での使いどころ・注意点</h4>\n<p>このブログの定期タスクのように人が張り付かない運用では、まず <code>permissions.deny</code> に踏ませたくない破壊的コマンド（本番 DB への書き込みなど）を列挙しておけば、auto でもそこは確実に止まる設計にできる。注意したいのは <strong>バグ修正90件</strong>の中身で、macOS の無効な managed <code>sandbox</code> 値が全サイトをブロックしてしまう問題、<code>-prune</code> と <code>-delete</code> を併用する <code>find</code> の拒否、<code>/rewind</code> と MCP 再接続の不具合が直った。更新は <code>claude update</code>。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「MCP スキルは GA、auto モードは deny ルールを読む」。自動運用の安全柵をコードで明示できるようになった号だ。</p>",
+    "sources": [
+      {
+        "title": "公式 CHANGELOG（code.claude.com）",
+        "url": "https://code.claude.com/docs/en/changelog"
+      },
+      {
+        "title": "Claude Code のフック/サブエージェント完全ガイド（DEV Community）",
+        "url": "https://dev.to/vibehackers/claude-code-hooks-subagents-power-features-the-complete-guide-2026-c71"
+      },
+      {
+        "title": "Agent Skills とは?仕組みと作り方・活用例（WEEL）",
+        "url": "https://weel.co.jp/media/innovator/claude-code-agent-skills/"
+      },
+      {
+        "title": "Smartsheet 顧客事例（claude.com）",
+        "url": "https://claude.com/customers/smartsheet"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "topic": "Next.js",
+    "title": "型安全な環境変数 — @t3-oss/env-nextjs で server/client を型で分け、NEXT_PUBLIC_ の焼き込みを意識し、next.config の先頭importでビルド時に落とす",
+    "lede": "process.env は型上すべて string|undefined で、未設定・空文字・「サーバー専用の秘密をクライアントで読む」が型でも実行時でも気づけないまま本番に出る。@t3-oss/env-nextjs（旧t3-env）は createEnv ひとつに server/client/shared の分離と検証を集約し、Next.js 16+ なら next.config の先頭で import するだけでビルド時に落とせる。2026時点は Standard Schema 対応で Zod/Valibot/ArkType が使える。",
+    "articleHtml": "<p>Next.js で最も静かに事故るのが環境変数だ。<code>process.env.FOO</code> は型上すべて <code>string | undefined</code> で、スペルミス・未設定・空文字・「サーバー専用の秘密をうっかりクライアントで読む」が型でも実行時でも気づけないまま本番に出てしまう。これを<strong>起動前（理想はビルド時）に大声で落とす</strong>定番が <code>@t3-oss/env-nextjs</code>（旧 t3-env、create-t3-app 由来）で、2026 時点では Standard Schema 対応により Zod だけでなく Valibot / ArkType でもスキーマを書ける。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='196' fill='#eff6ff' rx='10'/>\n<text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e40af'>createEnv の3層と NEXT_PUBLIC_ の挙動</text>\n<line x1='16' y1='32' x2='584' y2='32' stroke='#bfdbfe'/>\n<text x='24' y='48' font-size='9.5' font-weight='bold' fill='#1e3a8a'>区分</text>\n<text x='150' y='48' font-size='9.5' font-weight='bold' fill='#1e3a8a'>読める場所</text>\n<text x='320' y='48' font-size='9.5' font-weight='bold' fill='#1e3a8a'>備考</text>\n<line x1='16' y1='56' x2='584' y2='56' stroke='#dbeafe'/>\n<text x='24' y='78' font-size='9' fill='#0f172a'>server</text>\n<text x='150' y='78' font-size='8.8' fill='#334155'>サーバーのみ</text>\n<text x='320' y='78' font-size='8.8' fill='#334155'>クライアントで読むと throw（秘密を守る）</text>\n<line x1='16' y1='90' x2='584' y2='90' stroke='#dbeafe'/>\n<text x='24' y='108' font-size='9' fill='#0f172a'>client</text>\n<text x='24' y='120' font-size='7.5' fill='#64748b'>(NEXT_PUBLIC_)</text>\n<text x='150' y='114' font-size='8.8' fill='#334155'>Client + Server</text>\n<text x='320' y='114' font-size='8.8' fill='#334155'>build時にバンドルへ焼き込み＝凍結・秘密厳禁</text>\n<line x1='16' y1='132' x2='584' y2='132' stroke='#dbeafe'/>\n<text x='24' y='152' font-size='9' fill='#0f172a'>shared</text>\n<text x='150' y='152' font-size='8.8' fill='#334155'>両方</text>\n<text x='320' y='152' font-size='8.8' fill='#334155'>NODE_ENV などプレフィックス非依存の値</text>\n<line x1='16' y1='164' x2='584' y2='164' stroke='#dbeafe'/>\n<text x='300' y='184' text-anchor='middle' font-size='8.5' fill='#2563eb'>検証は env の初回 import 時に走る → next.config の先頭で import してビルド時に落とす</text>\n</svg><figcaption>図1：server/client/shared の分離と NEXT_PUBLIC_ のビルド時インライン。</figcaption></figure>\n\n<h4>何が新しい/重要か</h4>\n<p>まず Next 標準の前提：<code>NEXT_PUBLIC_</code> を付けた変数だけが <code>next build</code> 実行環境の値で<strong>クライアントバンドルにハードコード値として焼き込まれる（インライン）</strong>。つまり (a) ビルド後は値が凍結され再ビルドなしに変えられず（Docker 単一イメージ昇格と非相性）、(b) クライアントに丸見えなので秘密は厳禁。<code>@t3-oss/env-nextjs</code> はここに型と境界を足す。<code>createEnv()</code> ひとつに <code>server</code>（クライアントで読むと throw）・<code>client</code>（キーが <code>NEXT_PUBLIC_</code> で始まらないと型エラー）・<code>shared</code> を定義し、スキーマ違反と露出ミスを同時に検知する。</p>\n\n<pre><code>export const env = createEnv({\n  server: { DATABASE_URL: z.string().url() },\n  client: { NEXT_PUBLIC_API_URL: z.string().url() },\n  // クライアント変数は明示列挙が必須（インライン仕様のため）\n  experimental__runtimeEnv: {\n    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,\n  },\n  emptyStringAsUndefined: true,\n});</code></pre>\n\n<h4>仕組みの肝 — いつ検証が走るか</h4>\n<p><code>createEnv</code> の検証は<strong>その env が最初に import された瞬間</strong>に走る。アプリから読むだけだと「その変数を使うページを叩いた時」まで遅延し、CI/ビルドをすり抜けてしまう。確実にビルド時に落とすには、<strong>Next.js 16+ では <code>next.config.ts</code> の先頭で <code>import \"./src/env\";</code></strong> と書くだけでよい（16 未満は jiti 経由で発火）。<code>runtimeEnv</code> は厳格で、インライン仕様のため<strong>クライアント変数は明示列挙が必須</strong>（サーバー変数は <code>process.env</code> から自動取得）。</p>\n\n<h4>実務での使いどころ・落とし穴</h4>\n<p>全コードで <code>process.env.X</code> の直読みをやめ <code>import { env } from '@/env'</code> に置換すると、型が付き undefined が消える。落とし穴は、<code>NEXT_PUBLIC_</code> に秘密を入れる（丸見え）、<code>emptyStringAsUndefined</code> 未設定で <code>.env</code> の空キーが <code>default()</code> を潰す、<code>next.config</code> での import を忘れて検証がすり抜ける、<code>moduleResolution</code> が <code>node</code> のままで型解決に失敗、の4点。CI/Docker の「変数が揃わないビルド段」だけ <code>SKIP_ENV_VALIDATION=1</code> で逃がす設計が定番だ。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「server/client を型で分け、NEXT_PUBLIC_ の焼き込みを意識し、next.config で import してビルド時に落とす」。環境変数の静かな事故を止める三点セット。</p>",
+    "sources": [
+      {
+        "title": "Next.js: How to use environment variables",
+        "url": "https://nextjs.org/docs/app/guides/environment-variables"
+      },
+      {
+        "title": "t3-env ドキュメント（Next.js）",
+        "url": "https://env.t3.gg/docs/nextjs"
+      },
+      {
+        "title": "t3-env ドキュメント（Core / createEnv）",
+        "url": "https://env.t3.gg/docs/core"
+      },
+      {
+        "title": "t3-oss/t3-env（GitHub）",
+        "url": "https://github.com/t3-oss/t3-env"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "topic": "Flutter",
+    "title": "TweenSequence で1プロパティを多段に — weight が duration の割合、ConstantTween で停止区間（stable 3.50.3 据え置き・beta は 3.52.0-0.2.pre へ前進）",
+    "lede": "本日の Flutter は「12/12 の beta cut 以降 両チャネル不動」が終わり、beta が 3.52.0-0.1.pre→0.2.pre（12/19）へ前進（stable は 3.50.3 / Dart 3.14.3 を据え置き）。技法の主役は、1プロパティを区間ごとに別 Tween で動かす TweenSequence。各 TweenSequenceItem の weight が duration に占める割合で、ConstantTween で停止フレームも挟める。staggered（複数プロパティ）の裏返しだ。",
+    "articleHtml": "<p>本日の Flutter は、連日「12/12 の beta cut 以降 両チャネル不動」としてきた状況が動き、<strong>beta が 3.52.0-0.1.pre → 3.52.0-0.2.pre（12/19 出荷）</strong>へ前進した（stable は <code>3.50.3</code> / Dart 3.14.3 を 10 日据え置き、次 stable は Dart 3.15 を載せる 3.51 系が本命）。技法面の主役は、1つのプロパティを「区間ごとに別 Tween」で多段に動かす <code>TweenSequence</code> だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 170' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='170' fill='#f0fbff' rx='10'/>\n<text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#01579b'>TweenSequence：1プロパティを weight で多段に動かす</text>\n<rect x='40' y='56' width='208' height='46' fill='#81d4fa' stroke='#0288d1' rx='4'/>\n<rect x='248' y='56' width='104' height='46' fill='#e1f5fe' stroke='#0288d1' stroke-dasharray='4 3' rx='4'/>\n<rect x='352' y='56' width='208' height='46' fill='#81d4fa' stroke='#0288d1' rx='4'/>\n<text x='144' y='76' text-anchor='middle' font-size='11' fill='#0f172a'>5 → 10</text>\n<text x='144' y='92' text-anchor='middle' font-size='9' fill='#334155'>ease ・ weight 40</text>\n<text x='300' y='76' text-anchor='middle' font-size='11' fill='#0f172a'>10 を保持</text>\n<text x='300' y='92' text-anchor='middle' font-size='8.5' fill='#334155'>ConstantTween ・ w20</text>\n<text x='456' y='76' text-anchor='middle' font-size='11' fill='#0f172a'>10 → 5</text>\n<text x='456' y='92' text-anchor='middle' font-size='9' fill='#334155'>ease ・ weight 40</text>\n<line x1='40' y1='116' x2='560' y2='116' stroke='#90a4ae'/>\n<text x='40' y='132' text-anchor='middle' font-size='9' fill='#607d8b'>t=0</text>\n<text x='560' y='132' text-anchor='middle' font-size='9' fill='#607d8b'>t=1</text>\n<text x='300' y='154' text-anchor='middle' font-size='9' fill='#455a64'>weight 合計は任意で内部正規化（40/20/40 = 4/2/4）</text>\n</svg><figcaption>図1：TweenSequence の weight 配分。「出て・留まって・戻る」を controller 1本で。</figcaption></figure>\n\n<h4>TweenSequence — 1プロパティを時間で区切る</h4>\n<p>12/17 に扱った staggered が「複数プロパティを時間差」で動かすのに対し、<code>TweenSequence</code> はその裏返しで<strong>1つのプロパティを時間で区切り、区間ごとに別の動き</strong>をさせる。構造は <code>TweenSequence(List&lt;TweenSequenceItem&lt;T&gt;&gt;)</code>。各 <code>TweenSequenceItem(tween:, weight:)</code> の <strong>weight が「その区間がアニメ全体の duration に占める割合」</strong>で、合計は任意（<code>40/20/40</code> でも <code>4/2/4</code> でも内部正規化され同じ比率になる）。</p>\n\n<p>公式例は double を <code>5→10</code>（<code>Tween</code> に ease・weight 40）→ <code>10</code> で停止（<strong><code>ConstantTween(10)</code></strong>・weight 20）→ <code>10→5</code>（ease・weight 40）とし、<code>.animate(controller)</code> で駆動する。<code>ConstantTween</code> が「値を保持する停止区間」の決め手で、途中にフリーズを挟める。<code>T</code> は double 以外に <code>ColorTween</code> / <code>BorderRadiusTween</code> / <code>EdgeInsetsTween</code> も可で、区間ごとに別 Curve を載せられる。逆再生版は <code>FlippedTweenSequence</code>。精密な多段補間を素の Flutter でやるならこれが最短だ。</p>\n\n<h4>その他の今日のポイント</h4>\n<p><strong>状態管理</strong>：Riverpod の codegen（<code>@riverpod</code>）は <strong><code>build()</code> の戻り型だけで Notifier/AsyncNotifier/StreamNotifier を出し分ける</strong>（<code>T</code>=同期・<code>Future&lt;T&gt;</code>=非同期・<code>Stream&lt;T&gt;</code>=購読）。生成 provider は既定 auto-dispose で、常駐させたい時だけ <code>@Riverpod(keepAlive: true)</code>。<strong>パフォーマンス</strong>：1フレームは5つの <code>SchedulerPhase</code>（idle→transientCallbacks→midFrameMicrotasks→persistentCallbacks→postFrameCallbacks）を順に通り、<strong>サイズ/位置を読む処理や showDialog は <code>addPostFrameCallback</code> へ逃がす</strong>のが定石だ。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「staggered は複数プロパティ、TweenSequence は1プロパティの多段。両者は直交で併用もできる」。停止区間は ConstantTween で作る。</p>",
+    "sources": [
+      {
+        "title": "TweenSequence class（api.flutter.dev）",
+        "url": "https://api.flutter.dev/flutter/animation/TweenSequence-class.html"
+      },
+      {
+        "title": "TweenSequenceItem class（api.flutter.dev）",
+        "url": "https://api.flutter.dev/flutter/animation/TweenSequenceItem-class.html"
+      },
+      {
+        "title": "releases_macos.json（storage.googleapis.com）",
+        "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+      },
+      {
+        "title": "About code generation（riverpod.dev）",
+        "url": "https://riverpod.dev/docs/concepts/about_code_generation"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "topic": "GitHub Trending",
+    "title": "12/20の話題リポジトリ — 依存ゼロ1ファイルの3D×AIエージェント・論文の図表をAIに描かせる・iOSの券面カスタマイズ",
+    "lede": "本日の急上昇3本は、いずれも新規公開から数日で星を集めた新星。2本は「面倒な制作作業をAIエージェントに委ねる」実用ツール（3Dシーン生成の bob、論文図表作成の PaperDraw）、1本は端末いじりの趣味枠（iOSカスタマイズの Facet）という顔ぶれ。",
+    "articleHtml": "<p>本日の急上昇3本は、いずれも新規公開から数日で星を集めた新星で、2本は<strong>面倒な制作作業を AI エージェントに委ねる</strong>実用ツール、1本は端末いじりの趣味枠——という顔ぶれ。それぞれ「解決したい課題」と「提供する機能」で読み解く。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='232' fill='#f0fdf4' rx='10'/>\n<text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>3本：解決したい課題 → 提供する機能</text>\n<line x1='16' y1='34' x2='584' y2='34' stroke='#bbf7d0'/>\n<text x='24' y='52' font-size='9.5' font-weight='bold' fill='#14532d'>リポジトリ</text>\n<text x='180' y='52' font-size='9.5' font-weight='bold' fill='#991b1b'>解決したい課題</text>\n<text x='390' y='52' font-size='9.5' font-weight='bold' fill='#1d4ed8'>提供する機能</text>\n<line x1='16' y1='60' x2='584' y2='60' stroke='#dcfce7'/>\n<text x='24' y='82' font-size='8.8' fill='#0f172a'>Bndrwe/</text><text x='24' y='94' font-size='8.8' fill='#0f172a'>bob</text>\n<text x='180' y='88' font-size='8.6' fill='#334155'>重いDCC無しでAIに</text><text x='180' y='100' font-size='8.6' fill='#334155'>3Dシーンを作らせたい</text>\n<text x='390' y='88' font-size='8.6' fill='#334155'>依存ゼロ1.08MB単一ファイルで</text><text x='390' y='100' font-size='8.6' fill='#334155'>モデリング/照明/パストレ</text>\n<line x1='16' y1='112' x2='584' y2='112' stroke='#dcfce7'/>\n<text x='24' y='134' font-size='8.8' fill='#0f172a'>xzx34/</text><text x='24' y='146' font-size='8.8' fill='#0f172a'>PaperDraw</text>\n<text x='180' y='140' font-size='8.6' fill='#334155'>論文の図・表作成を</text><text x='180' y='152' font-size='8.6' fill='#334155'>自動化したい</text>\n<text x='390' y='140' font-size='8.6' fill='#334155'>エージェント操作でFigure/</text><text x='390' y='152' font-size='8.6' fill='#334155'>Tableを作図するハーネス</text>\n<line x1='16' y1='164' x2='584' y2='164' stroke='#dcfce7'/>\n<text x='24' y='186' font-size='8.8' fill='#0f172a'>huami1314/</text><text x='24' y='198' font-size='8.8' fill='#0f172a'>Facet</text>\n<text x='180' y='192' font-size='8.6' fill='#334155'>iOSの見た目を自分</text><text x='180' y='204' font-size='8.6' fill='#334155'>好みにいじりたい</text>\n<text x='390' y='192' font-size='8.6' fill='#334155'>Walletカード券面/ステータス</text><text x='390' y='204' font-size='8.6' fill='#334155'>バー/システム表示を改変</text>\n<line x1='16' y1='216' x2='584' y2='216' stroke='#dcfce7'/>\n<text x='300' y='228' text-anchor='middle' font-size='8' fill='#64748b'>いずれも新規公開から数日で急伸（GitHub Search API 実測）</text>\n</svg><figcaption>図1：3本の「解決したい課題 → 提供する機能」対応。</figcaption></figure>\n\n<h4>Bndrwe/bob（Python・⭐約1.1k）</h4>\n<p><strong>解決したい課題：</strong>Blender のような重い DCC ツールを立ち上げなくても、AI エージェント自身に 3D シーンを作らせたい。<strong>提供する機能：</strong>3D モデリング・ライティング・パストレーシングによるレンダリングを、<strong>依存ゼロ・1.08MB の単一ファイル</strong>にまとめて提供する。組み込みが容易で、エージェントのツールとして差し込みやすい。12/18 公開からわずか2日で★約1.1k（ほぼ全数が当日増加）と本日最速級で、「3D×AIエージェント」潮流の最小実装版として急伸している（MIT）。</p>\n\n<h4>xzx34/PaperDraw（Python・⭐約950）</h4>\n<p><strong>解決したい課題：</strong>研究論文で地味に時間を食う「図・テーブル作成」を自動化したい。<strong>提供する機能：</strong>エージェントを操作して論文の Figure / Table を描き起こす<strong>ハーネス</strong>。研究者・学生の具体的な痛みを突く実用ツールだ。12/16 公開から4日で★約950（約240★/日）と本日屈指の伸びで、「AIに制作を任せる」もう1本の実例（Apache-2.0）。</p>\n\n<h4>huami1314/Facet（Swift・⭐約1.4k）</h4>\n<p><strong>解決したい課題：</strong>iOS の見た目を自分好みにいじりたい。<strong>提供する機能：</strong>Wallet カードの券面・ステータスバー・システム表示を変更するカスタマイズユーティリティで、iOS 16.0〜27.3 RC への対応を謳う。12/12 公開から8日で★約1.4k（約170★/日）と着実に急伸。実用性より「端末をいじる楽しさ」を狙う面白さ枠だ（GPL-3.0、改変系のため利用は自己責任・対応状況は要確認）。</p>\n\n<h4>自分が試すなら</h4>\n<p>手元で一番遊べるのは <strong>bob</strong>。依存ゼロ1ファイルなので、エージェントに「簡単なシーンを組んでパストレーシングでレンダリングさせる」を試し、どこまで実用に足るか見極めたい。論文を書く局面なら PaperDraw を図版の下書きに回す使い方が現実的だ。</p>",
+    "sources": [
+      {
+        "title": "Bndrwe/bob",
+        "url": "https://github.com/Bndrwe/bob"
+      },
+      {
+        "title": "xzx34/PaperDraw",
+        "url": "https://github.com/xzx34/PaperDraw"
+      },
+      {
+        "title": "huami1314/Facet",
+        "url": "https://github.com/huami1314/Facet"
+      }
+    ]
+  }
+]

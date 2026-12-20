@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-18T04:43:41.685Z",
+  "generatedAt": "2026-12-20T04:44:47.265Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,186 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-20-claude-code",
+      "date": "2026-12-20",
+      "topic": "Claude Code",
+      "title": "v2.1.353 — MCPサーバー発スキルがGA、autoモードが permissions.deny / autoMode ルールを尊重、ctrl+x d でサイト/コマンド拒否（バグ修正90件）",
+      "lede": "JST 12/20時点の最新は v2.1.353（米国時間12/18）。MCPサーバーが提供するスキルが正式機能(GA)になり、autoモードが設定の permissions.deny と autoMode ルールを読んで禁止操作をより正確に止めるようになった。ctrl+x d でブロック中のサイト/コマンドを拒否、全画面での画像サムネイル、claude doctor の Claude in Chrome 診断、Opus 4.1 のリタイア警告なども追加。バグ修正は90件。",
+      "articleHtml": "<p>JST 12/20 時点の公式 CHANGELOG 最新は <strong>v2.1.353</strong>（米国時間 12/18 公開）。ここ数日はバグ修正中心の小刻みなリリースが続いていたが、今回は「無人・自動運用」をさらに締めつつ使い勝手を足す実機能が複数入った。目玉は <strong>MCP サーバーが提供するスキルの正式提供（GA）</strong>と、<strong>auto モードが設定の <code>permissions.deny</code> と autoMode ルールを読む</strong>ようになった点だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='210' fill='#faf5ff' rx='10'/>\n<text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>v2.1.353 の主な追加</text>\n<line x1='16' y1='32' x2='584' y2='32' stroke='#e9d5ff'/>\n<text x='28' y='48' font-size='9.5' font-weight='bold' fill='#581c87'>項目</text>\n<text x='168' y='48' font-size='9.5' font-weight='bold' fill='#581c87'>内容</text>\n<line x1='16' y1='56' x2='584' y2='56' stroke='#f3e8ff'/>\n<text x='28' y='76' font-size='9' fill='#0f172a'>MCP発スキル</text>\n<text x='168' y='76' font-size='8.8' fill='#334155'>正式提供（GA）＝サーバーに繋ぐだけで配布・更新できる</text>\n<line x1='16' y1='88' x2='584' y2='88' stroke='#f3e8ff'/>\n<text x='28' y='106' font-size='9' fill='#0f172a'>autoモード</text>\n<text x='168' y='106' font-size='8.8' fill='#334155'>permissions.deny / autoMode ルールを尊重し禁止操作を停止</text>\n<line x1='16' y1='118' x2='584' y2='118' stroke='#f3e8ff'/>\n<text x='28' y='136' font-size='9' fill='#0f172a'>ctrl+x d</text>\n<text x='168' y='136' font-size='8.8' fill='#334155'>ブロック中のサイト/コマンドを拒否・全画面で画像サムネイル</text>\n<line x1='16' y1='148' x2='584' y2='148' stroke='#f3e8ff'/>\n<text x='28' y='166' font-size='9' fill='#0f172a'>診断/警告</text>\n<text x='168' y='166' font-size='8.8' fill='#334155'>claude doctor に Chrome 診断・Opus 4.1 リタイア警告</text>\n<line x1='16' y1='178' x2='584' y2='178' stroke='#f3e8ff'/>\n<text x='300' y='197' text-anchor='middle' font-size='8.5' fill='#7c3aed'>バグ修正90件（macOSのsandbox全ブロック・find の -prune+-delete・/rewind・MCP再接続 等）</text>\n</svg><figcaption>図1：v2.1.353 の主な追加。無人運用の安全柵と使い勝手の両面。</figcaption></figure>\n\n<h4>何が新しいか</h4>\n<p><strong>MCP 発スキルが GA</strong>：これまで試験的だった「MCP サーバー側が配るスキル」が正式機能になり、サーバーに繋ぐだけでそのスキル群が使える。チーム共通のスキルをサーバー1つで配布・更新できるのが利点だ。<strong>auto モードの deny 尊重</strong>：従来の安全分類器に加え、ユーザーが <code>permissions.deny</code> や autoMode ルールに書いた禁止操作を auto 実行中にも読むようになり、無人運用で踏ませたくない操作をより正確に止められる。</p>\n\n<p>UI 面では、ブロック中のサイト/コマンドを <code>ctrl+x d</code> で即拒否、全画面トランスクリプトで画像サムネイル表示（Ghostty/kitty）、<code>claude doctor</code> に Claude in Chrome 診断セクション、<strong>Opus 4.1 の提供終了（リタイア）警告</strong>も追加。直近の 2.1.349/348 では MCP イベント購読のベータ（Pro/Max/Ultra）、サブエージェント既定上限 20→64（4GB以下は32）、サンドボックスが許可外サイトへのコマンドを即失敗させる変更も入っている。</p>\n\n<h4>実務での使いどころ・注意点</h4>\n<p>このブログの定期タスクのように人が張り付かない運用では、まず <code>permissions.deny</code> に踏ませたくない破壊的コマンド（本番 DB への書き込みなど）を列挙しておけば、auto でもそこは確実に止まる設計にできる。注意したいのは <strong>バグ修正90件</strong>の中身で、macOS の無効な managed <code>sandbox</code> 値が全サイトをブロックしてしまう問題、<code>-prune</code> と <code>-delete</code> を併用する <code>find</code> の拒否、<code>/rewind</code> と MCP 再接続の不具合が直った。更新は <code>claude update</code>。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「MCP スキルは GA、auto モードは deny ルールを読む」。自動運用の安全柵をコードで明示できるようになった号だ。</p>",
+      "sources": [
+        {
+          "title": "公式 CHANGELOG（code.claude.com）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Claude Code のフック/サブエージェント完全ガイド（DEV Community）",
+          "url": "https://dev.to/vibehackers/claude-code-hooks-subagents-power-features-the-complete-guide-2026-c71"
+        },
+        {
+          "title": "Agent Skills とは?仕組みと作り方・活用例（WEEL）",
+          "url": "https://weel.co.jp/media/innovator/claude-code-agent-skills/"
+        },
+        {
+          "title": "Smartsheet 顧客事例（claude.com）",
+          "url": "https://claude.com/customers/smartsheet"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-nextjs",
+      "date": "2026-12-20",
+      "topic": "Next.js",
+      "title": "型安全な環境変数 — @t3-oss/env-nextjs で server/client を型で分け、NEXT_PUBLIC_ の焼き込みを意識し、next.config の先頭importでビルド時に落とす",
+      "lede": "process.env は型上すべて string|undefined で、未設定・空文字・「サーバー専用の秘密をクライアントで読む」が型でも実行時でも気づけないまま本番に出る。@t3-oss/env-nextjs（旧t3-env）は createEnv ひとつに server/client/shared の分離と検証を集約し、Next.js 16+ なら next.config の先頭で import するだけでビルド時に落とせる。2026時点は Standard Schema 対応で Zod/Valibot/ArkType が使える。",
+      "articleHtml": "<p>Next.js で最も静かに事故るのが環境変数だ。<code>process.env.FOO</code> は型上すべて <code>string | undefined</code> で、スペルミス・未設定・空文字・「サーバー専用の秘密をうっかりクライアントで読む」が型でも実行時でも気づけないまま本番に出てしまう。これを<strong>起動前（理想はビルド時）に大声で落とす</strong>定番が <code>@t3-oss/env-nextjs</code>（旧 t3-env、create-t3-app 由来）で、2026 時点では Standard Schema 対応により Zod だけでなく Valibot / ArkType でもスキーマを書ける。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='196' fill='#eff6ff' rx='10'/>\n<text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e40af'>createEnv の3層と NEXT_PUBLIC_ の挙動</text>\n<line x1='16' y1='32' x2='584' y2='32' stroke='#bfdbfe'/>\n<text x='24' y='48' font-size='9.5' font-weight='bold' fill='#1e3a8a'>区分</text>\n<text x='150' y='48' font-size='9.5' font-weight='bold' fill='#1e3a8a'>読める場所</text>\n<text x='320' y='48' font-size='9.5' font-weight='bold' fill='#1e3a8a'>備考</text>\n<line x1='16' y1='56' x2='584' y2='56' stroke='#dbeafe'/>\n<text x='24' y='78' font-size='9' fill='#0f172a'>server</text>\n<text x='150' y='78' font-size='8.8' fill='#334155'>サーバーのみ</text>\n<text x='320' y='78' font-size='8.8' fill='#334155'>クライアントで読むと throw（秘密を守る）</text>\n<line x1='16' y1='90' x2='584' y2='90' stroke='#dbeafe'/>\n<text x='24' y='108' font-size='9' fill='#0f172a'>client</text>\n<text x='24' y='120' font-size='7.5' fill='#64748b'>(NEXT_PUBLIC_)</text>\n<text x='150' y='114' font-size='8.8' fill='#334155'>Client + Server</text>\n<text x='320' y='114' font-size='8.8' fill='#334155'>build時にバンドルへ焼き込み＝凍結・秘密厳禁</text>\n<line x1='16' y1='132' x2='584' y2='132' stroke='#dbeafe'/>\n<text x='24' y='152' font-size='9' fill='#0f172a'>shared</text>\n<text x='150' y='152' font-size='8.8' fill='#334155'>両方</text>\n<text x='320' y='152' font-size='8.8' fill='#334155'>NODE_ENV などプレフィックス非依存の値</text>\n<line x1='16' y1='164' x2='584' y2='164' stroke='#dbeafe'/>\n<text x='300' y='184' text-anchor='middle' font-size='8.5' fill='#2563eb'>検証は env の初回 import 時に走る → next.config の先頭で import してビルド時に落とす</text>\n</svg><figcaption>図1：server/client/shared の分離と NEXT_PUBLIC_ のビルド時インライン。</figcaption></figure>\n\n<h4>何が新しい/重要か</h4>\n<p>まず Next 標準の前提：<code>NEXT_PUBLIC_</code> を付けた変数だけが <code>next build</code> 実行環境の値で<strong>クライアントバンドルにハードコード値として焼き込まれる（インライン）</strong>。つまり (a) ビルド後は値が凍結され再ビルドなしに変えられず（Docker 単一イメージ昇格と非相性）、(b) クライアントに丸見えなので秘密は厳禁。<code>@t3-oss/env-nextjs</code> はここに型と境界を足す。<code>createEnv()</code> ひとつに <code>server</code>（クライアントで読むと throw）・<code>client</code>（キーが <code>NEXT_PUBLIC_</code> で始まらないと型エラー）・<code>shared</code> を定義し、スキーマ違反と露出ミスを同時に検知する。</p>\n\n<pre><code>export const env = createEnv({\n  server: { DATABASE_URL: z.string().url() },\n  client: { NEXT_PUBLIC_API_URL: z.string().url() },\n  // クライアント変数は明示列挙が必須（インライン仕様のため）\n  experimental__runtimeEnv: {\n    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,\n  },\n  emptyStringAsUndefined: true,\n});</code></pre>\n\n<h4>仕組みの肝 — いつ検証が走るか</h4>\n<p><code>createEnv</code> の検証は<strong>その env が最初に import された瞬間</strong>に走る。アプリから読むだけだと「その変数を使うページを叩いた時」まで遅延し、CI/ビルドをすり抜けてしまう。確実にビルド時に落とすには、<strong>Next.js 16+ では <code>next.config.ts</code> の先頭で <code>import \"./src/env\";</code></strong> と書くだけでよい（16 未満は jiti 経由で発火）。<code>runtimeEnv</code> は厳格で、インライン仕様のため<strong>クライアント変数は明示列挙が必須</strong>（サーバー変数は <code>process.env</code> から自動取得）。</p>\n\n<h4>実務での使いどころ・落とし穴</h4>\n<p>全コードで <code>process.env.X</code> の直読みをやめ <code>import { env } from '@/env'</code> に置換すると、型が付き undefined が消える。落とし穴は、<code>NEXT_PUBLIC_</code> に秘密を入れる（丸見え）、<code>emptyStringAsUndefined</code> 未設定で <code>.env</code> の空キーが <code>default()</code> を潰す、<code>next.config</code> での import を忘れて検証がすり抜ける、<code>moduleResolution</code> が <code>node</code> のままで型解決に失敗、の4点。CI/Docker の「変数が揃わないビルド段」だけ <code>SKIP_ENV_VALIDATION=1</code> で逃がす設計が定番だ。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「server/client を型で分け、NEXT_PUBLIC_ の焼き込みを意識し、next.config で import してビルド時に落とす」。環境変数の静かな事故を止める三点セット。</p>",
+      "sources": [
+        {
+          "title": "Next.js: How to use environment variables",
+          "url": "https://nextjs.org/docs/app/guides/environment-variables"
+        },
+        {
+          "title": "t3-env ドキュメント（Next.js）",
+          "url": "https://env.t3.gg/docs/nextjs"
+        },
+        {
+          "title": "t3-env ドキュメント（Core / createEnv）",
+          "url": "https://env.t3.gg/docs/core"
+        },
+        {
+          "title": "t3-oss/t3-env（GitHub）",
+          "url": "https://github.com/t3-oss/t3-env"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-flutter",
+      "date": "2026-12-20",
+      "topic": "Flutter",
+      "title": "TweenSequence で1プロパティを多段に — weight が duration の割合、ConstantTween で停止区間（stable 3.50.3 据え置き・beta は 3.52.0-0.2.pre へ前進）",
+      "lede": "本日の Flutter は「12/12 の beta cut 以降 両チャネル不動」が終わり、beta が 3.52.0-0.1.pre→0.2.pre（12/19）へ前進（stable は 3.50.3 / Dart 3.14.3 を据え置き）。技法の主役は、1プロパティを区間ごとに別 Tween で動かす TweenSequence。各 TweenSequenceItem の weight が duration に占める割合で、ConstantTween で停止フレームも挟める。staggered（複数プロパティ）の裏返しだ。",
+      "articleHtml": "<p>本日の Flutter は、連日「12/12 の beta cut 以降 両チャネル不動」としてきた状況が動き、<strong>beta が 3.52.0-0.1.pre → 3.52.0-0.2.pre（12/19 出荷）</strong>へ前進した（stable は <code>3.50.3</code> / Dart 3.14.3 を 10 日据え置き、次 stable は Dart 3.15 を載せる 3.51 系が本命）。技法面の主役は、1つのプロパティを「区間ごとに別 Tween」で多段に動かす <code>TweenSequence</code> だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 170' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='170' fill='#f0fbff' rx='10'/>\n<text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#01579b'>TweenSequence：1プロパティを weight で多段に動かす</text>\n<rect x='40' y='56' width='208' height='46' fill='#81d4fa' stroke='#0288d1' rx='4'/>\n<rect x='248' y='56' width='104' height='46' fill='#e1f5fe' stroke='#0288d1' stroke-dasharray='4 3' rx='4'/>\n<rect x='352' y='56' width='208' height='46' fill='#81d4fa' stroke='#0288d1' rx='4'/>\n<text x='144' y='76' text-anchor='middle' font-size='11' fill='#0f172a'>5 → 10</text>\n<text x='144' y='92' text-anchor='middle' font-size='9' fill='#334155'>ease ・ weight 40</text>\n<text x='300' y='76' text-anchor='middle' font-size='11' fill='#0f172a'>10 を保持</text>\n<text x='300' y='92' text-anchor='middle' font-size='8.5' fill='#334155'>ConstantTween ・ w20</text>\n<text x='456' y='76' text-anchor='middle' font-size='11' fill='#0f172a'>10 → 5</text>\n<text x='456' y='92' text-anchor='middle' font-size='9' fill='#334155'>ease ・ weight 40</text>\n<line x1='40' y1='116' x2='560' y2='116' stroke='#90a4ae'/>\n<text x='40' y='132' text-anchor='middle' font-size='9' fill='#607d8b'>t=0</text>\n<text x='560' y='132' text-anchor='middle' font-size='9' fill='#607d8b'>t=1</text>\n<text x='300' y='154' text-anchor='middle' font-size='9' fill='#455a64'>weight 合計は任意で内部正規化（40/20/40 = 4/2/4）</text>\n</svg><figcaption>図1：TweenSequence の weight 配分。「出て・留まって・戻る」を controller 1本で。</figcaption></figure>\n\n<h4>TweenSequence — 1プロパティを時間で区切る</h4>\n<p>12/17 に扱った staggered が「複数プロパティを時間差」で動かすのに対し、<code>TweenSequence</code> はその裏返しで<strong>1つのプロパティを時間で区切り、区間ごとに別の動き</strong>をさせる。構造は <code>TweenSequence(List&lt;TweenSequenceItem&lt;T&gt;&gt;)</code>。各 <code>TweenSequenceItem(tween:, weight:)</code> の <strong>weight が「その区間がアニメ全体の duration に占める割合」</strong>で、合計は任意（<code>40/20/40</code> でも <code>4/2/4</code> でも内部正規化され同じ比率になる）。</p>\n\n<p>公式例は double を <code>5→10</code>（<code>Tween</code> に ease・weight 40）→ <code>10</code> で停止（<strong><code>ConstantTween(10)</code></strong>・weight 20）→ <code>10→5</code>（ease・weight 40）とし、<code>.animate(controller)</code> で駆動する。<code>ConstantTween</code> が「値を保持する停止区間」の決め手で、途中にフリーズを挟める。<code>T</code> は double 以外に <code>ColorTween</code> / <code>BorderRadiusTween</code> / <code>EdgeInsetsTween</code> も可で、区間ごとに別 Curve を載せられる。逆再生版は <code>FlippedTweenSequence</code>。精密な多段補間を素の Flutter でやるならこれが最短だ。</p>\n\n<h4>その他の今日のポイント</h4>\n<p><strong>状態管理</strong>：Riverpod の codegen（<code>@riverpod</code>）は <strong><code>build()</code> の戻り型だけで Notifier/AsyncNotifier/StreamNotifier を出し分ける</strong>（<code>T</code>=同期・<code>Future&lt;T&gt;</code>=非同期・<code>Stream&lt;T&gt;</code>=購読）。生成 provider は既定 auto-dispose で、常駐させたい時だけ <code>@Riverpod(keepAlive: true)</code>。<strong>パフォーマンス</strong>：1フレームは5つの <code>SchedulerPhase</code>（idle→transientCallbacks→midFrameMicrotasks→persistentCallbacks→postFrameCallbacks）を順に通り、<strong>サイズ/位置を読む処理や showDialog は <code>addPostFrameCallback</code> へ逃がす</strong>のが定石だ。</p>\n\n<h4>ひとことまとめ</h4>\n<p>「staggered は複数プロパティ、TweenSequence は1プロパティの多段。両者は直交で併用もできる」。停止区間は ConstantTween で作る。</p>",
+      "sources": [
+        {
+          "title": "TweenSequence class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/animation/TweenSequence-class.html"
+        },
+        {
+          "title": "TweenSequenceItem class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/animation/TweenSequenceItem-class.html"
+        },
+        {
+          "title": "releases_macos.json（storage.googleapis.com）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        },
+        {
+          "title": "About code generation（riverpod.dev）",
+          "url": "https://riverpod.dev/docs/concepts/about_code_generation"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-20-github-trending",
+      "date": "2026-12-20",
+      "topic": "GitHub Trending",
+      "title": "12/20の話題リポジトリ — 依存ゼロ1ファイルの3D×AIエージェント・論文の図表をAIに描かせる・iOSの券面カスタマイズ",
+      "lede": "本日の急上昇3本は、いずれも新規公開から数日で星を集めた新星。2本は「面倒な制作作業をAIエージェントに委ねる」実用ツール（3Dシーン生成の bob、論文図表作成の PaperDraw）、1本は端末いじりの趣味枠（iOSカスタマイズの Facet）という顔ぶれ。",
+      "articleHtml": "<p>本日の急上昇3本は、いずれも新規公開から数日で星を集めた新星で、2本は<strong>面倒な制作作業を AI エージェントに委ねる</strong>実用ツール、1本は端末いじりの趣味枠——という顔ぶれ。それぞれ「解決したい課題」と「提供する機能」で読み解く。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='232' fill='#f0fdf4' rx='10'/>\n<text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>3本：解決したい課題 → 提供する機能</text>\n<line x1='16' y1='34' x2='584' y2='34' stroke='#bbf7d0'/>\n<text x='24' y='52' font-size='9.5' font-weight='bold' fill='#14532d'>リポジトリ</text>\n<text x='180' y='52' font-size='9.5' font-weight='bold' fill='#991b1b'>解決したい課題</text>\n<text x='390' y='52' font-size='9.5' font-weight='bold' fill='#1d4ed8'>提供する機能</text>\n<line x1='16' y1='60' x2='584' y2='60' stroke='#dcfce7'/>\n<text x='24' y='82' font-size='8.8' fill='#0f172a'>Bndrwe/</text><text x='24' y='94' font-size='8.8' fill='#0f172a'>bob</text>\n<text x='180' y='88' font-size='8.6' fill='#334155'>重いDCC無しでAIに</text><text x='180' y='100' font-size='8.6' fill='#334155'>3Dシーンを作らせたい</text>\n<text x='390' y='88' font-size='8.6' fill='#334155'>依存ゼロ1.08MB単一ファイルで</text><text x='390' y='100' font-size='8.6' fill='#334155'>モデリング/照明/パストレ</text>\n<line x1='16' y1='112' x2='584' y2='112' stroke='#dcfce7'/>\n<text x='24' y='134' font-size='8.8' fill='#0f172a'>xzx34/</text><text x='24' y='146' font-size='8.8' fill='#0f172a'>PaperDraw</text>\n<text x='180' y='140' font-size='8.6' fill='#334155'>論文の図・表作成を</text><text x='180' y='152' font-size='8.6' fill='#334155'>自動化したい</text>\n<text x='390' y='140' font-size='8.6' fill='#334155'>エージェント操作でFigure/</text><text x='390' y='152' font-size='8.6' fill='#334155'>Tableを作図するハーネス</text>\n<line x1='16' y1='164' x2='584' y2='164' stroke='#dcfce7'/>\n<text x='24' y='186' font-size='8.8' fill='#0f172a'>huami1314/</text><text x='24' y='198' font-size='8.8' fill='#0f172a'>Facet</text>\n<text x='180' y='192' font-size='8.6' fill='#334155'>iOSの見た目を自分</text><text x='180' y='204' font-size='8.6' fill='#334155'>好みにいじりたい</text>\n<text x='390' y='192' font-size='8.6' fill='#334155'>Walletカード券面/ステータス</text><text x='390' y='204' font-size='8.6' fill='#334155'>バー/システム表示を改変</text>\n<line x1='16' y1='216' x2='584' y2='216' stroke='#dcfce7'/>\n<text x='300' y='228' text-anchor='middle' font-size='8' fill='#64748b'>いずれも新規公開から数日で急伸（GitHub Search API 実測）</text>\n</svg><figcaption>図1：3本の「解決したい課題 → 提供する機能」対応。</figcaption></figure>\n\n<h4>Bndrwe/bob（Python・⭐約1.1k）</h4>\n<p><strong>解決したい課題：</strong>Blender のような重い DCC ツールを立ち上げなくても、AI エージェント自身に 3D シーンを作らせたい。<strong>提供する機能：</strong>3D モデリング・ライティング・パストレーシングによるレンダリングを、<strong>依存ゼロ・1.08MB の単一ファイル</strong>にまとめて提供する。組み込みが容易で、エージェントのツールとして差し込みやすい。12/18 公開からわずか2日で★約1.1k（ほぼ全数が当日増加）と本日最速級で、「3D×AIエージェント」潮流の最小実装版として急伸している（MIT）。</p>\n\n<h4>xzx34/PaperDraw（Python・⭐約950）</h4>\n<p><strong>解決したい課題：</strong>研究論文で地味に時間を食う「図・テーブル作成」を自動化したい。<strong>提供する機能：</strong>エージェントを操作して論文の Figure / Table を描き起こす<strong>ハーネス</strong>。研究者・学生の具体的な痛みを突く実用ツールだ。12/16 公開から4日で★約950（約240★/日）と本日屈指の伸びで、「AIに制作を任せる」もう1本の実例（Apache-2.0）。</p>\n\n<h4>huami1314/Facet（Swift・⭐約1.4k）</h4>\n<p><strong>解決したい課題：</strong>iOS の見た目を自分好みにいじりたい。<strong>提供する機能：</strong>Wallet カードの券面・ステータスバー・システム表示を変更するカスタマイズユーティリティで、iOS 16.0〜27.3 RC への対応を謳う。12/12 公開から8日で★約1.4k（約170★/日）と着実に急伸。実用性より「端末をいじる楽しさ」を狙う面白さ枠だ（GPL-3.0、改変系のため利用は自己責任・対応状況は要確認）。</p>\n\n<h4>自分が試すなら</h4>\n<p>手元で一番遊べるのは <strong>bob</strong>。依存ゼロ1ファイルなので、エージェントに「簡単なシーンを組んでパストレーシングでレンダリングさせる」を試し、どこまで実用に足るか見極めたい。論文を書く局面なら PaperDraw を図版の下書きに回す使い方が現実的だ。</p>",
+      "sources": [
+        {
+          "title": "Bndrwe/bob",
+          "url": "https://github.com/Bndrwe/bob"
+        },
+        {
+          "title": "xzx34/PaperDraw",
+          "url": "https://github.com/xzx34/PaperDraw"
+        },
+        {
+          "title": "huami1314/Facet",
+          "url": "https://github.com/huami1314/Facet"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-claude-code",
+      "date": "2026-12-19",
+      "topic": "Claude Code",
+      "title": "v2.1.352 — スタックした複数ブランチを一括レビューする /code-review --stack と、MCPツール「引数1個単位」のdeny/ask",
+      "lede": "JST 12/19時点の最新は v2.1.352（米国時間12/17）。スタックした複数ブランチをまとめてレビューし指摘をブランチ別に整理する /code-review --stack、MCPツールの引数1個単位に許可/確認ルールを書ける機能、組織が審査済みプラグインへ移行させる pluginRedirects、/diff の複数リポジトリ対応などを追加。改善6・バグ修正73件を同梱し、更新は claude update で取得できる。",
+      "articleHtml": "<p>JST 12/19 時点の公式 CHANGELOG 最新は <strong>v2.1.352</strong>（米国時間 12/17 公開）。ここ数日はバグ修正中心の小刻みなリリース（12/16 の v2.1.350/351）が続いていたが、352 で<strong>レビューと権限まわりの実用機能</strong>がまとまって入った。※版・項目は公式リリースノートの確認値。</p> <h4>何が新しいか</h4> <p>目玉は <code>/code-review --stack</code>。複数のブランチを積み重ねて開発する「スタック」運用で、スタック全体を一括レビューし、指摘を<strong>ブランチ別に整理</strong>してくれる。<code>--comment</code> を付ければ各ブランチの PR にコメントとして自動投稿する。もう一つは MCP の権限制御で、設定ファイルに <strong>ツールの引数1個単位</strong>の deny/ask ルールを書けるようになった（例：<code>mcp__github__create_pull_request(repo:acme*)</code>）。ほかに、組織が利用者を審査済みプラグインへ移行させる managed 設定 <code>pluginRedirects</code>、<code>/diff</code> の複数リポジトリ対応タブ、macOS で特定 localhost ポートへの接続を許可する <code>sandbox.network.allowLocalPorts</code>、Google Cloud 上の Claude での高速モード <code>/fast</code> などを追加。改善6・バグ修正73件を同梱する。</p> <figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'> <rect x='0' y='0' width='600' height='196' fill='#faf5ff' rx='10'/> <text x='300' y='26' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#6b21a8'>MCPツール権限：「ツール単位」から「引数単位」へ</text> <rect x='26' y='46' width='258' height='128' rx='10' fill='#ffffff' stroke='#d6bcfa'/> <text x='155' y='68' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>従来：ツール単位</text> <text x='42' y='94' font-size='9.5' fill='#334155'>allow mcp__github__create_pull_request</text> <text x='42' y='116' font-size='9.5' fill='#dc2626'>→ どのリポジトリでも作成が通る</text> <text x='42' y='146' font-size='8.6' fill='#64748b'>粒度が粗く、絞り込めない</text> <rect x='316' y='46' width='258' height='128' rx='10' fill='#ffffff' stroke='#d6bcfa'/> <text x='445' y='68' text-anchor='middle' font-size='11' font-weight='bold' fill='#5b21b6'>v2.1.352：引数単位</text> <text x='332' y='94' font-size='9.5' fill='#334155'>...create_pull_request(repo:acme*)</text> <text x='332' y='116' font-size='9.5' fill='#16a34a'>→ acme* のみ許可 / 他は ask・deny</text> <text x='332' y='146' font-size='8.6' fill='#64748b'>書き込み系をリポジトリ単位で封じ込め</text> </svg><figcaption>図1：MCPツールの許可を「引数1個単位」で宣言できるようになった。</figcaption></figure> <h4>実務での使いどころ</h4> <p>スタック運用（1本の大改修を小さなブランチに積む）をしている人は、<code>/code-review --stack --comment</code> を一度回すだけで、各 PR にレビュー指摘が整理されて並ぶ。レビュー往復の手数がまとめて減らせる。MCP の引数単位ルールは、<code>github</code> や社内 MCP に<strong>書き込み系ツール</strong>を開けつつ「本番リポジトリだけは ask」のように、事故を起こしやすい操作だけ確認を挟む設計が書ける。</p> <h4>注意点</h4> <p>折しも 12/14 には、公開された Vite 開発サーバーの重大脆弱性 <strong>CVE-2026-140097</strong>（CVSS 9.1）を悪用し、<code>~/.claude/.credentials.json</code> など<strong>Claude Code の認証情報を優先的に窃取</strong>する implant が報じられた（The Hacker News）。dev サーバーを外部公開しない、露出時はセッション失効と全シークレットのローテーションを——という基本が改めて重い。引数単位 deny/ask は、万一の侵入時に MCP 経由の書き込み範囲を狭める「保険」としても効く。</p> <h4>ひとことまとめ</h4> <p>352 は「<strong>スタックを一括で見る</strong>」「<strong>MCPの許可をリポジトリ単位で締める</strong>」という、チーム開発の現実に寄せた一歩。まず <code>claude update</code> で上げて、スタック運用なら --stack を、MCP を開けているなら引数単位ルールの棚卸しを試したい。</p>",
+      "sources": [
+        {
+          "title": "Claude Code CHANGELOG（公式）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Vite の重大脆弱性を悪用しAIツールの認証情報を窃取（The Hacker News）",
+          "url": "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-nextjs",
+      "date": "2026-12-19",
+      "topic": "Next.js",
+      "title": "自己描画するSVGライン — pathLengthで全長を正規化し、scroll-drivenアニメ（Firefox 159が対応）で依存ゼロに",
+      "lede": "手書きサインやプロセス線を「自分で描かれていく」演出にする SVG のライン描画。中核は stroke-dasharray / stroke-dashoffset だが、2026年は pathLength で全長を 1 に正規化して getTotalLength のJS計測を不要にでき、animation-timeline: scroll()/view() が Firefox 159（2026-12）対応でネイティブに書ける。純CSSで軽量に組める流れが明確になった。",
+      "articleHtml": "<p>手書きサイン、接続ルート線、プロセスのタイムライン、ロゴの「描き込み」ヒーロー——線が<strong>自分で描かれていく</strong>演出は、モダンサイト（特にスクロールテリング）の定番だ。中核は昔ながらの <code>stroke-dasharray</code> / <code>stroke-dashoffset</code> だが、2026年は<strong>JS依存ゼロ・コンポジタ合成</strong>の軽量実装が現実的になった。</p> <h4>仕組み：破線を使って線を隠し、ずらして描く</h4> <p><code>stroke-dasharray</code> は「破線の線と間隔」、<code>stroke-dashoffset</code> は破線パターンの開始位置をずらす値。<strong>破線1本＝パス全長</strong>にして offset を全長ぶんにすると、線は画面外へ逃げて“隠れる”。offset を 0 へアニメすれば線が現れる＝描かれる。従来は JS の <code>getTotalLength()</code> で全長を測って代入していたが、<strong><code>pathLength=\"1\"</code> を属性で付けると全長が 1 に正規化</strong>され、CSS に <code>stroke-dasharray:1; stroke-dashoffset:1</code> と即書ける（JS計測が不要）。</p> <figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'> <rect x='0' y='0' width='600' height='180' fill='#f0f7ff' rx='10'/> <text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>dashoffset を 1→0 にすると線が描かれる</text> <text x='70' y='58' font-size='10' fill='#334155'>offset:1（全長）＝隠れている</text> <path d='M60 86 C150 60 250 112 320 80 S470 96 540 74' pathLength='1' stroke='#93c5fd' stroke-width='3' fill='none' stroke-dasharray='1' stroke-dashoffset='1'/> <path d='M60 86 C150 60 250 112 320 80' pathLength='1' stroke='#2563eb' stroke-width='3' fill='none'/> <text x='70' y='140' font-size='10' fill='#334155'>offset:0.4 ＝途中まで描画</text> <text x='70' y='162' font-size='8.6' fill='#64748b'>pathLength=&apos;1&apos; で全長を1に正規化 → CSSだけで制御</text> </svg><figcaption>図1：破線を全長ぶんずらして隠し、offsetを0へ近づけて描く。pathLengthで全長計測が不要に。</figcaption></figure> <h4>スクロール連動がネイティブに</h4> <p>トリガーは3種：load は <code>@keyframes ... forwards</code>、hover/focus は <code>transition</code>、scroll は <code>animation-timeline: view()</code>＋<code>animation-range</code>。この <code>scroll()/view()</code> は Chrome/Edge 115+ に加え<strong>Firefox 159（2026-12）で対応</strong>したが、<strong>Safari は未対応</strong>（約75%）。<code>@supports</code> でオプトインし、未対応は IntersectionObserver＋transition にフォールバックする Progressive Enhancement が定石だ。</p><pre><code>.draw { fill:none; stroke-width:3; stroke-dasharray:1; stroke-dashoffset:1; }\n@keyframes draw { to { stroke-dashoffset:0; } }\n.scroll .draw { animation: draw linear forwards;\n  animation-timeline: view(); animation-range: entry 10% cover 55%; }</code></pre><h4>App Routerでの置き方と落とし穴</h4> <p>load/hover/scroll の純CSS描画は <strong><code>'use client'</code> 不要＝Server Component のまま</strong>置ける（初期HTMLに描画後の状態が出るので SSR 一致・JS無効でも線は見える）。<code>'use client'</code> が要るのは IntersectionObserver フォールバックや動的計測の島だけ。落とし穴は、JSで初期値→transitionを同一フレームで変えると発火しないこと（<code>getBoundingClientRect()</code> で強制リフローを挟む）。レスポンシブで線幅を一定に保つなら <code>vector-effect: non-scaling-stroke</code>。<code>prefers-reduced-motion: reduce</code> では動きを止めて <code>stroke-dashoffset:0</code>（描き終えた状態）を即表示する。</p> <h4>ひとことまとめ</h4> <p>「全長は pathLength で正規化、トリガーは @keyframes / transition / scroll-timeline、未対応は PE でフォールバック」。これで GSAP なしでも数行の純CSSでライン描画が組める。Safari 対応までは <code>@supports</code> の二段構えを忘れずに。</p>",
+      "sources": [
+        {
+          "title": "pathLength makes SVG path animations easier（Stefan Judis）",
+          "url": "https://stefanjudis.com/today-i-learned/pathlength-makes-makes-svg-path-animations-easier-to-manage"
+        },
+        {
+          "title": "Firefox 159 で scroll-driven animations 対応（InfoQ）",
+          "url": "https://www.infoq.com/news/2026/12/firefox-159-scroll-animations/"
+        },
+        {
+          "title": "Scroll-driven animation timelines（MDN）",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations/Timelines"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-flutter",
+      "date": "2026-12-19",
+      "topic": "Flutter",
+      "title": "implicitアニメは AnimatedContainer だけじゃない — プロパティ別 Animated* の総ざらいと選び方",
+      "lede": "版は据え置き8日目（stable 3.50.3 / beta 3.52.0-0.1.pre）で動かないので、今日は『controller不要で書けるimplicitアニメ』を棚卸し。AnimatedContainer と TweenAnimationBuilder の間に、1プロパティ専用の軽量 Animated* ウィジェット群がある。いずれも target 値を setState で変えるだけで旧値→新値を自動補間する。",
+      "articleHtml": "<p>Flutter の版は 12/12 の beta cut 以降<strong>据え置き8日目</strong>（stable <code>3.50.3</code>/Dart 3.14.3、beta <code>3.52.0-0.1.pre</code>/Dart 3.15.0）。動きがない今日は、<strong>controller 不要で書ける implicit アニメーション</strong>を体系的に棚卸しする。<code>AnimatedContainer</code> だけが implicit ではない。</p> <h4>プロパティ別の専用ウィジェット群</h4> <p>コア群は <code>ImplicitlyAnimatedWidget</code> を継承し、<strong><code>duration</code> 必須</strong>＋<code>curve</code>（既定 linear）。新しい値を渡して再 build すれば旧値→新値を自動補間し、<code>onEnd</code> で完了通知が来る。切り替えは <strong>setState で target を変えるだけ</strong>だ。</p> <figure class='fig'><svg viewBox='0 0 600 230' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'> <rect x='0' y='0' width='600' height='230' fill='#eefcff' rx='10'/> <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>動かしたいプロパティ → 専用 Animated* ウィジェット</text> <line x1='300' y1='34' x2='300' y2='220' stroke='#bae6fd'/> <text x='24' y='56' font-size='10' fill='#0f172a'>不透明度 →</text><text x='120' y='56' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedOpacity</text> <text x='24' y='82' font-size='10' fill='#0f172a'>整列 →</text><text x='120' y='82' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedAlign</text> <text x='24' y='108' font-size='10' fill='#0f172a'>Stack内の位置 →</text><text x='120' y='108' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedPositioned</text> <text x='24' y='134' font-size='10' fill='#0f172a'>サイズ →</text><text x='120' y='134' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedSize</text> <text x='24' y='160' font-size='10' fill='#0f172a'>拡大縮小 →</text><text x='120' y='160' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedScale</text> <text x='24' y='186' font-size='10' fill='#0f172a'>余白 →</text><text x='120' y='186' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedPadding</text> <text x='318' y='56' font-size='10' fill='#0f172a'>回転 →</text><text x='410' y='56' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedRotation</text> <text x='318' y='82' font-size='10' fill='#0f172a'>スライド →</text><text x='410' y='82' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedSlide</text> <text x='318' y='108' font-size='10' fill='#0f172a'>文字スタイル →</text><text x='410' y='108' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedDefaultTextStyle</text> <text x='318' y='134' font-size='10' fill='#0f172a'>影/elevation →</text><text x='410' y='134' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedPhysicalModel</text> <text x='318' y='160' font-size='10' fill='#0f172a'>2子の切替 →</text><text x='410' y='160' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedCrossFade</text> <text x='318' y='186' font-size='10' fill='#0f172a'>複数同時 →</text><text x='410' y='186' font-size='10' font-weight='bold' fill='#0369a1'>AnimatedContainer</text> <text x='24' y='214' font-size='8.6' fill='#64748b'>専用版が無いプロパティは TweenAnimationBuilder で後付け、繰返/反転/物理は explicit controller</text> </svg><figcaption>図1：動かしたい1プロパティには、まず専用のAnimated*を。これが最小記述になる。</figcaption></figure> <h4>選び方の指針</h4> <p>専用ウィジェットがあるプロパティは<strong>それが最小記述</strong>（opacity→AnimatedOpacity、位置→AnimatedAlign/Positioned、サイズ→AnimatedSize）。複数プロパティを同時に動かすなら <code>AnimatedContainer</code>、アニメ版の無いプロパティ（サードパーティ含む）は <code>TweenAnimationBuilder</code>、繰り返し・反転・物理・ステガーが要るなら explicit の <code>AnimationController</code>＋<code>*Transition</code> に進む。</p> <h4>注意点</h4> <p>共通して <code>duration</code> は必須で、切替は setState で target を変えるだけ。ひっかかりやすいのは起点の違いで、<code>AnimatedContainer</code> は「<strong>自身の</strong>プロパティ変化」が起点なのに対し、<code>AnimatedSize</code> は「<strong>子の</strong>サイズ変化」が起点。また、アニメ中の不透明度は素の <code>Opacity</code> より <code>AnimatedOpacity</code> が推奨（saveLayer の扱いで有利）。<code>AnimatedCrossFade</code> は固定2子の往復で、任意の差し替えが要るなら <code>AnimatedSwitcher</code> と使い分ける。</p> <h4>ひとことまとめ</h4> <p>「1プロパティ＝専用Animated*、複数＝AnimatedContainer、無ければTweenAnimationBuilder、凝るならcontroller」。この早見で、implicit で済む UI 遷移はほぼ controller なしに書ける。</p>",
+      "sources": [
+        {
+          "title": "Animation and motion widgets（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/ui/widgets/animation"
+        },
+        {
+          "title": "AnimatedPositioned class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/widgets/AnimatedPositioned-class.html"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-github-trending",
+      "date": "2026-12-19",
+      "topic": "GitHub Trending",
+      "title": "12/19の話題リポジトリ — x86バイト列まで検証するRustライク言語・$5でモデム/SIM無しLTE・スマホ動画を実寸Blender化",
+      "lede": "本日 GitHub で急伸した3本は、いずれも「低レイヤー × 検証/再現」に振れている。生成コードの正しさを実行バイナリまで保証する言語、専用ハード無しでLTEに繋ぐ無線実装、スマホ動画から実寸の3Dシーンを起こすツール。『どんな課題を解き、何ができるのか』で並べる。",
+      "articleHtml": "<p>本日の急上昇3本は、抽象度の高い AI プロダクトより<strong>低レイヤーの「正しさ」と「再現」</strong>に寄った顔ぶれ。生成物を実行バイナリまで検証する言語、専用チップ無しで通信する無線実装、現実空間を実寸で3D化するツール——それぞれ解く課題と提供機能で読み解く。</p> <figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'> <rect x='0' y='0' width='600' height='232' fill='#f0fdf4' rx='10'/> <text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>3本：解決したい課題 → 提供する機能</text> <line x1='16' y1='34' x2='584' y2='34' stroke='#bbf7d0'/> <text x='24' y='52' font-size='9.5' font-weight='bold' fill='#14532d'>リポジトリ</text> <text x='180' y='52' font-size='9.5' font-weight='bold' fill='#991b1b'>解決したい課題</text> <text x='400' y='52' font-size='9.5' font-weight='bold' fill='#1d4ed8'>提供する機能</text> <line x1='16' y1='60' x2='584' y2='60' stroke='#dcfce7'/> <text x='24' y='82' font-size='8.8' fill='#0f172a'>anthropics/</text><text x='24' y='94' font-size='8.8' fill='#0f172a'>rattle</text> <text x='180' y='88' font-size='8.6' fill='#334155'>生成コードの正しさを実行</text><text x='180' y='100' font-size='8.6' fill='#334155'>バイナリまで保証したい</text> <text x='400' y='88' font-size='8.6' fill='#334155'>Rustライク+依存型で x86</text><text x='400' y='100' font-size='8.6' fill='#334155'>バイト列までE2E検証</text> <line x1='16' y1='112' x2='584' y2='112' stroke='#dcfce7'/> <text x='24' y='134' font-size='8.8' fill='#0f172a'>jonathanmuller/</text><text x='24' y='146' font-size='8.8' fill='#0f172a'>NoModem</text> <text x='180' y='140' font-size='8.6' fill='#334155'>専用モデム/SIM無しで</text><text x='180' y='152' font-size='8.6' fill='#334155'>LTEに繋ぎたい/学びたい</text> <text x='400' y='140' font-size='8.6' fill='#334155'>$5 ESP32のWi-FiをSDR化</text><text x='400' y='152' font-size='8.6' fill='#334155'>SoftSIM+実IP+UDP/TCP</text> <line x1='16' y1='164' x2='584' y2='164' stroke='#dcfce7'/> <text x='24' y='186' font-size='8.8' fill='#0f172a'>TiElixir/</text><text x='24' y='198' font-size='8.8' fill='#0f172a'>blender-anything</text> <text x='180' y='192' font-size='8.6' fill='#334155'>実空間を手早く正確に</text><text x='180' y='204' font-size='8.6' fill='#334155'>3D化したい</text> <text x='400' y='192' font-size='8.6' fill='#334155'>スマホ動画+既知サイズ→</text><text x='400' y='204' font-size='8.6' fill='#334155'>実寸でBlender再構築</text> <line x1='16' y1='216' x2='584' y2='216' stroke='#dcfce7'/> <text x='300' y='228' text-anchor='middle' font-size='8' fill='#64748b'>いずれも新規公開から数日で急伸（Trendshift日次）</text> </svg><figcaption>図1：3本の「課題→機能」対応。低レイヤーの検証・再現がテーマ。</figcaption></figure> <h4>anthropics/rattle（Rust系・⭐約7.3k）</h4> <p><strong>解決したい課題：</strong>コンパイラやコード生成の「正しさ」は、ふつう途中の中間表現までしか保証されない。最終的に走る<strong>x86バイナリのバイト列</strong>まで正しいと言い切りたい、という要求に応える。<strong>提供する機能：</strong>Rustライクな構文に<strong>依存型</strong>を加え、コンパイラのバックエンドまで検証済みで、生成した実行ファイルをバイト列レベルまでエンドツーエンドに形式検証する（Lean で形式化）。高速デバッグビルドと高速バイナリの両立も掲げる。12/17 公開から2日で★約7.3k・本日 Trendshift 日次1位と最速の新星。※READMEは「リサーチプレビュー・未メンテ・未監査、本番や信頼できないコードには使うな」と明記（Apache-2.0・Anthropic PBC）。</p> <h4>jonathanmuller/NoModem（C+Python・⭐約2.0k）</h4> <p><strong>解決したい課題：</strong>LTE 通信には専用モデムチップと SIM が要る——この前提を外して、安価なマイコンだけで通信したい／無線の中身を自作で学びたい。<strong>提供する機能：</strong>$5 の ESP32-S3 の Wi-Fi 無線を<strong>ソフトウェア無線(SDR)</strong>として使い、物理 SIM の代わりに SoftSIM プロファイルで LTE に接続、実 IP を取得して UDP/TCP を流す。受信専用の基地局スキャナも同梱。12/17 公開から2日で★約2.0k。※送信はデフォルト無効、READMEは許可済みの管理ラボ限定・電波法規順守を明記（AGPL-3.0）。</p> <h4>TiElixir/blender-anything（Python・⭐約876）</h4> <p><strong>解決したい課題：</strong>現実の部屋や物を 3D シーンに起こすのは手間で、スケールもずれがち。<strong>提供する機能：</strong>スマホで撮った動画と既知サイズ（床タイル等）を渡すと、カメラパスとシーン形状を解いて<strong>実寸のまま Blender に再構築</strong>する。各オブジェクトを measured/estimated/guessed とラベル付けし、照明もマッチングする“まず測ってから当てる”方針。12/16 公開から3日で★約876。※人・画面・ナンバープレートを避けるプライバシー配慮を推奨（Python・MIT）。</p> <h4>ひとことまとめ</h4> <p>自分が試すなら、まず <strong>rattle</strong> の README とサンプルで「検証済みコンパイル」の手触りを掴む（本番投入は不可）。<strong>blender-anything</strong> は MIT で実務の 3D キャプチャに転用しやすく、<strong>NoModem</strong> は無線の原理を手を動かして学ぶ教材として、法規を守れるラボ前提で眺めたい。</p>",
+      "sources": [
+        {
+          "title": "anthropics/rattle",
+          "url": "https://github.com/anthropics/rattle"
+        },
+        {
+          "title": "jonathanmuller/NoModem",
+          "url": "https://github.com/jonathanmuller/NoModem"
+        },
+        {
+          "title": "TiElixir/blender-anything",
+          "url": "https://github.com/TiElixir/blender-anything"
+        }
+      ]
+    },
     {
       "id": "2026-12-18-claude-code",
       "date": "2026-12-18",
@@ -1993,178 +2173,6 @@
         {
           "title": "Claude Code × GitLab 統合ガイド（The Prompt Shelf）",
           "url": "https://thepromptshelf.dev/blog/claude-code-gitlab-integration-guide-2026/"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-07-nextjs",
-      "date": "2026-09-07",
-      "topic": "Next.js",
-      "title": "middleware.ts は proxy.ts へ — Next.js 16「リクエスト前処理の表玄関」を正しく使う",
-      "lede": "単なる改名ではない。runtime 既定が Edge→Node.js に変わり runtime 指定は throw、公式は Proxy を「最後の手段」と明文化した。",
-      "articleHtml": "\n<p>Next.js 16 の目玉のひとつが、長年おなじみの <strong><code>middleware.ts</code> → <code>proxy.ts</code></strong> というファイル規約のリネーム。だが本質は名前ではない。<code>middleware.ts</code> は deprecated（削除ではなく非推奨）となり、公式は Proxy を<strong>「最後の手段（last resort）」</strong>と設計スタンスを明文化した。Express の middleware と混同され濫用されてきた歴史への軌道修正だ。</p>\n\n<h4>何が変わったか（最重要は runtime）</h4>\n<p>v16.0.0 で Proxy は <strong>Node.js runtime が既定</strong>（旧 Middleware は Edge 既定）。しかも <code>export const runtime = 'edge'</code> のような <strong>runtime 指定を書くと throw</strong> する＝実行環境は固定で選べない。「Edge だから Node API が使えない」を前提に組んでいたロジックは Node.js 前提へ置き換え可能になる一方、Edge の地理分散を当て込んだレイテンシ設計は前提が崩れる。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='12'>\n  <text x='150' y='24' text-anchor='middle' font-size='13' fill='#555'>middleware.ts（〜v15）</text>\n  <text x='450' y='24' text-anchor='middle' font-size='13' fill='#1f4fa8' font-weight='bold'>proxy.ts（v16〜）</text>\n  <line x1='300' y1='34' x2='300' y2='180' stroke='#ddd'/>\n  <g fill='#333'>\n    <text x='40' y='60'>runtime 既定</text><text x='150' y='60' fill='#a75c17'>Edge</text>\n    <text x='360' y='60'>runtime 既定</text><text x='450' y='60' fill='#1a7f37'>Node.js</text>\n    <text x='40' y='90'>runtime 指定</text><text x='150' y='90' fill='#a75c17'>可</text>\n    <text x='360' y='90'>runtime 指定</text><text x='450' y='90' fill='#c0392b'>throw</text>\n    <text x='40' y='120'>位置づけ</text><text x='150' y='120'>汎用前処理</text>\n    <text x='360' y='120'>位置づけ</text><text x='450' y='120' fill='#1a7f37'>最後の手段</text>\n    <text x='40' y='150'>正規化フラグ</text><text x='150' y='150' font-size='11'>skipMiddleware…</text>\n    <text x='360' y='150'>正規化フラグ</text><text x='450' y='150' font-size='11' fill='#1f4fa8'>skipProxy…</text>\n  </g>\n</svg><figcaption>図1：middleware.ts と proxy.ts の主な違い。runtime の既定と可否が最重要。</figcaption></figure>\n\n<h4>matcher とセキュリティの落とし穴</h4>\n<p><code>config.matcher</code> が無いと <code>_next/static</code> や <code>public/</code> 資産まで<strong>全リクエストで発火</strong>する。否定ルックアヘッドで除外が定石だ。</p>\n<pre><code>export const config = {\n  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],\n}</code></pre>\n<p>ただし <code>_next/data/*</code> は除外指定しても走り続ける（データルート保護漏れを防ぐ意図的仕様）。さらに <strong>Server Function は使用先ルートへの POST 扱い</strong>なので、matcher 除外で Proxy を素通りしうる。公式は「<strong>認証・認可は各 Server Function 内と DAL（Data Access Layer）で必ず検証し、Proxy だけに頼るな</strong>」と明言する。Proxy は粗いゲート、認可の真実の源は DAL。</p>\n\n<h4>移行手順</h4>\n<p><code>npx @next/codemod@canary middleware-to-proxy .</code> でファイル名・関数名を自動置換。<code>skipMiddlewareUrlNormalize</code>→<code>skipProxyUrlNormalize</code> にリネーム、<code>runtime</code> 指定は削除する。認可を Proxy 依存にしていたら DAL / Server Function 内検証へ移す。</p>\n\n<p><strong>ひとこと：</strong>「アプリ前段のネットワーク境界」という名前どおりの役割に絞れば健全。早期リダイレクト・CORS プリフライト・ロケール振り分けだけを Proxy に残そう。</p>",
-      "sources": [
-        {
-          "title": "Renaming Middleware to Proxy — Next.js docs",
-          "url": "https://nextjs.org/docs/messages/middleware-to-proxy"
-        },
-        {
-          "title": "proxy.js — File-system conventions（Next.js）",
-          "url": "https://nextjs.org/docs/app/api-reference/file-conventions/proxy"
-        },
-        {
-          "title": "Upgrading: Version 16 — Next.js",
-          "url": "https://nextjs.org/docs/app/guides/upgrading/version-16"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-07-flutter",
-      "date": "2026-09-07",
-      "topic": "Flutter",
-      "title": "Flutter 3.47 / Dart 3.13 の実務移行 — primary constructors・Impeller デスクトップ既定",
-      "lede": "2026-08-12 リリース。primary constructors が stable、Impeller が macOS/Windows/Linux でも既定、Widget Previews stable の3点が効く。",
-      "articleHtml": "\n<p>今日の主役は <strong>Flutter 3.47 / Dart 3.13</strong>（2026-08-12 リリース、現行安定版 3.47.1 / 3.13.1）の実務移行。年4回（2/5/8/11月）サイクルの一環で、実務インパクトが大きいのは <strong>primary constructors の stable 化</strong>・<strong>Impeller のデスクトップ既定</strong>・<strong>material/cupertino の standalone パッケージ化＋Widget Previews stable</strong> の3点だ。</p>\n\n<h4>何が新しいか</h4>\n<p>Dart 3.13 の <strong>primary constructors</strong> は、クラスヘッダで constructor と instance 変数を <strong>1行で宣言</strong>でき boilerplate を大幅に削減する。レンダラは <strong>Impeller が macOS/Windows/Linux でも既定</strong>に（iOS=Metal／Android=Vulkan は従来どおり）。Impeller は全 shader を build 時に AOT precompile するため <strong>shader compilation jank を排除</strong>し、複雑アニメでも 120fps を狙える。Web は experimental で <strong>WasmGC 移行</strong>を継続（<code>dart:html → package:web</code>）。</p>\n\n<pre><code>// 従来\nclass Point {\n  final int x; final int y;\n  Point(this.x, this.y);\n}\n// primary constructors（Dart 3.13）\nclass Point(final int x, final int y) {}</code></pre>\n\n<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='12'>\n  <text x='300' y='22' text-anchor='middle' font-size='13' fill='#0277bd' font-weight='bold'>Impeller 既定レンダラ（3.47）</text>\n  <g>\n    <rect x='20' y='45' width='130' height='70' rx='10' fill='#e6f5fc' stroke='#0277bd'/>\n    <text x='85' y='72' text-anchor='middle'>iOS</text><text x='85' y='94' text-anchor='middle' fill='#0277bd'>Metal</text>\n    <rect x='170' y='45' width='130' height='70' rx='10' fill='#e6f5fc' stroke='#0277bd'/>\n    <text x='235' y='72' text-anchor='middle'>Android</text><text x='235' y='94' text-anchor='middle' fill='#0277bd'>Vulkan</text>\n    <rect x='320' y='45' width='260' height='70' rx='10' fill='#eafaf0' stroke='#1a7f37'/>\n    <text x='450' y='72' text-anchor='middle'>macOS / Windows / Linux</text>\n    <text x='450' y='94' text-anchor='middle' fill='#1a7f37' font-weight='bold'>Impeller が新たに既定に</text>\n  </g>\n</svg><figcaption>図1：3.47 でデスクトップ3 OS にも Impeller が既定化。shader jank を build 時に排除。</figcaption></figure>\n\n<h4>実務での使いどころと注意</h4>\n<p>新規は language version を <code>^3.13.0</code> に上げ、モデル/DTO の定型を primary constructors で圧縮する。デスクトップ配布は Impeller 既定でカクつきが減る。ただし <strong>Web の Wasm はまだ experimental</strong> で、<code>dart:html</code> 依存は <code>package:web</code> へ移行が必要。experimental な multi-window API も本番投入は慎重に。次の機能リリースは 2026 年 11 月。</p>\n\n<p><strong>ひとこと：</strong>まず primary constructors でモデル層を書き換え、生成される差分の小ささを体感するのが移行の入口として手頃。</p>",
-      "sources": [
-        {
-          "title": "What's new in Flutter 3.47（Flutter Blog）",
-          "url": "https://flutter.dev/blog/whats-new-in-flutter-3-47"
-        },
-        {
-          "title": "Flutter 3.47.0 release notes",
-          "url": "https://docs.flutter.dev/release/release-notes/release-notes-3.47.0"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-07-github-trending",
-      "date": "2026-09-07",
-      "topic": "GitHub Trending",
-      "title": "9/7の話題リポジトリ — モデルゲートウェイ・3D人体解剖・薄いグラフィックスAPI",
-      "lede": "本日 Trendshift 日次上位はいずれも New 2026 の新星。エージェント一色のトレンドに毛色の違うジャンルが食い込んだ3本。",
-      "articleHtml": "\n<p>本日 Trendshift 日次ランキングの上位を占めたのは、いずれも <strong>公開直後の新星（New 2026）</strong>。AI エージェント/スキル一色の流れに、モデル基盤・科学教育・低レイヤー描画とジャンルの異なる3本が食い込んだのが今日の共通点だ。各リポジトリを「解決したい課題」と「提供する機能」で読み解く。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='11.5'>\n  <rect x='8' y='8' width='584' height='194' rx='10' fill='#f7fbf8' stroke='#3fb950'/>\n  <line x1='200' y1='8' x2='200' y2='202' stroke='#cfe8d5'/>\n  <line x1='396' y1='8' x2='396' y2='202' stroke='#cfe8d5'/>\n  <line x1='8' y1='44' x2='592' y2='44' stroke='#cfe8d5'/>\n  <text x='16' y='30' font-weight='bold' fill='#1a7f37'>リポジトリ</text>\n  <text x='210' y='30' font-weight='bold' fill='#c0392b'>解決したい課題</text>\n  <text x='406' y='30' font-weight='bold' fill='#1f6feb'>提供する機能</text>\n  <text x='16' y='72'>experiential</text><text x='16' y='88' fill='#777' font-size='10'>YC S2026</text>\n  <text x='210' y='72'>モデルが乱立し切替/</text><text x='210' y='87'>継続改善が分断</text>\n  <text x='406' y='72'>全モデルを束ねる</text><text x='406' y='87'>OSSゲートウェイ+継続学習</text>\n  <line x1='8' y1='104' x2='592' y2='104' stroke='#e3f1e7'/>\n  <text x='16' y='130'>human-atlas</text><text x='16' y='146' fill='#777' font-size='10'>MIT/JS</text>\n  <text x='210' y='130'>3D解剖学習が高価・</text><text x='210' y='145'>APIキー必須になりがち</text>\n  <text x='406' y='130'>2,234メッシュを</text><text x='406' y='145'>ブラウザ完結で検索/分解</text>\n  <line x1='8' y1='162' x2='592' y2='162' stroke='#e3f1e7'/>\n  <text x='16' y='188'>NoGraphicsAPI</text><text x='16' y='200' fill='#777' font-size='10'>C++/Vulkan</text>\n  <text x='210' y='188'>グラフィックスAPIの抽象が厚い</text>\n  <text x='406' y='188'>最新Vulkan拡張で最小API実装例</text>\n</svg><figcaption>図1：本日の3本を「課題 → 提供機能」で対応づけ。</figcaption></figure>\n\n<h4>experientiallabs/experiential（—・⭐—、Trendshift 日次2位）</h4>\n<p><strong>解決したい課題：</strong>クローズド/OSS/ローカル/自作モデルが乱立し、切り替え・ルーティング・自前モデルの継続改善が分断されている。<strong>提供する機能：</strong>それらを単一のコントロールプレーンで束ねる OSS モデルゲートウェイ。トラフィックを学習に回して自前モデルを継続改善する CLaaS を掲げ「OSS 版 OpenRouter」を自称する。<strong>なぜ今：</strong>Waabi/AutoGPT 出身者が立ち上げた YC S2026 採択スタートアップの公開直後リポで、切り口の新規性から初日で急浮上した。</p>\n\n<h4>ashemag/human-atlas（JavaScript・⭐—、Trendshift 日次4位）</h4>\n<p><strong>解決したい課題：</strong>3D 人体解剖の学習・可視化は高価な商用ツールや API キーが要りがち。<strong>提供する機能：</strong>BodyParts3D を 2,234 個の選択可能メッシュに分解し、15 の解剖系統・3,432 概念を検索/分解表示するブラウザ完結の 3D 解剖エクスプローラ（API キー不要、コード MIT／データ CC BY 4.0）。<strong>なぜ今：</strong>エージェント一色の上位に食い込んだ希少な「科学×教育」枠で、ローカルデモ即体験の手軽さが効いた。</p>\n\n<h4>sebbbi/NoGraphicsAPI（C++・⭐—、Trendshift 日次7位）</h4>\n<p><strong>解決したい課題：</strong>グラフィックス API は抽象化が厚く、より薄く速い層を求める声がある。<strong>提供する機能：</strong>最新の Vulkan 拡張の上に構築した最小構成グラフィックス API 実装例。著者のブログ「No Graphics API」と SIGGRAPH 講演の内容を、可能な限りそのまま動く形で示す。<strong>なぜ今：</strong>著名グラフィックスエンジニア sebbbi（Sebastian Aaltonen）が持論を実コードで示したことで、ゲーム/レンダリング界隈から急浮上した。</p>\n\n<p><strong>まとめ：</strong>自分が試すなら業務直結の experiential をまずローカルで動かし、モデルルーティングの手触りを確認したい。human-atlas と NoGraphicsAPI は、トレンドが AI 一辺倒でないことを思い出させてくれる箸休めだ。</p>",
-      "sources": [
-        {
-          "title": "experientiallabs/experiential",
-          "url": "https://github.com/experientiallabs/experiential"
-        },
-        {
-          "title": "ashemag/human-atlas",
-          "url": "https://github.com/ashemag/human-atlas"
-        },
-        {
-          "title": "sebbbi/NoGraphicsAPI",
-          "url": "https://github.com/sebbbi/NoGraphicsAPI"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-06-claude-code",
-      "date": "2026-09-06",
-      "topic": "Claude Code",
-      "title": "Claude Code v2.1.261 — インライン出力上限を128Kへ、/skill-doctor で未使用Skillのコンテキスト費用を可視化、/status に組織ポリシー行",
-      "lede": "9/4のv2.1.261は67件のCLI変更を含む更新。bashOutputMaxChars/taskOutputMaxCharsでコマンドやバックグラウンドタスクのインライン出力を最大128K文字まで受け取れるようになり、長いビルドログのファイル退避が減る。/skill-doctorはロード済みなのに未使用のSkillとそのコンテキスト費用を一覧化し、トークン効率の棚卸しに効く。/statusには組織ポリシー未読込の理由行も追加。",
-      "articleHtml": "<p>9月4日リリースの <b>v2.1.261</b> は67件のCLI変更を含む更新で、テーマは「長い出力の扱い」と「肥大化したコンテキスト」という日々のつまずきを片付けることにある。派手な新機能というより、毎日の効率を底上げする回だ。</p><h4>何が新しいか</h4><p>最大の追加は <code>bashOutputMaxChars</code> と <code>taskOutputMaxChars</code> の2設定で、コマンドやバックグラウンドタスクの出力をClaudeが<b>インラインで受け取れる量を最大128K文字まで</b>引き上げられる。これまで長いビルドログはファイルへ退避され、読み直す手間が発生していたが、その往復が減る。あわせて未使用Skillを棚卸しする <code>/skill-doctor</code> が追加され、<b>ロード済みなのに使われていないSkillと、それが消費しているコンテキスト費用</b>を一覧表示する。<code>/status</code> と <code>claude doctor</code> には<b>組織ポリシー(Organization policy)</b>行が加わり、プロキシがエンドポイントを通していないなど、ポリシーが読み込めなかった理由が分かる。少し前の <b>v2.1.257</b> では既定Fableモデルが <b>Claude Fable 5.1</b>(1Mコンテキスト・入力$10/出力$50 per M)へ更新されている。</p><figure class='fig'><svg viewBox='0 0 600 170' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='170' rx='8' fill='#f7f4ff'/><text x='16' y='26' font-size='13' font-weight='700' fill='#5840d6'>v2.1.261 の3つの要点</text><rect x='16' y='40' width='183' height='110' rx='6' fill='#ffffff' stroke='#7b3fe4'/><text x='30' y='64' font-size='12' font-weight='700' fill='#5840d6'>128K 出力</text><text x='30' y='88' font-size='10.5' fill='#24292f'>bashOutputMaxChars /</text><text x='30' y='104' font-size='10.5' fill='#24292f'>taskOutputMaxChars</text><text x='30' y='126' font-size='10.5' fill='#24292f'>長いログを会話内で確認</text><rect x='209' y='40' width='183' height='110' rx='6' fill='#ffffff' stroke='#7b3fe4'/><text x='223' y='64' font-size='12' font-weight='700' fill='#5840d6'>/skill-doctor</text><text x='223' y='88' font-size='10.5' fill='#24292f'>未使用Skillを一覧</text><text x='223' y='104' font-size='10.5' fill='#24292f'>コンテキスト費用を可視化</text><text x='223' y='126' font-size='10.5' fill='#24292f'>剪定でトークン節約</text><rect x='402' y='40' width='182' height='110' rx='6' fill='#ffffff' stroke='#7b3fe4'/><text x='416' y='64' font-size='12' font-weight='700' fill='#5840d6'>組織ポリシー行</text><text x='416' y='88' font-size='10.5' fill='#24292f'>/status ・ claude doctor</text><text x='416' y='104' font-size='10.5' fill='#24292f'>未読込の理由を表示</text><text x='416' y='126' font-size='10.5' fill='#24292f'>プロキシ設定の診断に</text></svg><figcaption>図1：v2.1.261の3本柱——128K出力・skill棚卸し・組織ポリシー可視化。</figcaption></figure><h4>仕組みのポイント</h4><p>Skillは <code>description</code> が現在のタスクに一致すると自動ロードされる長期知識だが、<b>ロードされた瞬間からトークンを消費する</b>。使わないSkillが常駐するとコンテキストが圧迫され、応答のコストと質に響く。<code>/skill-doctor</code> はこの「見えない出費」を可視化し、剪定の判断材料をくれる。</p><figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='150' rx='8' fill='#faf9ff'/><text x='16' y='26' font-size='12.5' font-weight='700' fill='#5840d6'>Skillの「見えない出費」を /skill-doctor で断つ</text><rect x='20' y='50' width='120' height='54' rx='6' fill='#ede9fe' stroke='#7b3fe4'/><text x='80' y='73' font-size='10.5' fill='#4c1d95' text-anchor='middle'>description一致で</text><text x='80' y='89' font-size='10.5' fill='#4c1d95' text-anchor='middle'>自動ロード</text><rect x='170' y='50' width='120' height='54' rx='6' fill='#fff' stroke='#c4b5fd'/><text x='230' y='73' font-size='10.5' fill='#24292f' text-anchor='middle'>使われず常駐</text><text x='230' y='89' font-size='10.5' fill='#b91c1c' text-anchor='middle'>トークン消費</text><rect x='320' y='50' width='120' height='54' rx='6' fill='#fff' stroke='#c4b5fd'/><text x='380' y='73' font-size='10.5' fill='#24292f' text-anchor='middle'>/skill-doctorで</text><text x='380' y='89' font-size='10.5' fill='#24292f' text-anchor='middle'>費用を可視化</text><rect x='470' y='50' width='115' height='54' rx='6' fill='#dcfce7' stroke='#1a7f37'/><text x='527' y='73' font-size='10.5' fill='#14532d' text-anchor='middle'>不要を剪定</text><text x='527' y='89' font-size='10.5' fill='#14532d' text-anchor='middle'>効率改善</text><path d='M140 77 L168 77' stroke='#7b3fe4' stroke-width='2' marker-end='url(#cc1)'/><path d='M290 77 L318 77' stroke='#7b3fe4' stroke-width='2' marker-end='url(#cc1)'/><path d='M440 77 L468 77' stroke='#7b3fe4' stroke-width='2' marker-end='url(#cc1)'/><defs><marker id='cc1' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0 0 L8 4 L0 8 z' fill='#7b3fe4'/></marker></defs></svg><figcaption>図2：ロード→常駐→可視化→剪定。未使用Skillのコンテキスト費用を回収する。</figcaption></figure><h4>使いどころ・自分が試すなら</h4><p>10PJを1人で横断する運用では、まず <code>/skill-doctor</code> で常駐Skillを棚卸しし、定期タスクごとに本当に要るSkillだけ残す。CI的な長時間ビルドを回すプロジェクトでは <code>taskOutputMaxChars</code> を引き上げ、失敗ログを会話内でそのまま追えるようにしたい。</p><h4>注意点</h4><p>出力上限を上げるほど1リクエストの<b>トークンとコストは増える</b>ので、128Kは常用ではなく「ログが長い時だけ」に留めるのが賢い。Skill棚卸しも一度きりでなく、構成を変えたら再実行する運用にすると効く。</p><p><b>ひとことまとめ：</b>可視化(skill費用・組織ポリシー)と容量調整(128K出力)で、毎日のトークン効率と再現性を底上げする堅実な回。</p>",
-      "sources": [
-        {
-          "title": "Claude Code v2.1.261（havoptic）",
-          "url": "https://www.havoptic.com/tools/claude-code"
-        },
-        {
-          "title": "CC updates v2.1.261（classmethod）",
-          "url": "https://dev.classmethod.jp/en/articles/20260905-cc-updates-v2-1-261/"
-        },
-        {
-          "title": "Claude Code changelog（gradually）",
-          "url": "https://www.gradually.ai/en/changelogs/claude-code/"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-06-nextjs",
-      "date": "2026-09-06",
-      "topic": "Next.js",
-      "title": "SWRをNext.js App Routerで — RSCのfallbackで初期化→Client useSWR→mutate楽観更新×updateTagで2層キャッシュ整合",
-      "lede": "SWRはVercel製で、Next.js公式ドキュメントに専用の統合ガイドがある唯一のデータ取得ライブラリ(依存ゼロ・約4KB)。SWR 2.3.0＋React 19でServer Componentが未awaitのPromiseをfallbackに渡し、境界を越えてSSR中に解決。Next.js 16のCache Components(use cache/cacheTag/updateTag)と組み、サーバーキャッシュとブラウザキャッシュを共有コントラクト(同一key/tag)で整合させる。",
-      "articleHtml": "<p>状態管理カテゴリはこれまで Zustand(クライアント状態)・nuqs(URL状態)・TanStack Query(サーバー状態)を扱ってきたが、もう一つのサーバー状態ライブラリ <b>SWR</b>(Vercel製・stale-while-revalidate)が抜けていた。SWRは <b>Next.js公式ドキュメントに専用の統合ガイドがある唯一のデータ取得ライブラリ</b>で、TanStack Queryより軽量(依存ゼロ・約4KB)。2026の注目点は、<b>RSC(Server Component)からClient Componentへの初期データ受け渡しが公式に整理された</b>ことだ。</p><h4>何が新しいか</h4><p><b>SWR 2.3.0 ＋ React 19</b> で、Server Componentが <code>SWRConfig</code> の <code>fallback</code> に<b>未awaitのPromiseを渡し</b>、それが use client 境界を越えてクライアントに流れ、SSR中にSWRが自動解決する。実験的な <b>SWR 2.5.0-beta</b> では <code>preload()</code> ＋ <code>cacheData</code> という別のプリフェッチ経路も追加された。そして <b>Next.js 16 の Cache Components</b>(<code>use cache</code> / <code>cacheTag</code> / <code>updateTag</code>)と組み合わせ、サーバーキャッシュ(Next.js)とブラウザキャッシュ(SWR)の<b>2層を共有コントラクト(同一のkeyとtag)で整合</b>させるパターンが確立した。</p><figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='200' rx='8' fill='#f5f8ff'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1f6feb'>2層キャッシュを共有コントラクト(key/tag)で整合</text><rect x='24' y='42' width='250' height='130' rx='8' fill='#ffffff' stroke='#1f6feb'/><text x='149' y='64' font-size='11.5' font-weight='700' fill='#1f6feb' text-anchor='middle'>サーバー(Next.js 16)</text><text x='149' y='90' font-size='10.5' fill='#24292f' text-anchor='middle'>use cache / cacheTag</text><text x='149' y='110' font-size='10.5' fill='#24292f' text-anchor='middle'>updateTagで即時失効</text><text x='149' y='140' font-size='10.5' fill='#24292f' text-anchor='middle'>fallbackへ未awaitのPromise</text><rect x='326' y='42' width='250' height='130' rx='8' fill='#ffffff' stroke='#74a8ff'/><text x='451' y='64' font-size='11.5' font-weight='700' fill='#1f6feb' text-anchor='middle'>ブラウザ(SWR)</text><text x='451' y='90' font-size='10.5' fill='#24292f' text-anchor='middle'>useSWRで購読</text><text x='451' y='110' font-size='10.5' fill='#24292f' text-anchor='middle'>mutateで楽観更新</text><text x='451' y='140' font-size='10.5' fill='#24292f' text-anchor='middle'>同一keyでfallback受取</text><path d='M274 100 L324 100' stroke='#1f6feb' stroke-width='2' marker-end='url(#nx1)'/><text x='299' y='92' font-size='9' fill='#1f6feb' text-anchor='middle'>Promise</text><defs><marker id='nx1' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0 0 L8 4 L0 8 z' fill='#1f6feb'/></marker></defs></svg><figcaption>図1：サーバーの cacheTag/updateTag とブラウザの key/mutate を同一コントラクトで揃える。</figcaption></figure><h4>仕組みのポイント</h4><p>RSCで import できるのは <code>SWRConfig</code> / <code>preload</code> / <code>unstable_serialize</code> まで。<b>フック(useSWR/useSWRInfinite/useSWRMutation)はクライアント専用</b>で、使うコンポーネントには use client が要る。最重要は <b>fallbackのkeyと useSWR のkeyを完全一致</b>させること——ズレるとfallbackが無視され二重取得になる。だから key と tag は共有コントラクトとして1ファイルに定義して使い回すのが定石だ。書き込みは楽観更新でUIを即反映し(<code>mutate</code> の <code>optimisticData</code> / <code>rollbackOnError</code>)、サーバー側はServer Actionで <code>updateTag</code> を呼び、<code>cacheTag</code> と同じタグを失効させて次の読取を新鮮化する。</p><figure class='fig'><svg viewBox='0 0 600 120' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='120' rx='8' fill='#eef4ff'/><text x='16' y='24' font-size='12.5' font-weight='700' fill='#1f6feb'>初期化→購読→更新の流れ</text><rect x='16' y='44' width='130' height='50' rx='6' fill='#fff' stroke='#1f6feb'/><text x='81' y='66' font-size='10' fill='#24292f' text-anchor='middle'>RSCがfallbackに</text><text x='81' y='82' font-size='10' fill='#24292f' text-anchor='middle'>Promiseを供給</text><rect x='176' y='44' width='130' height='50' rx='6' fill='#fff' stroke='#1f6feb'/><text x='241' y='66' font-size='10' fill='#24292f' text-anchor='middle'>Clientが境界越えで</text><text x='241' y='82' font-size='10' fill='#24292f' text-anchor='middle'>useSWRで読む</text><rect x='336' y='44' width='130' height='50' rx='6' fill='#fff' stroke='#1f6feb'/><text x='401' y='66' font-size='10' fill='#24292f' text-anchor='middle'>mutateで楽観更新</text><text x='401' y='82' font-size='10' fill='#24292f' text-anchor='middle'>rollbackOnError</text><rect x='496' y='44' width='90' height='50' rx='6' fill='#dbeafe' stroke='#1f6feb'/><text x='541' y='66' font-size='10' fill='#1e40af' text-anchor='middle'>Server Action</text><text x='541' y='82' font-size='10' fill='#1e40af' text-anchor='middle'>updateTag</text><path d='M146 69 L174 69' stroke='#1f6feb' stroke-width='2' marker-end='url(#nx2)'/><path d='M306 69 L334 69' stroke='#1f6feb' stroke-width='2' marker-end='url(#nx2)'/><path d='M466 69 L494 69' stroke='#1f6feb' stroke-width='2' marker-end='url(#nx2)'/><defs><marker id='nx2' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0 0 L8 4 L0 8 z' fill='#1f6feb'/></marker></defs></svg><figcaption>図2：fallbackで初期化→useSWRで購読→mutate＋updateTagで2層を同期。</figcaption></figure><h4>使いどころ・注意点</h4><p>Vercel/Next.js中心で軽さ重視ならSWR、<code>staleTime</code>/<code>gcTime</code>や高度なキャッシュ制御が要る大規模はTanStack Query、という住み分け。<b>SWRには時間ベースの鮮度窓(staleTime相当)が無い</b>点は要注意で、定期更新は <code>refreshInterval</code>、マウント毎の再取得抑制は <code>revalidateIfStale:false</code> で制御する。取得を <b>Server Actionに直結すると直列化で固着</b>しやすいので、取得はRoute Handler(GET)、書込はServer Action＋mutate/updateTagに分けるのが安全。<code>params</code> と Route Handler の <code>ctx.params</code> はNext.js 16でPromise化されawait必須になった点も忘れずに。</p><p><b>ひとことまとめ：</b>keyを1箇所に定義し、fallbackで初期化・mutateで楽観更新・updateTagでサーバー整合、の三点セットでSPAの体感とSSRの初速を両立できる。</p>",
-      "sources": [
-        {
-          "title": "Next.js: How to fetch client-side data with SWR",
-          "url": "https://nextjs.org/docs/app/guides/client-side-data-fetching/swr"
-        },
-        {
-          "title": "SWR: Usage with Next.js",
-          "url": "https://swr.vercel.app/docs/with-nextjs"
-        },
-        {
-          "title": "Next.js: updateTag",
-          "url": "https://nextjs.org/docs/app/api-reference/functions/updateTag"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-06-flutter",
-      "date": "2026-09-06",
-      "topic": "Flutter",
-      "title": "Flutter 3.47 現行安定 — Impellerがデスクトップ3OSで既定レンダラに、Dart 3.13でprimary constructors安定化。状態管理は新規Riverpod 3.3.1/監査Bloc 9.1.1",
-      "lede": "現行安定はFlutter 3.47.1/Dart 3.13.1。ImpellerがmacOS/Windows/Linuxのデスクトップ3 OSで既定レンダラに昇格し、build時AOTシェーダーでshader compilation jankを排除。Widget Previewsはstable、Dart 3.13はprimary constructorsを安定化。状態管理の基本線は新規＝Riverpod 3.3.1＋codegen、監査/規制＝flutter_bloc 9.1.1(bloc 9.2.x)＋hydrated_bloc。",
-      "articleHtml": "<p>今日の主役は現行安定 <b>Flutter 3.47.1 / Dart 3.13.1</b> の描画とパフォーマンスまわりだ。昨日はUIライブラリのstandalone分離を扱ったので、今日は<b>レンダラとフレーム予算、状態管理の基本線</b>に絞って整理する。</p><h4>何が新しい/重要か</h4><p>最大の変化は <b>Impeller が macOS/Windows/Linux のデスクトップ3 OSで既定レンダラに昇格</b>したこと(iOS=Metal / Android=Vulkan は従来どおり)。Impellerは <b>全shaderをbuild時にAOTでコンパイル</b>するため、アニメーションのトリガ時にシェーダーを組み立てる必要がなく、長年の悩みだった <b>shader compilation jank を排除</b>できる。<b>Widget Previews が stable</b> になり、<b>Dart 3.13 は primary constructors を安定化</b>、pub workspace や tree-shaking も改善された。Web は experimental で <b>Wasm の deferred loading</b> が追加され、<code>dart:html → package:web</code> への移行が前提になる。</p><figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='180' rx='8' fill='#f2fbff'/><text x='16' y='26' font-size='13' font-weight='700' fill='#0277bd'>フレーム予算：リフレッシュレート別の持ち時間</text><rect x='60' y='60' width='320' height='26' rx='4' fill='#0277bd'/><text x='70' y='78' font-size='11' fill='#fff'>60fps ＝ 16ms / フレーム</text><rect x='60' y='98' width='220' height='26' rx='4' fill='#0399cf'/><text x='70' y='116' font-size='11' fill='#fff'>90fps ＝ 11ms / フレーム</text><rect x='60' y='136' width='166' height='26' rx='4' fill='#56c5f5'/><text x='70' y='154' font-size='11' fill='#083b4a'>120fps ＝ 8.3ms / フレーム</text><text x='400' y='78' font-size='10.5' fill='#155e75'>この時間内に</text><text x='400' y='116' font-size='10.5' fill='#155e75'>build+layout+paintを</text><text x='400' y='154' font-size='10.5' fill='#155e75'>収める（const徹底）</text></svg><figcaption>図1：高リフレッシュ化で1フレームの猶予が短縮。120Hzでは8.3msが上限。</figcaption></figure><h4>パフォーマンスの軸 — フレーム予算</h4><p>2026のフラッグシップは90/120Hzが主流で、1フレームの持ち時間は <b>60fps=16ms / 90fps=11ms / 120fps=8.3ms</b>。最も多い性能問題は<b>不要なwidget rebuild</b>で、プロパティが変わらないなら <code>const</code> を付けて再ビルドを完全スキップし、大きな <code>build()</code> は小さなwidgetに分割する。重い演出は <code>RepaintBoundary</code> で再描画を隔離。計測は必ず <b>profileモード</b>のDevTools(Performance/Memory/Network)で行う——debugはJIT/assertで数値が歪む。</p><figure class='fig'><svg viewBox='0 0 600 170' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='170' rx='8' fill='#f0fbff'/><text x='16' y='26' font-size='13' font-weight='700' fill='#0277bd'>状態管理の選定線</text><rect x='20' y='42' width='270' height='118' rx='8' fill='#ffffff' stroke='#0277bd'/><text x='155' y='64' font-size='12' font-weight='700' fill='#0277bd' text-anchor='middle'>新規 → Riverpod 3.3.1 + codegen</text><text x='36' y='88' font-size='10.5' fill='#24292f'>compile-time safety</text><text x='36' y='106' font-size='10.5' fill='#24292f'>context-free reads / async</text><text x='36' y='124' font-size='10.5' fill='#24292f'>自動リトライ・Mutations</text><text x='36' y='146' font-size='10.5' fill='#6b6b70'>ツリー外read・自動回復向き</text><rect x='310' y='42' width='270' height='118' rx='8' fill='#ffffff' stroke='#56c5f5'/><text x='445' y='64' font-size='12' font-weight='700' fill='#0277bd' text-anchor='middle'>監査/規制 → Bloc 9.1.1</text><text x='326' y='88' font-size='10.5' fill='#24292f'>events/states厳格分離</text><text x='326' y='106' font-size='10.5' fill='#24292f'>event-driven audit trail</text><text x='326' y='124' font-size='10.5' fill='#24292f'>hydrated_blocで永続化</text><text x='326' y='146' font-size='10.5' fill='#6b6b70'>大規模・複雑並行ワークフロー</text></svg><figcaption>図2：新規はRiverpod 3.3.1、監査証跡が要るならBloc 9.1.1。</figcaption></figure><h4>状態管理の基本線</h4><p>新規プロジェクトは <b>Riverpod 3.3.1 ＋ codegen</b> を既定に(compile-time safety・context-free reads・first-class async・自動リトライ)。監査証跡が要る規制業界(fintech/healthcare)は <b>flutter_bloc 9.1.1(bloc 9.2.x)＋ hydrated_bloc</b> で、events/states/business logicを厳格分離しevent-driven audit trailを残す。選定の要は「ツリー外でstateを読むか・チーム規模・asyncの量」。</p><p><b>ひとことまとめ：</b>Impellerのデスクトップ既定化で初回ジャンクが減り、フレーム予算(8–16ms)を軸にconst徹底とprofile計測を回すのが2026の定石。状態管理は新規=Riverpod 3.3.1・監査=Bloc 9.1.1で確定。</p>",
-      "sources": [
-        {
-          "title": "What's new in Flutter 3.47（Flutter Blog）",
-          "url": "https://flutter.dev/blog/whats-new-in-flutter-3-47"
-        },
-        {
-          "title": "August 2026 newsletter（Code with Andrea）",
-          "url": "https://codewithandrea.com/newsletter/august-2026/"
-        },
-        {
-          "title": "Improving rendering performance（Flutter docs）",
-          "url": "https://docs.flutter.dev/perf/rendering-performance"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-06-github-trending",
-      "date": "2026-09-06",
-      "topic": "GitHub Trending",
-      "title": "9/6の話題リポジトリ — 家庭内LLM分散のPersonal-AI-Router、チャット常駐エージェントjiuwenswarm、省リソース版ヘッドレスobscura",
-      "lede": "収集はgithub.com/trendingが古いキャッシュを返すためTrendshiftのToday日次を主ソースに、当日増加÷総スターの増加率を主軸に評価(星firehose不調で当日増加は過少寄り)。今日の3本はインフラ/UX/ツールの別レイヤーだが、いずれも『LLMを手元と実務に引き寄せる』着眼が共通する。",
-      "articleHtml": "<p>今日の3本を貫くのは「<b>LLMを手元と実務に引き寄せる</b>」という方向性だ。推論を家庭内デバイスに分散するインフラ、日常のチャットからエージェントを常駐させるUX、AIエージェントのWeb操作を省リソースに支える基盤——レイヤーは違うが、いずれもローカル/オンプレ志向の高まりを映している。収集は github.com/trending が古いキャッシュしか返さないため <b>Trendshift の Today 日次</b>を主ソースにし、当日増加÷総スターの<b>増加率</b>を主軸に評価した。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='210' rx='8' fill='#f3fbf4'/><text x='16' y='24' font-size='13' font-weight='700' fill='#1a7f37'>3本の「解決したい課題 → 提供する機能」</text><line x1='16' y1='36' x2='584' y2='36' stroke='#3fb950'/><text x='20' y='60' font-size='11' font-weight='700' fill='#1a7f37'>Personal-AI-Router</text><text x='210' y='54' font-size='10' fill='#14532d'>課題: 1台では推論が頭打ち</text><text x='210' y='70' font-size='10' fill='#14532d'>機能: 家庭内デバイスに推論を分散</text><line x1='16' y1='84' x2='584' y2='84' stroke='#cde9d3'/><text x='20' y='112' font-size='11' font-weight='700' fill='#1a7f37'>jiuwenswarm</text><text x='210' y='106' font-size='10' fill='#14532d'>課題: 専用アプリを開かないと使えない</text><text x='210' y='122' font-size='10' fill='#14532d'>機能: チャットアプリ経由でエージェント常駐</text><line x1='16' y1='136' x2='584' y2='136' stroke='#cde9d3'/><text x='20' y='164' font-size='11' font-weight='700' fill='#1a7f37'>obscura</text><text x='210' y='158' font-size='10' fill='#14532d'>課題: headless Chromeが重い(2GB超)</text><text x='210' y='174' font-size='10' fill='#14532d'>機能: Rust製・約300MBの省リソース代替</text><line x1='16' y1='188' x2='584' y2='188' stroke='#cde9d3'/><text x='20' y='204' font-size='10' fill='#6b6b70'>収集: Trendshift Today / 増加率＝当日増加÷総スター</text></svg><figcaption>図1：3本の課題と提供機能。推論分散・常駐UX・省リソース基盤。</figcaption></figure><h4>NVIDIA/Personal-AI-Router（—・⭐約168）</h4><p><b>解決したい課題：</b>手元に複数のマシンやデバイスがあっても、LLM推論を1台で抱え込むとメモリとスループットが頭打ちになる。<b>提供する機能：</b>家庭内の複数デバイスをまたいでLLM推論を<b>仮想的に分散</b>させるルーター(NVIDIA公式)。総約168に対し当日+26＝<b>増加率約15%</b>と本日トップ級で、Trendshift日次24位。エージェント一色の上位にシステム/インフラの多様性を足す純モメンタム枠だ。</p><h4>openJiuwen-ai/jiuwenswarm（—・⭐約627）</h4><p><b>解決したい課題：</b>強力なLLMがあっても、専用アプリを開かないと使えないと日常の作業導線から外れてしまう。<b>提供する機能：</b>日常使う各種コミュニケーション/チャットアプリ経由で <b>LLMエージェントを手元に届ける</b>(openJiuwen基盤)。当日+55(総約627＝増加率約9%)・Trendshift日次8位と本日最大級の実増加で、「指先までLLM」という体験設計が刺さった。</p><h4>h4ckf0r0day/obscura（Rust・⭐約417）</h4><p><b>解決したい課題：</b>AIエージェントや大規模スクレイピングでheadless Chromeを並列起動するとメモリを食いすぎる(10並列で2GB超)。<b>提供する機能：</b>Rust製の<b>省リソースなヘッドレスブラウザ</b>(V8でJS実行・CDP対応・約300MB)。Puppeteer/Playwrightのドロップイン代替でMCPサーバも同梱、Apache-2.0で製品組み込み可。Trendshift日次19位。</p><h4>まとめ</h4><p>自分が試すなら、まず <b>obscura</b> をWeb取得系(リード発掘・RAG取り込みの前段)の軽量代替として評価したい。推論を手元に寄せたいなら Personal-AI-Router、エージェントの常駐UXを試すなら jiuwenswarm。共通するのは「クラウド一辺倒からローカル/手元へ」という2026の重心移動だ。</p>",
-      "sources": [
-        {
-          "title": "NVIDIA/Personal-AI-Router",
-          "url": "https://github.com/NVIDIA/Personal-AI-Router"
-        },
-        {
-          "title": "openJiuwen-ai/jiuwenswarm",
-          "url": "https://github.com/openJiuwen-ai/jiuwenswarm"
-        },
-        {
-          "title": "h4ckf0r0day/obscura",
-          "url": "https://github.com/h4ckf0r0day/obscura"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-05-claude-code",
-      "date": "2026-09-05",
-      "topic": "Claude Code",
-      "title": "v2.1.260 — /diff で会話横にフルスクリーンDiffパネル、prompt_cache にキャッシュミスの推定原因、ヘッドレスへ /reload-plugins。Bash巻き添えブロックは撤回",
-      "lede": "編集中の未コミット変更を会話の横でリアルタイムに眺められる Diff パネルが目玉。/cost と prompt_cache にはキャッシュミスの推定原因が出てコスト最適化の手がかりに。ヘッドレスにも /reload-plugins が入り、無人環境でプラグインを再読込できる。前版で入った“Read denyルールをBash引数にも適用”は build/grep を巻き添えにする回帰だったため撤回された。",
-      "articleHtml": "<p>9月3日リリースの <b>v2.1.260</b> は、単発の派手さより「見えづらかったものを見えるようにする」更新が並ぶ。Claude が触っている未コミットの変更をその場で確認でき、コストのブラックボックスにも光が入る回だ。</p><h4>何が新しいか</h4><p>最大の追加は <b>フルスクリーンDiffパネル</b>。フルスクリーン時に会話の横へ開き、Claude が編集中の未コミット変更を<b>リアルタイム表示</b>する。<code>/diff</code> で開閉できる。あわせて <code>/cost</code> とステータスラインの <code>prompt_cache</code> に<b>キャッシュミスの推定原因</b>（ツール定義やシステムプロンプトの変更、TTL超過のアイドルなど）が出るようになり、「なぜキャッシュが効かなかったか」を後追いできる。ヘッドレスセッションには <code>/reload-plugins</code> が加わり、無人環境でもプラグインを再読込できる。</p><figure class='fig'><svg viewBox='0 0 600 210' xmlns='http://www.w3.org/2000/svg'><rect x='0' y='0' width='600' height='210' rx='8' fill='#f6f8fa'/><text x='16' y='28' font-size='14' font-weight='700' fill='#1a7f37'>v2.1.260 の要点</text><rect x='16' y='42' width='280' height='150' rx='6' fill='#ffffff' stroke='#3fb950'/><text x='30' y='64' font-size='12' font-weight='700' fill='#1a7f37'>可視性の追加</text><text x='30' y='88' font-size='11' fill='#24292f'>/diff: 会話横にフルスクリーンDiff</text><text x='30' y='108' font-size='11' fill='#24292f'>未コミット変更をリアルタイム表示</text><text x='30' y='130' font-size='11' fill='#24292f'>prompt_cache にミスの推定原因</text><text x='30' y='150' font-size='11' fill='#24292f'>/reload-plugins をヘッドレスへ</text><text x='30' y='172' font-size='11' fill='#24292f'>/advisor のテキスト版も用意</text><rect x='306' y='42' width='278' height='150' rx='6' fill='#ffffff' stroke='#1a7f37'/><text x='320' y='64' font-size='12' font-weight='700' fill='#1a7f37'>安定化 / 撤回</text><text x='320' y='88' font-size='11' fill='#24292f'>権限ルールのセキュリティ修正</text><text x='320' y='108' font-size='11' fill='#24292f'>Read denyのBash引数適用を撤回</text><text x='320' y='130' font-size='11' fill='#24292f'>build/grep 誤ブロックを解消</text><text x='320' y='150' font-size='11' fill='#24292f'>MCP v2接続 / format-on-save 競合</text><text x='320' y='172' font-size='11' fill='#24292f'>PowerShell堅牢化 / hook JSON終了</text></svg><figcaption>図1：可視性の追加（左）と安定化・回帰撤回（右）。</figcaption></figure><h4>撤回された変更に注目</h4><p>もう一つの読みどころは<b>回帰の撤回</b>だ。前版 v2.1.259 で入った「Read系の deny ルールを Bash の引数にも適用する」変更は、auto モードでも一般的な <code>build</code> や <code>grep</code> の複合コマンドを巻き添えでブロックしてしまっていた。実運用の使い勝手を優先して元に戻された。セキュリティ強化と日常の使い勝手のバランスを、リリースをまたいで調整している様子が見える。</p><figure class='fig'><pre class='mermaid'>flowchart LR\n  A[\"Claudeが編集\"] --> B[\"未コミット変更\"]\n  B --> C[\"/diff: 会話横パネル\"]\n  C --> D[\"承認/修正の判断\"]</pre><figcaption>図2：編集→未コミット差分→/diffで確認→判断、の流れ。</figcaption></figure><h4>使いどころ・自分が試すなら</h4><p>大きめのリファクタを任せるときこそ <code>/diff</code> を開いておくと、生成の途中経過を目で追いながら軌道修正できる。コストが読めないプロジェクトでは <code>prompt_cache</code> の推定原因を見て、システムプロンプトやツール定義の変更頻度を抑えるチューニングに繋げたい。スケジュール実行でプラグインを更新する運用なら、ヘッドレスの <code>/reload-plugins</code> で再起動なしに反映できる。</p><p><b>まとめ：</b>可視化（/diff・prompt_cache 原因）と足回りの安定化（Bash巻き添え撤回・各種Fix）の両輪。派手さはないが“毎日の信頼性”を底上げする堅実な回だ。</p>",
-      "sources": [
-        {
-          "title": "Claude Code v2.1.260 (ccleaks)",
-          "url": "https://ccleaks.com/news/claude-code-2-1-260-sep-2026"
-        },
-        {
-          "title": "CC updates v2.1.260 (classmethod)",
-          "url": "https://dev.classmethod.jp/en/articles/20260904-cc-updates-v2-1-260/"
-        },
-        {
-          "title": "Claude Code changelog",
-          "url": "https://code.claude.com/docs/en/changelog"
         }
       ]
     }
