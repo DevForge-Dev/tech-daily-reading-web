@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-20T04:44:47.265Z",
+  "generatedAt": "2026-12-21T04:51:23.074Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,98 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-21-claude-code",
+      "date": "2026-12-21",
+      "topic": "Claude Code",
+      "title": "12/21 — 週末は新リリースなし（v2.1.353据え置き）。公式「AIネイティブSDLCの始め方」を読む — ボトルネックから1つずつ、shadowで検証して広げる",
+      "lede": "JST 12/21（月）は週末明けで、公式CHANGELOGは依然v2.1.353（米国12/18）が最新、週末の新規リリースはなし。動きの乏しい日なので、今日の目玉だったAnthropic公式記事「AIネイティブなSDLCへの道筋」（12/17）を読み物として噛み砕く。1工程だけ速くせず待ち時間が最長のボトルネックから直す、3段階（指標と分類→待ち時間の可視化→shadowで検証して拡大）の実務ガイドだ。",
+      "articleHtml": "<p>JST 12/21（月）は週末明け。公式 CHANGELOG は依然 <strong>v2.1.353</strong>（米国時間12/18）が最新で、週末（米国12/19〜20）の新規リリースは確認できなかった。動きが乏しい日なので、今日の目玉だった Anthropic 公式記事『AIネイティブなSDLCへの道筋：どこから・どう始めるか』（12/17）を読み物として噛み砕く。</p><h4>核心：1工程だけ速くしても滞留する</h4><p>主張は単純で強い——「1工程だけ高速化しても、レビューやリリース証跡で詰まるなら意味がない。<strong>待ち時間が最も長いボトルネックから1つずつ</strong>直せ」。前提として、チームが毎週 Claude Code を実務で使い、エージェントがコードとチケットを読め、短い共有 <code>CLAUDE.md</code>・テレメトリ連携・1コマンドのテスト/ビルド・明確なオーナーが整っていること。</p><figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#faf5ff' rx='10'/><text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>20日のリードタイム：最長はレビュー（7日）</text><rect x='30' y='52' width='84' height='28' fill='#c4b5fd' rx='4'/><text x='72' y='71' text-anchor='middle' font-size='9' fill='#4c1d95'>Plan 3日</text><rect x='114' y='52' width='112' height='28' fill='#a78bfa' rx='4'/><text x='170' y='71' text-anchor='middle' font-size='9' fill='#fff'>Build 4日</text><rect x='226' y='52' width='196' height='28' fill='#7c3aed' rx='4'/><text x='324' y='70' text-anchor='middle' font-size='9.5' font-weight='bold' fill='#fff'>Review 7日 ← 直す</text><rect x='422' y='52' width='56' height='28' fill='#a78bfa' rx='4'/><text x='450' y='71' text-anchor='middle' font-size='9' fill='#fff'>Deploy 2日</text><rect x='478' y='52' width='112' height='28' fill='#c4b5fd' rx='4'/><text x='534' y='71' text-anchor='middle' font-size='9' fill='#4c1d95'>Maint 4日</text><text x='300' y='116' text-anchor='middle' font-size='9.5' fill='#64748b'>各工程の待ち時間を可視化し、最長の工程から1つずつ直す</text></svg><figcaption>図1：待ち時間が最も長い工程（この例ではレビュー）から着手する。</figcaption></figure><h4>進め方は3段階</h4><p>(1) 速度と品質の指標を1つずつ決め、変更を<strong>探索/定型/重大</strong>の3段階に分類、過去のインシデントや revert から小さな eval セットを作る。(2) Plan/Design/Build/Deploy/Maintain の各工程で待ち時間を可視化し、最長の工程を直す。(3) まず <strong>shadow モード</strong>で新エージェントを人の判断と並走させ eval で採点、速度が改善し revert が増えなければ拡大する。</p><figure class='fig'><pre class='mermaid'>flowchart LR\n  A[\"①指標を決め 変更を 探索/定型/重大 に分類 + evalセット\"] --> B[\"②各工程の待ち時間を可視化し最長を直す\"]\n  B --> C[\"③shadowモードで人と並走しevalで採点\"]\n  C --> D[\"速度改善 & revert増えず なら拡大\"]</pre><figcaption>図2：AIネイティブSDLC導入の3段階。</figcaption></figure><h4>実務での使いどころ・注意点</h4><p>製品は Claude Ship（Code Review・PR Steward〔β〕・Claude Approvals〔β、観察のみモード有〕）、Claude Security〔β〕、<code>/eval-builder</code>〔β〕、Claude Tag。まず低リスク作業（テスト網羅・オンコール振り分け・1件の移行）から始めるのが推奨で、4〜6人のポッド・受け入れテスト10件以上・テストコマンドは約2分以内が目安。実例として Stripe は署名済みエンタープライズバイナリで全社1,370人へゼロコンフィグ展開し、Scala→Java 1万行を4日で移行した（手作業なら約10人週と試算）。※Code Review は GitHub＋Team/Enterprise 必須で ZDR/HIPAA/CMEK 構成では使えない。社内の PR マージ倍増・revert 4割超減などの数値は自己申告。</p><h4>ひとことまとめ</h4><p>派手な新機能のない日だが、この記事は「<strong>どこから AI を入れるか</strong>」の実務的な地図になる。自分で試すなら、まず自分の開発フローで一番待たされている工程（たいていレビューか承認）を1つ特定し、そこに Code Review か Approvals を shadow で当てて eval で測る——それが今日の宿題だ。</p>",
+      "sources": [
+        {
+          "title": "Anthropic公式「AIネイティブなSDLCへの道筋」（claude.com）",
+          "url": "https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start"
+        },
+        {
+          "title": "Claude Code CHANGELOG（公式）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Stripe 顧客事例（claude.com）",
+          "url": "https://claude.com/customers/stripe"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-21-nextjs",
+      "date": "2026-12-21",
+      "topic": "Next.js",
+      "title": "イントロ・プリローダー（0→100%カウンター＋カーテンワイプ）— root layoutに置けば初回だけ、templateは毎回。LCPとhydrationの罠",
+      "lede": "開いた瞬間に全画面を覆い、大きな数字が0→100%へ回って満ちた瞬間にヒーローが現れる定番オープニング。要点はApp Routerでの置き場所——root layoutは初回だけマウント、templateは遷移毎に再マウント。初期HTMLに常にオーバーレイを描きeffectでsessionStorageを見る設計でhydration不一致とLCP悪化を避ける。",
+      "articleHtml": "<p>サイトを開いた瞬間に全画面を覆い、大きな数字が <code>0 → 100%</code> へ回り、満ちた瞬間にパネルが退いてヒーローが現れる——awwwards 系やブランドサイト定番のイントロ・プリローダー。「ロード待ちを隠す」というより「最初の数百msで世界観を提示し、登場に“間”を作る」演出だ。ただし本当のロード待ちが無いのに全画面でヒーローを覆うと、到着済みコンテンツをわざと遅らせ <strong>LCP を悪化</strong>させる諸刃の剣でもある。</p><h4>最大の分岐はマウント先（Next.js App Router）</h4><p>公式が「Layouts do not rerender（レイアウトはナビゲーション間で再レンダーしない＝キャッシュ再利用）」と明記する通り、root <code>layout.tsx</code> 配下のクライアント島に置けば<strong>初回ロードで一度だけマウント</strong>し、以降のクライアント遷移では再発火しない——イントロにまさに理想。逆に <code>template.tsx</code> は<strong>遷移のたびに再マウント</strong>するので、ここに置くと全ページ遷移で毎回フル演出が走ってしまう（ページ遷移トランジションを出したい時だけ template が正解、という使い分け）。</p><figure class='fig'><svg viewBox='0 0 600 170' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='170' fill='#f0f7ff' rx='10'/><text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>置き場所で挙動が真逆</text><rect x='26' y='44' width='262' height='110' rx='10' fill='#ffffff' stroke='#93c5fd'/><text x='157' y='68' text-anchor='middle' font-size='11' font-weight='bold' fill='#1d4ed8'>root layout.tsx</text><text x='42' y='94' font-size='9.5' fill='#334155'>初回ロードで1度だけマウント</text><text x='42' y='116' font-size='9.5' fill='#16a34a'>遷移では再発火しない</text><text x='42' y='140' font-size='9' fill='#16a34a'>→ イントロ演出に最適</text><rect x='312' y='44' width='262' height='110' rx='10' fill='#ffffff' stroke='#93c5fd'/><text x='443' y='68' text-anchor='middle' font-size='11' font-weight='bold' fill='#1d4ed8'>template.tsx</text><text x='328' y='94' font-size='9.5' fill='#334155'>遷移のたびに再マウント</text><text x='328' y='116' font-size='9.5' fill='#dc2626'>毎ページ遷移でフル演出</text><text x='328' y='140' font-size='9' fill='#b45309'>→ 遷移トランジション向き</text></svg><figcaption>図1：イントロは root layout、遷移演出は template。</figcaption></figure><h4>仕組みと落とし穴</h4><p>カウンターは <code>setInterval</code> で +1 ずつ回すとフレームずれや「99で止まる」が出るので、<code>requestAnimationFrame</code> で時間ベース補間し <code>Math.min(1, elapsed/duration)</code> でクランプする。退場は <code>transform: translateY(-100%)</code> や <code>clip-path</code> を合成レイヤーで動かし jank を避ける。最大の罠は <strong>hydration mismatch</strong>——<code>sessionStorage</code> はサーバーで読めないため、SSR 時に「表示済みなら非表示」を分岐するとサーバー／クライアントで出力が食い違う。対策は<strong>初期 HTML に常にオーバーレイを描画</strong>し、マウント後の <code>useEffect</code> で sessionStorage を見て「済みなら即消す／未なら演出」を決めること。演出中の <code>overflow:hidden</code> はアンマウント時に必ず解除する。</p><h4>アクセシビリティとまとめ</h4><p><code>prefers-reduced-motion: reduce</code> のユーザーにはカウンターもカーテンも行わず完成形を即表示。オーバーレイには <code>role=progressbar</code> ＋ <code>aria-valuenow</code> を付け、JS 無効時は何も隠さない構造にする。タイマー固定（<code>setTimeout(hide,3000)</code>）はキャッシュ済み再訪でも同じだけ待たせるので避け、実アセット到着か最低表示時間の早い方で閉じる。要は「<strong>root layout に置く・初期HTMLに必ず描画・最低尺で閉じる</strong>」の3点で、LCP と a11y を壊さずにイントロを出せる。</p>",
+      "sources": [
+        {
+          "title": "Next.js layout.js（公式・Layouts do not rerender）",
+          "url": "https://nextjs.org/docs/app/api-reference/file-conventions/layout"
+        },
+        {
+          "title": "Next.js template.js（公式・遷移毎に再マウント）",
+          "url": "https://nextjs.org/docs/app/api-reference/file-conventions/template"
+        },
+        {
+          "title": "Website loading animations（thanor.ai）",
+          "url": "https://thanor.ai/blog/loading-animation-for-website"
+        },
+        {
+          "title": "web.dev: Largest Contentful Paint (LCP)",
+          "url": "https://web.dev/articles/lcp"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-21-flutter",
+      "date": "2026-12-21",
+      "topic": "Flutter",
+      "title": "版は据え置き。現stableで書ける「dot shorthands（ドット省略）」深掘り — .center / const .all(16) で型名の反復を消す",
+      "lede": "stable 3.50.3（Dart 3.14.3）・beta 3.52.0-0.2.pre は据え置き。動きが無いので、現stableでそのまま書けるdot shorthandsを掘る。.center と書けばcontext type（引数型など）からAlignment.centerを推論。.myValue / .new() / const .myValue() の3形式で、深いwidgetツリーの型名反復を型安全なまま削れる。",
+      "articleHtml": "<p>Flutter の版は据え置き（stable <code>3.50.3</code>/Dart 3.14.3＝12/10以降、beta <code>3.52.0-0.2.pre</code>/Dart 3.15.0＝12/19以降）。動きが無いので、現 stable でそのまま書ける言語機能 <strong>dot shorthands（ドット省略）</strong>を深掘りする。これは Dart <strong>3.10 以降</strong>（＝現 stable の Dart 3.14.3 で有効）の機能で、Flutter の深くネストした widget ツリーで型名の反復を消す。</p><h4>何ができるか</h4><p><code>.center</code> と書くと、コンパイラが「context type」（変数型・引数型・戻り型）から <code>Alignment.center</code> を推論してくれる。3形式あり——<code>.myValue</code>（enum 値／static メンバー）・<code>.new()</code>（既定コンストラクタ）・<code>const .myValue()</code>。引数の型がそのまま context を供給するので、widget ツリーで素直に効く。</p><figure class='fig'><svg viewBox='0 0 600 188' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='188' fill='#eefcff' rx='10'/><text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>型名の反復が消える（従来 → 省略）</text><rect x='24' y='42' width='262' height='128' rx='10' fill='#ffffff' stroke='#7dd3fc'/><text x='155' y='64' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#0369a1'>従来</text><text x='38' y='90' font-size='8.6' fill='#334155'>alignment: Alignment.center</text><text x='38' y='112' font-size='8.6' fill='#334155'>padding: const EdgeInsets.all(16)</text><text x='38' y='134' font-size='8.6' fill='#334155'>fontWeight: FontWeight.bold</text><text x='38' y='156' font-size='8.6' fill='#334155'>_c = ScrollController()</text><rect x='314' y='42' width='262' height='128' rx='10' fill='#ffffff' stroke='#7dd3fc'/><text x='445' y='64' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#0369a1'>dot shorthands</text><text x='328' y='90' font-size='8.6' fill='#16a34a'>alignment: .center</text><text x='328' y='112' font-size='8.6' fill='#16a34a'>padding: const .all(16)</text><text x='328' y='134' font-size='8.6' fill='#16a34a'>fontWeight: .bold</text><text x='328' y='156' font-size='8.6' fill='#16a34a'>_c = .new()</text></svg><figcaption>図1：context typeが型を供給するので、型名を省いても型安全は保たれる。</figcaption></figure><h4>Flutter での効き所</h4><p>公式 docs の例では <code>Container(alignment: .center, padding: const .all(16.0), child: Column(mainAxisAlignment: .center, crossAxisAlignment: .start))</code>、<code>Row(mainAxisAlignment: .spaceEvenly)</code>、<code>TextStyle(fontWeight: .bold)</code>、<code>Padding(padding: .symmetric(horizontal: 16.0))</code>（<code>EdgeInsetsGeometry.symmetric</code> を推論）、<code>final ScrollController _c = .new();</code> など。<code>Alignment</code>/<code>EdgeInsets</code>/<code>FontWeight</code> を多用する箇所から段階導入できる。</p><h4>落とし穴</h4><p>static プロパティは context type が「そのプロパティを定義したクラスと完全一致」の時だけ有効（<code>EdgeInsetsGeometry</code>/<code>Alignment</code> 等は Flutter が基底クラスに redirecting constructor を足して named ctor 推論を通している）。<code>==</code>/<code>!=</code> では右辺・左辺変数の型が context を供給するため <code>.red == myColor</code> は不可、<strong>文を <code>.</code> で開始できない</strong>、<code>T?</code> は <code>T</code> の static は可だが <code>Null</code> は不可、chain は context type を保つ戻り型のみ。そして <strong>pubspec の language version が 3.10 以上</strong>が前提で、古い pin の package には非適用。</p><h4>ひとことまとめ</h4><p>dot shorthands は 3.50 stable でそのまま書けるので、<code>enum</code>/<code>Alignment</code>/<code>EdgeInsets</code>/<code>FontWeight</code> を多用する画面から試すのが入り口。型安全はそのままに widget ツリーのノイズだけが減る、ローリスクな書き味の改善だ。通常 pin は最新 patch の <strong>3.50.3</strong>、安定最優先なら <strong>3.47.9</strong>、先取りは beta <strong>3.52.0-0.2.pre</strong>。</p>",
+      "sources": [
+        {
+          "title": "Dot shorthands（dart.dev）",
+          "url": "https://dart.dev/language/dot-shorthands"
+        },
+        {
+          "title": "Dot shorthands in Flutter（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/ui/dot-shorthands"
+        },
+        {
+          "title": "releases_macos.json（storage.googleapis.com）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-21-github-trending",
+      "date": "2026-12-21",
+      "topic": "GitHub Trending",
+      "title": "12/21の話題リポジトリ — MetaのデザインツールOSS化・WebGPUで密度場ガウシアン世界・llama.cppのMoEをVRAMキャッシュ高速化",
+      "lede": "12/21にGitHubで勢いがあった3本は「デザインツール・グラフィクス・低レイヤー最適化」とバラバラだが、いずれも重い作業を実在の道具として手元で回せる形にした点でモメンタムが出た。origami-oss（Meta製ツールのOSS化）、mote（密度場からWebGPUガウシアン描画）、chonk.cpp（MoEをVRAMキャッシュ高速化）を課題→機能で読む。",
+      "articleHtml": "<p>12/21（月）に GitHub で勢い（増加率）があった3本は、顔ぶれこそ「デザインツール・グラフィクス・低レイヤー最適化」とバラバラだが、いずれも<strong>既存の重い作業を実在の道具として手元で回せる形にする</strong>方向でモメンタムが出た。各リポジトリを「解決したい課題」と「提供する機能」で読む。※増加率は GitHub Search API 実測（created/stars）に基づく概算で、新規公開ゆえ平均★/日で代替。</p><figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#f0fdf4' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'/><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='210' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='410' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'/><text x='20' y='84' font-size='8.6' fill='#0f172a'>facebookincubator/</text><text x='20' y='96' font-size='8.6' fill='#0f172a'>origami-oss ⭐約630</text><text x='210' y='84' font-size='8' fill='#334155'>UI挙動の設計/検証が</text><text x='210' y='95' font-size='8' fill='#334155'>専用ツールに閉じる</text><text x='410' y='84' font-size='8' fill='#334155'>Origami StudioをOSS化</text><text x='410' y='95' font-size='8' fill='#334155'>し実機で設計・検証</text><line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'/><text x='20' y='132' font-size='8.6' fill='#0f172a'>3merillon/mote ⭐約269</text><text x='210' y='126' font-size='8' fill='#334155'>体積描画がアセット/</text><text x='210' y='137' font-size='8' fill='#334155'>学習済みモデル依存</text><text x='410' y='126' font-size='8' fill='#334155'>密度場から直接ガウシアン</text><text x='410' y='137' font-size='8' fill='#334155'>をWebGPUで描画</text><line x1='16' y1='152' x2='584' y2='152' stroke='#dcfce7'/><text x='20' y='174' font-size='8.6' fill='#0f172a'>V3sr/chonk.cpp ⭐約293</text><text x='210' y='174' font-size='8' fill='#334155'>巨大MoEがVRAMに載らない</text><text x='410' y='168' font-size='8' fill='#334155'>エキスパートをVRAMキャッシュ</text><text x='410' y='179' font-size='8' fill='#334155'>+PCIe転送を推論と重ねる</text></svg><figcaption>図1：3本の「課題→機能」対応。手元で重い処理を回せる道具がテーマ。</figcaption></figure><h4>facebookincubator/origami-oss（Objective-C++・⭐約630）</h4><p><strong>解決したい課題：</strong>UI のインタラクション設計やプロトタイピングは専用の重いツールに閉じがちで、挙動を実機で検証しながら詰めにくい。<strong>提供する機能：</strong>Meta のデザイン／プロトタイピングツール「Origami Studio」（macOS）を Apache-2.0 でオープンソース化したもの。UI のアイデアをインタラクティブな挙動として組み立て、実機での振る舞いを設計・デモ・検証できる。<strong>なぜ今：</strong>12/16公開から約5日で★約630（平均約127★/日）。実在大手発・検証可能な新規 OSS という点が注目を集めた。※類似名の typosquat（★0）があるので取得元に注意。</p><h4>3merillon/mote（TypeScript・⭐約269）</h4><p><strong>解決したい課題：</strong>ボリュメトリックな「世界まるごと」の描画は、重いアセットや学習済みモデルに頼りがちで手軽に試せない。<strong>提供する機能：</strong>手続き的な<strong>密度場（density field）から直接ガウシアンスプラットを生成</strong>し、ブラウザの WebGPU でボリュメトリックな world を描くレンダラ／デモ。学習済みモデル不要で密度場から直接描く点が新しい。<strong>なぜ今：</strong>12/19公開から2日で★約269（平均約135★/日）と本日屈指の伸び。見た目のインパクトと新規性でバズった（MIT）。</p><h4>V3sr/chonk.cpp（Python・⭐約293）</h4><p><strong>解決したい課題：</strong>巨大な MoE（Mixture-of-Experts）モデルは VRAM に載り切らず、ローカル推論が現実的でない。<strong>提供する機能：</strong>llama.cpp 向けの CUDA 拡張で、使用頻度の高い<strong>エキスパートを VRAM にキャッシュ</strong>しつつ <strong>PCIe 転送を推論計算とオーバーラップ</strong>させ、巨大 MoE のローカル推論を高速化する。<strong>なぜ今：</strong>12/18公開から3日で★約293（平均約98★/日）。ローカル LLM／自作 GPU 勢に刺さる低レイヤー最適化（MIT）。</p><h4>自分が試すなら</h4><p>いちばん無害に触れるのは <strong>mote</strong>——WebGPU 対応ブラウザがあれば即見て楽しめる。<strong>origami-oss</strong> はインタラクション設計を学ぶ実物として（macOS 必須・取得元に注意）、<strong>chonk.cpp</strong> は VRAM に収まらない MoE をローカルで動かしたい時の一手として、GPU 環境がある人向けに押さえたい。いずれも新規公開の勢いなので、評価は実際に動かしてから。</p>",
+      "sources": [
+        {
+          "title": "facebookincubator/origami-oss",
+          "url": "https://github.com/facebookincubator/origami-oss"
+        },
+        {
+          "title": "3merillon/mote",
+          "url": "https://github.com/3merillon/mote"
+        },
+        {
+          "title": "V3sr/chonk.cpp",
+          "url": "https://github.com/V3sr/chonk.cpp"
+        }
+      ]
+    },
     {
       "id": "2026-12-20-claude-code",
       "date": "2026-12-20",
@@ -2077,102 +2169,6 @@
         {
           "title": "Claude Code 統計 2026（gradually.ai）",
           "url": "https://www.gradually.ai/en/claude-code-statistics/"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-08-nextjs",
-      "date": "2026-09-08",
-      "topic": "Next.js",
-      "title": "テーマ切替の円形リビール — 同一ドキュメント View Transitions が Baseline 入り、数十行で全画面クロスフェード超え",
-      "lede": "同一ドキュメント View Transitions が 2025-10-14 に Baseline Newly available へ。document.startViewTransition＋clip-path: circle() で、クリック点から新テーマが円状に広がる演出を依存ゼロ・数十行で。",
-      "articleHtml": "\n<p>クリックしたトグルを中心に、新テーマ（暗↔明）が円形にじわっと広がって全画面を塗り替える——2025〜26 に定番化した「シネマティックなテーマ切替」。ライブラリ無し・数十行で作れるうえ、未対応環境でも即フリップに落ちて壊れない、費用対効果の高い演出だ。</p>\n\n<h4>何が新しいか</h4>\n<p><strong>同一ドキュメント View Transitions が 2025-10-14 に Baseline \"Newly available\" に到達</strong>（Firefox 144 対応で主要3エンジン揃い）。<code>document.startViewTransition()</code> レベルはもう実験ではなく通常運用してよい段階だ。単なる <code>background-color</code> の transition では、テキスト色・画像・SVG・影まで一括で滑らかに変える術がない。View Transitions は<strong>旧ページ全体と新ページのスナップショットを撮り、その2枚をコンポジタで合成</strong>することでこれを一撃で解決する。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 220' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <text x='300' y='18' font-size='13' text-anchor='middle' fill='#333'>円形リビールの流れ（同一ドキュメント VT）</text>\n  <rect x='20' y='36' width='150' height='44' rx='8' fill='#f3f6ff' stroke='#1f6feb'/>\n  <text x='95' y='55' font-size='11' text-anchor='middle' fill='#1f4fa8'>クリック座標</text>\n  <text x='95' y='70' font-size='11' text-anchor='middle' fill='#1f4fa8'>x,y を取得</text>\n  <rect x='225' y='36' width='150' height='44' rx='8' fill='#f3f6ff' stroke='#1f6feb'/>\n  <text x='300' y='55' font-size='11' text-anchor='middle' fill='#1f4fa8'>startViewTransition</text>\n  <text x='300' y='70' font-size='11' text-anchor='middle' fill='#1f4fa8'>callback で setTheme</text>\n  <rect x='430' y='36' width='150' height='44' rx='8' fill='#f3f6ff' stroke='#1f6feb'/>\n  <text x='505' y='55' font-size='11' text-anchor='middle' fill='#1f4fa8'>旧/新を</text>\n  <text x='505' y='70' font-size='11' text-anchor='middle' fill='#1f4fa8'>スナップショット</text>\n  <rect x='120' y='120' width='170' height='48' rx='8' fill='#eef8f0' stroke='#3fb950'/>\n  <text x='205' y='140' font-size='11' text-anchor='middle' fill='#1a7f37'>await transition.ready</text>\n  <text x='205' y='156' font-size='11' text-anchor='middle' fill='#1a7f37'>疑似要素ツリー構築</text>\n  <rect x='330' y='120' width='210' height='48' rx='8' fill='#fff5ec' stroke='#e08a3c'/>\n  <text x='435' y='138' font-size='11' text-anchor='middle' fill='#a75c17'>new(root) を clip-path</text>\n  <text x='435' y='154' font-size='11' text-anchor='middle' fill='#a75c17'>circle 0 → 最大半径 に animate</text>\n  <path d='M170 58 L223 58' stroke='#888' stroke-width='2' marker-end='url(#a)'/>\n  <path d='M375 58 L428 58' stroke='#888' stroke-width='2' marker-end='url(#a)'/>\n  <path d='M505 80 L505 100 L205 100 L205 118' stroke='#888' stroke-width='2' fill='none' marker-end='url(#a)'/>\n  <path d='M290 144 L328 144' stroke='#888' stroke-width='2' marker-end='url(#a)'/>\n  <text x='300' y='200' font-size='11' text-anchor='middle' fill='#666'>旧テーマは据え置き、新テーマの丸が広がって覆う（450ms・ease-in-out）</text>\n  <defs><marker id='a' markerWidth='9' markerHeight='9' refX='7' refY='4' orient='auto'><path d='M0 0 L8 4 L0 8 z' fill='#888'/></marker></defs>\n</svg><figcaption>図1：クリック座標取得→startViewTransition→ready→clip-path circle を new(root) に適用。</figcaption></figure>\n\n<h4>仕組みのポイント</h4>\n<p>デフォルトのクロスフェードを止め、新テーマのスナップショット <code>::view-transition-new(root)</code> をクリック点中心の円 clip-path で 0→全画面に広げるだけ。半径は四隅までの最大距離 <code>Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y))</code>。CSS で <code>::view-transition-old/new(root) { animation:none; }</code> により既定フェードを無効化するのが肝だ。</p>\n<pre><code>const t = document.startViewTransition(() =&gt; flushSync(() =&gt; setTheme(next)));\nawait t.ready;\ndocument.documentElement.animate(\n  { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },\n  { duration: 450, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }\n);</code></pre>\n\n<h4>実務での使いどころ・落とし穴</h4>\n<p>App Router では <code>window</code>/<code>flushSync</code> に触るトグルの島だけ <code>'use client'</code>、テーマは <code>next-themes</code> に任せ <code>&lt;html suppressHydrationWarning&gt;</code> を付ける。React state 経由なら <strong>callback 内の <code>flushSync</code> が必須</strong>（同期コミットしないとスナップショットが旧DOMのまま撮られる）。素の <code>classList.toggle</code> なら不要。<code>animation:none</code> 忘れで既定フェードと二重に走り濁るのが最頻出ミス。全画面モーションは <code>prefers-reduced-motion</code> を JS で gate し即フリップに落とす。</p>\n\n<h4>ひとことまとめ</h4>\n<p>ほぼ全サイトが持つテーマ切替 UI に、依存ゼロで「作品感」を足せる。Next.js の experimental <code>ViewTransition</code>（ルート遷移用）とは別物で、ここは生 API を直接叩くのが正解。</p>",
-      "sources": [
-        {
-          "title": "Same-document view transitions are Baseline（web.dev, 2025-10-14）",
-          "url": "https://web.dev/blog/same-document-view-transitions-are-now-baseline-newly-available"
-        },
-        {
-          "title": "What's new in view transitions（Chrome for Developers）",
-          "url": "https://developer.chrome.com/blog/view-transitions-in-2025"
-        },
-        {
-          "title": "Next.js 公式ガイド View transitions",
-          "url": "https://nextjs.org/docs/app/guides/view-transitions"
-        },
-        {
-          "title": "Full-page theme toggle with View Transitions（Akash Hamirwasia）",
-          "url": "https://akashhamirwasia.com/blog/full-page-theme-toggle-animation-with-view-transitions-api/"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-08-flutter",
-      "date": "2026-09-08",
-      "topic": "Flutter",
-      "title": "Dart 3.13 で型安全 lint を標準化、Widget Previews 安定版 — 60→120fps はラスタ予算で詰める",
-      "lede": "現行安定版は Flutter 3.47.1 / Dart 3.13.1。no_raw_types・no_dynamic_casts で型を締め、Widget Previews が stable に。性能は raster スレッドを 60fps=16／90=11／120=8.3ms に収めるのが軸。",
-      "articleHtml": "\n<p>2026-08-12 の <strong>Flutter 3.47 / Dart 3.13</strong> を軸に、型安全・プレビュー・性能の3点を整理する。年4回（2/5/8/11月）サイクルなので次の機能リリースは 2026 年11月。今の安定版は <code>flutter --version</code> で <strong>Flutter 3.47.1 / Dart 3.13.1</strong>。</p>\n\n<h4>何が新しいか</h4>\n<p>Dart 3.13 は新 lint <code>no_raw_types</code>（raw 型の使用を禁止）と <code>no_dynamic_casts</code>（暗黙の dynamic キャストを禁止）で型チェックを一貫化。<strong>primary constructors</strong> が stable 化し、クラスヘッダで constructor と instance 変数を1行宣言でき boilerplate を大幅削減（<code>language: ^3.13.0</code>）。3.47 では <strong>Widget Previews が stable</strong> に昇格し、ローカルビルドキャッシュで起動が高速化、プレビューのリアルタイム検索/フィルタに対応。editor 連携用の LSP メソッド（<code>getFlutterWidgetPreviews</code> ほか）も追加された。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <text x='300' y='18' font-size='13' text-anchor='middle' fill='#333'>フレーム予算：リフレッシュレート別のラスタ上限</text>\n  <text x='20' y='52' font-size='12' fill='#444'>60fps</text>\n  <rect x='90' y='40' width='480' height='20' rx='4' fill='#e6f3fb' stroke='#0277bd'/>\n  <rect x='90' y='40' width='480' height='20' rx='4' fill='#0277bd' opacity='0.85'/>\n  <text x='560' y='55' font-size='11' text-anchor='end' fill='#fff'>16 ms</text>\n  <text x='20' y='92' font-size='12' fill='#444'>90fps</text>\n  <rect x='90' y='80' width='480' height='20' rx='4' fill='#e6f3fb' stroke='#0277bd'/>\n  <rect x='90' y='80' width='330' height='20' rx='4' fill='#0277bd' opacity='0.85'/>\n  <text x='410' y='95' font-size='11' text-anchor='end' fill='#fff'>11 ms</text>\n  <text x='20' y='132' font-size='12' fill='#444'>120fps</text>\n  <rect x='90' y='120' width='480' height='20' rx='4' fill='#e6f3fb' stroke='#0277bd'/>\n  <rect x='90' y='120' width='249' height='20' rx='4' fill='#0277bd' opacity='0.85'/>\n  <text x='330' y='135' font-size='11' text-anchor='end' fill='#fff'>8.3 ms</text>\n  <text x='300' y='165' font-size='11' text-anchor='middle' fill='#666'>DevTools の raster スレッドを監視、spike は shader 実行/texture upload を疑う</text>\n</svg><figcaption>図1：60/90/120fps のフレーム予算。数値内にラスタ処理を収める。</figcaption></figure>\n\n<h4>設計と性能の勘所</h4>\n<p>状態管理の既定線は「新規は <strong>Riverpod 3.0（3.3.x）</strong>、監査証跡が要る規制業界・複雑並行は <strong>Bloc（9.2.x）</strong>」。Riverpod 3 は stale-while-revalidate のオフライン永続化、失敗 provider の指数バックオフ自動リトライ、書き込み中間状態を扱う Mutations API、unified Ref が要点。土台に Clean Architecture × Feature-First × <code>go_router</code> を据え、移行は repository を先に切り出して feature 単位で。性能の最頻出問題は<strong>不要な widget rebuild</strong>——不変なら <code>const</code>、<code>build()</code> を分割、<code>select</code>/<code>Selector</code> で局所購読、アニメ領域を <code>RepaintBoundary</code> で隔離、重い計算は <code>Isolate.run()</code> へ。</p>\n\n<h4>アニメーションと落とし穴</h4>\n<p>階層は implicit（micro 50–200ms）→ explicit（AnimationController＋AnimatedBuilder、200–400ms）→ Hero（300–600ms）。jank の典型は「純粋な描画変換のつもりが layout pass を誘発」——動きは <code>Transform</code>、フェードは <code>Opacity</code> に閉じてレイアウトを触らない。explicit は controller の <strong>dispose 必須</strong>。計測は必ず <strong>profile モード</strong>（debug は JIT/assert で歪む）。Impeller は全 shader を build 時に AOT precompile し compilation jank を排除する。</p>\n\n<h4>ひとことまとめ</h4>\n<p>3.13/3.47 は「型で締め、プレビューで速く回し、ラスタ予算で詰める」DX＋性能の底上げ。まずは <code>no_dynamic_casts</code> を有効化して既存コードの暗黙キャストを洗い出すのが着手点。</p>",
-      "sources": [
-        {
-          "title": "Dart changelog（dart.dev）",
-          "url": "https://dart.dev/changelog"
-        },
-        {
-          "title": "What's new（docs.flutter.dev）",
-          "url": "https://docs.flutter.dev/release/whats-new"
-        },
-        {
-          "title": "Flutter State Management 2026: BLoC vs Riverpod（ASOasis）",
-          "url": "https://asoasis.tech/articles/2026-04-17-2054-flutter-bloc-vs-riverpod-comparison-2026/"
-        },
-        {
-          "title": "Improving rendering performance（docs.flutter.dev）",
-          "url": "https://docs.flutter.dev/perf/rendering-performance"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-08-github-trending",
-      "date": "2026-09-08",
-      "topic": "GitHub Trending",
-      "title": "9/8の話題リポジトリ — AIショート動画量産・AI臭消し・多言語ゼロショット音声クローン",
-      "lede": "本日のモメンタム枠3本はいずれも AI メディア生成。動画・テキスト・音声という別ジャンルで急上昇し、有料 SaaS のセルフホスト OSS 代替という共通項を持つ。",
-      "articleHtml": "\n<p>本日 Trendshift 日次上位で急伸したのは、偶然にも<strong>「AI で何かを生成する」</strong>3本——動画・テキスト・音声とジャンルは違えど、いずれも既存の有料 SaaS を自前で回すためのオープンソース代替という共通項を持つ。以下、各リポジトリの「解決したい課題」と「提供する機能」を軸に見る。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <text x='300' y='18' font-size='13' text-anchor='middle' fill='#333'>3本の「解決したい課題 → 提供する機能」</text>\n  <line x1='20' y1='30' x2='580' y2='30' stroke='#3fb950' stroke-width='1.5'/>\n  <text x='30' y='55' font-size='11.5' fill='#1a7f37' font-weight='bold'>short-video-generator-AI</text>\n  <text x='30' y='72' font-size='10.5' fill='#555'>課題：ショート量産の外注/有料SaaS依存</text>\n  <text x='330' y='72' font-size='10.5' fill='#555'>機能：ハイライト検出＋字幕/翻訳/吹替を1本化</text>\n  <line x1='20' y1='84' x2='580' y2='84' stroke='#d7ead9'/>\n  <text x='30' y='106' font-size='11.5' fill='#1a7f37' font-weight='bold'>humanizer</text>\n  <text x='30' y='123' font-size='10.5' fill='#555'>課題：AI 生成文の「らしさ」で品質/検出が問題</text>\n  <text x='330' y='123' font-size='10.5' fill='#555'>機能：参照文の文体を写して AI 臭を除去</text>\n  <line x1='20' y1='135' x2='580' y2='135' stroke='#d7ead9'/>\n  <text x='30' y='157' font-size='11.5' fill='#1a7f37' font-weight='bold'>OmniVoice</text>\n  <text x='30' y='174' font-size='10.5' fill='#555'>課題：多言語/高速な音声合成の敷居</text>\n  <text x='330' y='174' font-size='10.5' fill='#555'>機能：600+言語のゼロショット音声クローン</text>\n  <line x1='20' y1='186' x2='580' y2='186' stroke='#3fb950' stroke-width='1.5'/>\n</svg><figcaption>図1：3リポジトリの課題と提供機能の対応。</figcaption></figure>\n\n<h4>pierrenade/short-video-generator-AI（Python・⭐~1.1k）</h4>\n<p><strong>解決したい課題：</strong>バイラルなショート動画を作るには従来ハイライト選定・字幕・翻訳・吹替を手作業か Opus Clip/Klap 等の有料 SaaS に頼るしかなかった。<strong>提供する機能：</strong>YouTube 動画をハイライト自動検出し、字幕・翻訳・ボイスオーバーまで一気通貫で 9:16 縦型ショートへ変換する。総スター約 1.1k と小さいが本日 Trendshift 日次3位・New 2026 で、増加率の高いモメンタム筆頭として急上昇している。</p>\n\n<h4>blader/humanizer（Python/NLP・⭐~44k・MIT）</h4>\n<p><strong>解決したい課題：</strong>LLM の生成文は語選び・句読点・リズムに「AI 臭」が残り、品質面でも検出面でも扱いにくい。<strong>提供する機能：</strong>サンプル文の癖を写し取って文体を模倣し、Claude/Codex 等のスキルとして組み込める。星数は大きく増加\"率\"は控えめだが、いいね/ブックマークのエンゲージメントが未既出リポ中で最上位クラスと、話題性の強さで本日日次10位に。</p>\n\n<h4>k2-fsa/OmniVoice（Python・⭐~8.8k・Apache-2.0）</h4>\n<p><strong>解決したい課題：</strong>多言語・高速・制御可能な音声合成は依然として敷居が高い。<strong>提供する機能：</strong>600 言語以上のゼロショット音声クローンで、性別/年齢/音高/方言など話者属性を制御でき、ささやきにも対応。RTF 約 0.025（リアルタイム比 40 倍）の高速性が売り。Kaldi/k2 陣営（Daniel Povey）発で、3月公開後 8.8k まで伸び本日日次12位で再急上昇した。</p>\n\n<h4>まとめ — 自分が試すなら</h4>\n<p>3本を貫くのは「有料 SaaS の機能を手元の OSS で置き換える」流れ。まず試すなら音声の <strong>OmniVoice</strong>——ローカル音声入力/読み上げ系（operator 系）の比較対象として RTF と多言語対応が具体的に効く。動画の short-video-generator は素材が小規模でも成果が可視化しやすく、パイプライン学習に向く。</p>",
-      "sources": [
-        {
-          "title": "pierrenade/short-video-generator-AI",
-          "url": "https://github.com/pierrenade/short-video-generator-AI"
-        },
-        {
-          "title": "blader/humanizer",
-          "url": "https://github.com/blader/humanizer"
-        },
-        {
-          "title": "k2-fsa/OmniVoice",
-          "url": "https://github.com/k2-fsa/OmniVoice"
-        }
-      ]
-    },
-    {
-      "id": "2026-09-07-claude-code",
-      "date": "2026-09-07",
-      "topic": "Claude Code",
-      "title": "Claude Code が GitLab を一級市民に — glab MR認識と /code-review --comment 直接投稿",
-      "lede": "v2.1.263 で glab の MR 操作を認識し、/code-review --comment が GitLab マージリクエストにレビュー所見を直接投稿できるようになった。GitHub 偏重からの脱却。",
-      "articleHtml": "\n<p>これまで Claude Code のエージェント運用は GitHub（<code>gh</code> CLI）を軸に組まれてきたが、直近の連続リリースで <strong>GitLab 環境が一級市民</strong>に格上げされた。GitHub 以外でエージェント型開発を回したい層にとって、地味だが効く更新だ。</p>\n\n<h4>何が新しいか</h4>\n<p><strong>v2.1.263（9/6）</strong>が本命。<code>glab mr create/merge/close/reopen/note/update</code> といったコマンドを認識し、折りたたみのツール概要に <strong>「MR !N」</strong>と表示、フッターの MR バッジも更新する。さらに <strong><code>/code-review --comment</code></strong> が、これまで「対象がサポート外」と報告していたケースでも <code>glab mr note</code> 経由で <strong>GitLab の MR に直接レビュー所見を投稿</strong>できるようになった。土台は <strong>v2.1.259（9/2）</strong>の <code>managedMcpServers</code>（組織が HTTP/SSE 型 MCP を全ユーザーへ一括配布）と <code>--permission-prompts none</code>（無人ホスト向けに権限プロンプトを無効化）、<strong>v2.1.261（9/4）</strong>の <code>--append-subagent-system-prompt-file</code>（共通指示を外部ファイル化して Subagent 構成で再利用）だ。</p>\n\n<figure class='fig'><svg viewBox='0 0 600 170' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='12' y='55' width='150' height='58' rx='10' fill='#eef8f0' stroke='#3fb950'/>\n  <text x='87' y='80' font-size='13' text-anchor='middle' fill='#1a7f37'>Claude Code</text>\n  <text x='87' y='98' font-size='11' text-anchor='middle' fill='#4b6b52'>/code-review --comment</text>\n  <rect x='225' y='55' width='150' height='58' rx='10' fill='#f3f6ff' stroke='#1f6feb'/>\n  <text x='300' y='80' font-size='13' text-anchor='middle' fill='#1f4fa8'>glab mr note</text>\n  <text x='300' y='98' font-size='11' text-anchor='middle' fill='#4b5b7b'>GitLab 公式 CLI</text>\n  <rect x='438' y='55' width='150' height='58' rx='10' fill='#fff5ec' stroke='#e08a3c'/>\n  <text x='513' y='82' font-size='13' text-anchor='middle' fill='#a75c17'>GitLab MR に</text>\n  <text x='513' y='99' font-size='13' text-anchor='middle' fill='#a75c17'>レビュー所見</text>\n  <path d='M162 84 L223 84' stroke='#888' stroke-width='2' marker-end='url(#ah)'/>\n  <path d='M375 84 L436 84' stroke='#888' stroke-width='2' marker-end='url(#ah)'/>\n  <defs><marker id='ah' markerWidth='9' markerHeight='9' refX='7' refY='4' orient='auto'><path d='M0 0 L8 4 L0 8 z' fill='#888'/></marker></defs>\n  <text x='300' y='30' font-size='12' text-anchor='middle' fill='#333'>レビュー結果を人手コピペせず MR ノートへ</text>\n</svg><figcaption>図1：/code-review --comment が glab 経由で GitLab MR に所見を残す流れ。</figcaption></figure>\n\n<h4>実務での使いどころ</h4>\n<p>GitLab 運用なら CI から <code>claude -p \"/code-review --comment\"</code> を回して MR に自動所見を残せる。社内標準の MCP は <code>managedMcpServers</code> で一括配布し、バッチ実行のホストは <code>--permission-prompts none</code> で無人化。自分なら GitLab 側の 1 プロジェクトでまず <code>/code-review --comment</code> をパイプラインに差してみる。</p>\n\n<h4>注意点</h4>\n<p><code>managedMcpServers</code> は <code>command</code> を実行する型の MCP はスキップし <strong>HTTP/SSE 型のみ</strong>配布する。<code>--permission-prompts none</code> は権限プロンプトを消すので、書き込み系を無防備に走らせない前提設計が必須。並行セッションが互いの設定を無言で巻き戻す不具合は v2.1.259 で修正済み。</p>\n\n<p><strong>ひとこと：</strong>「GitHub じゃないから」でエージェント運用を諦めていた現場に、そのまま刺さる更新。</p>",
-      "sources": [
-        {
-          "title": "Claude Code Changelog（gradually.ai）",
-          "url": "https://www.gradually.ai/en/changelogs/claude-code/"
-        },
-        {
-          "title": "Anthropic Claude Code updates（releasebot.io）",
-          "url": "https://releasebot.io/updates/anthropic/claude-code"
-        },
-        {
-          "title": "Claude Code × GitLab 統合ガイド（The Prompt Shelf）",
-          "url": "https://thepromptshelf.dev/blog/claude-code-gitlab-integration-guide-2026/"
         }
       ]
     }
