@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/21 — 週末は新リリースなし（v2.1.353据え置き）。公式「AIネイティブSDLCの始め方」を読む — ボトルネックから1つずつ、shadowで検証して広げる — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/21（月）は週末明けで、公式CHANGELOGは依然v2.1.353（米国12/18）が最新、週末の新規リリースはなし。動きの乏しい日なので、今日の目玉だったAnthropic公式記事「AIネイティブなSDLCへの道筋」（12/17）を読み物として噛み砕く。1工程だけ速くせず待ち時間が最長のボトルネックから直す、3段階（指標と分類→待ち時間の可視化→shadowで検証して拡大）の実務ガイドだ。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-21-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/21 — 週末は新リリースなし（v2.1.353据え置き）。公式「AIネイティブSDLCの始め方」を読む — ボトルネックから1つずつ、shadowで検証して広げる — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/21（月）は週末明けで、公式CHANGELOGは依然v2.1.353（米国12/18）が最新、週末の新規リリースはなし。動きの乏しい日なので、今日の目玉だったAnthropic公式記事「AIネイティブなSDLCへの道筋」（12/17）を読み物として噛み砕く。1工程だけ速くせず待ち時間が最長のボトルネックから直す、3段階（指標と分類→待ち時間の可視化→shadowで検証して拡大）の実務ガイドだ。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-21-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/21 — 週末は新リリースなし（v2.1.353据え置き）。公式「AIネイティブSDLCの始め方」を読む — ボトルネックから1つずつ、shadowで検証して広げる</h1> <p class="lede">JST 12/21（月）は週末明けで、公式CHANGELOGは依然v2.1.353（米国12/18）が最新、週末の新規リリースはなし。動きの乏しい日なので、今日の目玉だったAnthropic公式記事「AIネイティブなSDLCへの道筋」（12/17）を読み物として噛み砕く。1工程だけ速くせず待ち時間が最長のボトルネックから直す、3段階（指標と分類→待ち時間の可視化→shadowで検証して拡大）の実務ガイドだ。</p> <div class="meta"> <span>📅 2026年12月21日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>JST 12/21（月）は週末明け。公式 CHANGELOG は依然 <strong>v2.1.353</strong>（米国時間12/18）が最新で、週末（米国12/19〜20）の新規リリースは確認できなかった。動きが乏しい日なので、今日の目玉だった Anthropic 公式記事『AIネイティブなSDLCへの道筋：どこから・どう始めるか』（12/17）を読み物として噛み砕く。</p><h4 id="sec-1">核心：1工程だけ速くしても滞留する</h4><p>主張は単純で強い——「1工程だけ高速化しても、レビューやリリース証跡で詰まるなら意味がない。<strong>待ち時間が最も長いボトルネックから1つずつ</strong>直せ」。前提として、チームが毎週 Claude Code を実務で使い、エージェントがコードとチケットを読め、短い共有 <code>CLAUDE.md</code>・テレメトリ連携・1コマンドのテスト/ビルド・明確なオーナーが整っていること。</p><figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#faf5ff' rx='10'></rect><text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>20日のリードタイム：最長はレビュー（7日）</text><rect x='30' y='52' width='84' height='28' fill='#c4b5fd' rx='4'></rect><text x='72' y='71' text-anchor='middle' font-size='9' fill='#4c1d95'>Plan 3日</text><rect x='114' y='52' width='112' height='28' fill='#a78bfa' rx='4'></rect><text x='170' y='71' text-anchor='middle' font-size='9' fill='#fff'>Build 4日</text><rect x='226' y='52' width='196' height='28' fill='#7c3aed' rx='4'></rect><text x='324' y='70' text-anchor='middle' font-size='9.5' font-weight='bold' fill='#fff'>Review 7日 ← 直す</text><rect x='422' y='52' width='56' height='28' fill='#a78bfa' rx='4'></rect><text x='450' y='71' text-anchor='middle' font-size='9' fill='#fff'>Deploy 2日</text><rect x='478' y='52' width='112' height='28' fill='#c4b5fd' rx='4'></rect><text x='534' y='71' text-anchor='middle' font-size='9' fill='#4c1d95'>Maint 4日</text><text x='300' y='116' text-anchor='middle' font-size='9.5' fill='#64748b'>各工程の待ち時間を可視化し、最長の工程から1つずつ直す</text></svg><figcaption>図1：待ち時間が最も長い工程（この例ではレビュー）から着手する。</figcaption></figure><h4 id="sec-2">進め方は3段階</h4><p>(1) 速度と品質の指標を1つずつ決め、変更を<strong>探索/定型/重大</strong>の3段階に分類、過去のインシデントや revert から小さな eval セットを作る。(2) Plan/Design/Build/Deploy/Maintain の各工程で待ち時間を可視化し、最長の工程を直す。(3) まず <strong>shadow モード</strong>で新エージェントを人の判断と並走させ eval で採点、速度が改善し revert が増えなければ拡大する。</p><figure class='fig'><pre class='mermaid'>flowchart LR
+  A["①指標を決め 変更を 探索/定型/重大 に分類 + evalセット"] --> B["②各工程の待ち時間を可視化し最長を直す"]
+  B --> C["③shadowモードで人と並走しevalで採点"]
+  C --> D["速度改善 & revert増えず なら拡大"]</pre><figcaption>図2：AIネイティブSDLC導入の3段階。</figcaption></figure><h4 id="sec-3">実務での使いどころ・注意点</h4><p>製品は Claude Ship（Code Review・PR Steward〔β〕・Claude Approvals〔β、観察のみモード有〕）、Claude Security〔β〕、<code>/eval-builder</code>〔β〕、Claude Tag。まず低リスク作業（テスト網羅・オンコール振り分け・1件の移行）から始めるのが推奨で、4〜6人のポッド・受け入れテスト10件以上・テストコマンドは約2分以内が目安。実例として Stripe は署名済みエンタープライズバイナリで全社1,370人へゼロコンフィグ展開し、Scala→Java 1万行を4日で移行した（手作業なら約10人週と試算）。※Code Review は GitHub＋Team/Enterprise 必須で ZDR/HIPAA/CMEK 構成では使えない。社内の PR マージ倍増・revert 4割超減などの数値は自己申告。</p><h4 id="sec-4">ひとことまとめ</h4><p>派手な新機能のない日だが、この記事は「<strong>どこから AI を入れるか</strong>」の実務的な地図になる。自分で試すなら、まず自分の開発フローで一番待たされている工程（たいていレビューか承認）を1つ特定し、そこに Code Review か Approvals を shadow で当てて eval で測る——それが今日の宿題だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start" target="_blank" rel="noopener noreferrer"> Anthropic公式「AIネイティブなSDLCへの道筋」（claude.com） </a> </li><li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://claude.com/customers/stripe" target="_blank" rel="noopener noreferrer"> Stripe 顧客事例（claude.com） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 核心：1工程だけ速くしても滞留する </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 進め方は3段階 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 実務での使いどころ・注意点 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-21</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

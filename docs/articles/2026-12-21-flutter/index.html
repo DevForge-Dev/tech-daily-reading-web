@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>版は据え置き。現stableで書ける「dot shorthands（ドット省略）」深掘り — .center / const .all(16) で型名の反復を消す — デイリー技術深掘り 読み物</title><meta name="description" content="stable 3.50.3（Dart 3.14.3）・beta 3.52.0-0.2.pre は据え置き。動きが無いので、現stableでそのまま書けるdot shorthandsを掘る。.center と書けばcontext type（引数型など）からAlignment.centerを推論。.myValue / .new() / const .myValue() の3形式で、深いwidgetツリーの型名反復を型安全なまま削れる。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-21-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="版は据え置き。現stableで書ける「dot shorthands（ドット省略）」深掘り — .center / const .all(16) で型名の反復を消す — デイリー技術深掘り 読み物"><meta property="og:description" content="stable 3.50.3（Dart 3.14.3）・beta 3.52.0-0.2.pre は据え置き。動きが無いので、現stableでそのまま書けるdot shorthandsを掘る。.center と書けばcontext type（引数型など）からAlignment.centerを推論。.myValue / .new() / const .myValue() の3形式で、深いwidgetツリーの型名反復を型安全なまま削れる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-21-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>版は据え置き。現stableで書ける「dot shorthands（ドット省略）」深掘り — .center / const .all(16) で型名の反復を消す</h1> <p class="lede">stable 3.50.3（Dart 3.14.3）・beta 3.52.0-0.2.pre は据え置き。動きが無いので、現stableでそのまま書けるdot shorthandsを掘る。.center と書けばcontext type（引数型など）からAlignment.centerを推論。.myValue / .new() / const .myValue() の3形式で、深いwidgetツリーの型名反復を型安全なまま削れる。</p> <div class="meta"> <span>📅 2026年12月21日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>Flutter の版は据え置き（stable <code>3.50.3</code>/Dart 3.14.3＝12/10以降、beta <code>3.52.0-0.2.pre</code>/Dart 3.15.0＝12/19以降）。動きが無いので、現 stable でそのまま書ける言語機能 <strong>dot shorthands（ドット省略）</strong>を深掘りする。これは Dart <strong>3.10 以降</strong>（＝現 stable の Dart 3.14.3 で有効）の機能で、Flutter の深くネストした widget ツリーで型名の反復を消す。</p><h4 id="sec-1">何ができるか</h4><p><code>.center</code> と書くと、コンパイラが「context type」（変数型・引数型・戻り型）から <code>Alignment.center</code> を推論してくれる。3形式あり——<code>.myValue</code>（enum 値／static メンバー）・<code>.new()</code>（既定コンストラクタ）・<code>const .myValue()</code>。引数の型がそのまま context を供給するので、widget ツリーで素直に効く。</p><figure class='fig'><svg viewBox='0 0 600 188' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='188' fill='#eefcff' rx='10'></rect><text x='300' y='26' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>型名の反復が消える（従来 → 省略）</text><rect x='24' y='42' width='262' height='128' rx='10' fill='#ffffff' stroke='#7dd3fc'></rect><text x='155' y='64' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#0369a1'>従来</text><text x='38' y='90' font-size='8.6' fill='#334155'>alignment: Alignment.center</text><text x='38' y='112' font-size='8.6' fill='#334155'>padding: const EdgeInsets.all(16)</text><text x='38' y='134' font-size='8.6' fill='#334155'>fontWeight: FontWeight.bold</text><text x='38' y='156' font-size='8.6' fill='#334155'>_c = ScrollController()</text><rect x='314' y='42' width='262' height='128' rx='10' fill='#ffffff' stroke='#7dd3fc'></rect><text x='445' y='64' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#0369a1'>dot shorthands</text><text x='328' y='90' font-size='8.6' fill='#16a34a'>alignment: .center</text><text x='328' y='112' font-size='8.6' fill='#16a34a'>padding: const .all(16)</text><text x='328' y='134' font-size='8.6' fill='#16a34a'>fontWeight: .bold</text><text x='328' y='156' font-size='8.6' fill='#16a34a'>_c = .new()</text></svg><figcaption>図1：context typeが型を供給するので、型名を省いても型安全は保たれる。</figcaption></figure><h4 id="sec-2">Flutter での効き所</h4><p>公式 docs の例では <code>Container(alignment: .center, padding: const .all(16.0), child: Column(mainAxisAlignment: .center, crossAxisAlignment: .start))</code>、<code>Row(mainAxisAlignment: .spaceEvenly)</code>、<code>TextStyle(fontWeight: .bold)</code>、<code>Padding(padding: .symmetric(horizontal: 16.0))</code>（<code>EdgeInsetsGeometry.symmetric</code> を推論）、<code>final ScrollController _c = .new();</code> など。<code>Alignment</code>/<code>EdgeInsets</code>/<code>FontWeight</code> を多用する箇所から段階導入できる。</p><h4 id="sec-3">落とし穴</h4><p>static プロパティは context type が「そのプロパティを定義したクラスと完全一致」の時だけ有効（<code>EdgeInsetsGeometry</code>/<code>Alignment</code> 等は Flutter が基底クラスに redirecting constructor を足して named ctor 推論を通している）。<code>==</code>/<code>!=</code> では右辺・左辺変数の型が context を供給するため <code>.red == myColor</code> は不可、<strong>文を <code>.</code> で開始できない</strong>、<code>T?</code> は <code>T</code> の static は可だが <code>Null</code> は不可、chain は context type を保つ戻り型のみ。そして <strong>pubspec の language version が 3.10 以上</strong>が前提で、古い pin の package には非適用。</p><h4 id="sec-4">ひとことまとめ</h4><p>dot shorthands は 3.50 stable でそのまま書けるので、<code>enum</code>/<code>Alignment</code>/<code>EdgeInsets</code>/<code>FontWeight</code> を多用する画面から試すのが入り口。型安全はそのままに widget ツリーのノイズだけが減る、ローリスクな書き味の改善だ。通常 pin は最新 patch の <strong>3.50.3</strong>、安定最優先なら <strong>3.47.9</strong>、先取りは beta <strong>3.52.0-0.2.pre</strong>。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://dart.dev/language/dot-shorthands" target="_blank" rel="noopener noreferrer"> Dot shorthands（dart.dev） </a> </li><li> <a href="https://docs.flutter.dev/ui/dot-shorthands" target="_blank" rel="noopener noreferrer"> Dot shorthands in Flutter（docs.flutter.dev） </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（storage.googleapis.com） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何ができるか </a> </li><li> <a href="#sec-2" data-toc="sec-2"> Flutter での効き所 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 落とし穴 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-21</div> <div>⏱ 読了 約3分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
