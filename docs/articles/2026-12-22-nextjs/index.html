@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>静的エクスポート（output: &#39;export&#39;）で App Router を静的化 — 動く/ビルドで落ちる/黙って壊れる の三分類（Next.js 16） — デイリー技術深掘り 読み物</title><meta name="description" content="next build が通っても動くとは限らない。静的エクスポートで生き残る機能、ビルドで落ちる機能、本番で無言で壊れる機能を切り分ける。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-22-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="静的エクスポート（output: 'export'）で App Router を静的化 — 動く/ビルドで落ちる/黙って壊れる の三分類（Next.js 16） — デイリー技術深掘り 読み物"><meta property="og:description" content="next build が通っても動くとは限らない。静的エクスポートで生き残る機能、ビルドで落ちる機能、本番で無言で壊れる機能を切り分ける。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-22-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>静的エクスポート（output: &#39;export&#39;）で App Router を静的化 — 動く/ビルドで落ちる/黙って壊れる の三分類（Next.js 16）</h1> <p class="lede">next build が通っても動くとは限らない。静的エクスポートで生き残る機能、ビルドで落ちる機能、本番で無言で壊れる機能を切り分ける。</p> <div class="meta"> <span>📅 2026年12月22日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="0"><p><code>output: 'export'</code> は Next.js を「Node.js サーバー不要の純粋な静的サイト（HTML + CSS + JS）」としてビルドするモード。<code>next build</code> が各ルートの HTML を <code>out/</code> に吐き、S3 / Cloudflare Pages / GitHub Pages / Nginx など<strong>ただの静的ホスト</strong>に置ける。ホスティングは激安〜無料、配信は CDN エッジから最速、運用はほぼゼロ。マーケLP・ドキュメント・ブログ・社内ツールなど「動的サーバー処理が本当に要らない」案件が対象だ。旧 <code>next export</code> コマンドは Next.js 14.0.0 で削除済みで、現在は <code>next.config</code> に設定して <code>next build</code> するだけ。</p>
+<h4 id="sec-1">何が曲者か</h4>
+<p>App Router のサーバー機能（SSR・ISR・Server Actions・動的 Route Handler・画像最適化の既定ローダ・<code>cookies()</code>/<code>headers()</code>）はサーバー前提なので静的エクスポートでは使えない。問題は、<strong>(a) ビルドで明確に落ちるもの</strong>と<strong>(b) ビルドは通るのに本番で黙って壊れるもの</strong>が混在すること。「<code>next build</code> が成功した＝動く」ではない。Next.js 16 では <code>cacheComponents</code> が静的エクスポートと非互換という制約も加わった。</p>
+<figure class='fig'><svg viewBox='0 0 600 268' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+<rect x='0' y='0' width='600' height='268' fill='#f8fafc'></rect>
+<g>
+<rect x='8' y='8' width='188' height='252' rx='6' fill='#f0fdf4' stroke='#22c55e' stroke-width='1.5'></rect>
+<rect x='206' y='8' width='188' height='252' rx='6' fill='#fffbeb' stroke='#f59e0b' stroke-width='1.5'></rect>
+<rect x='404' y='8' width='188' height='252' rx='6' fill='#fef2f2' stroke='#ef4444' stroke-width='1.5'></rect>
+</g>
+<text x='102' y='30' text-anchor='middle' font-size='12' font-weight='bold' fill='#15803d'>✓ 動く</text>
+<text x='300' y='30' text-anchor='middle' font-size='12' font-weight='bold' fill='#b45309'>✗ ビルドで落ちる</text>
+<text x='498' y='30' text-anchor='middle' font-size='12' font-weight='bold' fill='#b91c1c'>⚠ 黙って壊れる</text>
+<g font-size='11' fill='#064e3b'>
+<text x='20' y='58'>・Server Components</text>
+<text x='20' y='80'>・Client側データ取得</text>
+<text x='20' y='102'>・generateStaticParams</text>
+<text x='20' y='124'>・sitemap/robots/OG画像</text>
+<text x='20' y='146'>・next/link・font・dynamic</text>
+<text x='20' y='168'>・force-static のGET API</text>
+</g>
+<g font-size='11' fill='#7c2d12'>
+<text x='218' y='58'>・列挙なしの動的ルート</text>
+<text x='218' y='80'>・force-static 無しの</text>
+<text x='230' y='96'>Route Handler</text>
+<text x='218' y='118'>・Request を読むAPI</text>
+<text x='218' y='140'>・cookies()/headers()</text>
+<text x='218' y='162'>・draftMode()</text>
+</g>
+<g font-size='11' fill='#7f1d1d'>
+<text x='416' y='58'>・Server Actions（同居）</text>
+<text x='416' y='80'>・ISR / revalidate（無視）</text>
+<text x='416' y='102'>・rewrites/redirects</text>
+<text x='428' y='118'>/headers（無視）</text>
+<text x='416' y='140'>・next/image 既定ローダ</text>
+<text x='416' y='162'>・一覧に無いIDは404</text>
+<text x='416' y='184'>・cacheComponents</text>
+</g>
+<text x='300' y='250' text-anchor='middle' font-size='10.5' fill='#475569'>next build 成功 ≠ 本番で動く。config を立てたまま next dev で全ルートを叩いて炙り出す</text>
+</svg><figcaption>図2：output: 'export' で App Router 機能はどう振る舞うか（三分類）</figcaption></figure>
+<h4 id="sec-2">特に注意すべき「黙って壊れる」</h4>
+<p>最も事故りやすいのが <b>Server Actions の同居</b>：アクションがページも export するファイルに同居していると HTML はレンダリングされるのにエンドポイントが <code>out/</code> に出力されず、送信が無反応になる（ビルドは落ちないことがある）。<b>ISR/revalidate は無視</b>されページは次のデプロイまで固定。<b>rewrites/redirects/headers</b> はホスト側が実装しない限り無視され、「リダイレクトで作った認証ガードが消える」のが典型事故。<code>next/image</code> の既定ローダは動かないので <code>images.unoptimized: true</code> かカスタムローダが必須。</p>
+<h4 id="sec-3">自分が試すなら（実装の勘所）</h4>
+<p>動的ルートは <code>generateStaticParams</code> で全パス列挙が唯一の手段（一覧に無い slug は404）。クエリ依存はサーバーの <code>searchParams</code> では読めないので、クライアントの <code>useSearchParams()</code> を <code>&lt;Suspense&gt;</code> でラップして使う。</p>
+<pre><code>// next.config.ts
+export default {
+  output: 'export',
+  images: { unoptimized: true },
+  // cacheComponents / partialPrefetching は外す（静的エクスポートと非互換）
+}</code></pre>
+<h4 id="sec-4">落とし穴</h4>
+<p><code>output: 'export'</code> は<strong>グローバル</strong>でページ単位オプトアウト不可。「あとで1個だけ SSR したい」が効かず、その瞬間に <code>output: 'standalone'</code> やハイブリッドへ切り替えになる。公式推奨は「config を立てたまま <code>next dev</code> で全ルートを一通り叩き、動的 API 混入を事前に炙り出す」こと。</p>
+<h4 id="sec-5">ひとことまとめ</h4>
+<p>静的エクスポートは「ビルド成功＝動作保証」ではない。三分類（動く／落ちる／黙って壊れる）を頭に入れ、Server Actions・ISR・リダイレクトガードの3点を特に疑う。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://nextjs.org/docs/app/guides/static-exports" target="_blank" rel="noopener noreferrer"> Next.js 公式: Static Exports </a> </li><li> <a href="https://dev.to/jsmanifest/nextjs-static-export-in-2026-which-app-router-features-survive-output-export-and-which-4jo5" target="_blank" rel="noopener noreferrer"> Next.js Static Export in 2026（dev.to / jsmanifest） </a> </li><li> <a href="https://nextjs.org/docs/app/api-reference/adapters/output-types" target="_blank" rel="noopener noreferrer"> Next.js 公式: Output types </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が曲者か </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 特に注意すべき「黙って壊れる」 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 自分が試すなら（実装の勘所） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 落とし穴 </a> </li><li> <a href="#sec-5" data-toc="sec-5"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-22</div> <div>⏱ 読了 約4分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

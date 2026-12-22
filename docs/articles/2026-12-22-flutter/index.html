@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>物理シミュレーションで動かす Flutter — SpringSimulation × animateWith と 3.50 のスクロール物理 / bloc_concurrency — デイリー技術深掘り 読み物</title><meta name="description" content="duration ではなく mass/stiffness/damping が動きを決める最下層のアニメ。ドラッグの勢いを引き継ぐバネ動作と、3.50 で入ったスクロール物理 API を押さえる。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-22-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="物理シミュレーションで動かす Flutter — SpringSimulation × animateWith と 3.50 のスクロール物理 / bloc_concurrency — デイリー技術深掘り 読み物"><meta property="og:description" content="duration ではなく mass/stiffness/damping が動きを決める最下層のアニメ。ドラッグの勢いを引き継ぐバネ動作と、3.50 で入ったスクロール物理 API を押さえる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-22-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>物理シミュレーションで動かす Flutter — SpringSimulation × animateWith と 3.50 のスクロール物理 / bloc_concurrency</h1> <p class="lede">duration ではなく mass/stiffness/damping が動きを決める最下層のアニメ。ドラッグの勢いを引き継ぐバネ動作と、3.50 で入ったスクロール物理 API を押さえる。</p> <div class="meta"> <span>📅 2026年12月22日</span> <span>⏱ 約5分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="1"><p>版は据え置き継続中（stable <b>3.50.3</b>/Dart 3.14.3、beta <b>3.52.0-0.2.pre</b>/Dart 3.15.0）。本日のテーマは「physics」。アニメの最下層もスクロールの慣性も同じ <code>package:flutter/physics.dart</code>（<code>Simulation</code>/<code>SpringDescription</code>/<code>ScrollSpringSimulation</code>）に載る。Curve や AnimationController が「0→1 を duration×curve で進める」のに対し、本日は <strong>duration を使わず物理法則で進める</strong>層だ。</p>
+<h4 id="sec-1">何が新しい／重要か</h4>
+<p>物理アニメの要は <code>AnimationController.animateWith(Simulation)</code>。通常の <code>forward()</code> と違い <code>AnimationController(vsync: this)</code> と <b>duration を省き</b>、controller の value は simulation が時間ごとに返す値になる。バネは <code>SpringDescription(mass, stiffness, damping)</code> の3値で定義する。肝は<strong>速度の換算</strong>：ドラッグ終端 <code>DragEndDetails.velocity.pixelsPerSecond</code>（px/秒）を画面サイズで割って unit/秒にし、<code>SpringSimulation</code> の初速へ負号つきで渡す。これで「掴み直し」が自然になる。</p>
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["ドラッグ終端 velocity.pixelsPerSecond (px/秒)"] --> B["size.width/height で割る → unit/秒"]
+  B --> C["Offset(...).distance → スカラ unitVelocity"]
+  C --> D["SpringSimulation(spring, 0, 1, -unitVelocity)"]
+  D --> E["controller.animateWith(simulation) ※duration不要"]
+  E --> F["controller.value をバネ物理が毎フレーム更新"]
+  F --> G["drive(AlignmentTween) で位置に反映"]
+</pre><figcaption>図1：ドラッグの勢いを引き継ぐ物理アニメの流れ（velocity→バネ→controller）</figcaption></figure>
+<pre><code>void _runAnimation(Offset pixelsPerSecond, Size size) {
+  _animation = _controller.drive(
+    AlignmentTween(begin: _dragAlignment, end: Alignment.center),
+  );
+  final unitsPerSecond = Offset(
+    pixelsPerSecond.dx / size.width,
+    pixelsPerSecond.dy / size.height,
+  );
+  final unitVelocity = unitsPerSecond.distance;
+  const spring = SpringDescription(mass: 1, stiffness: 1, damping: 1);
+  final simulation = SpringSimulation(spring, 0, 1, -unitVelocity);
+  _controller.animateWith(simulation);     // duration 不要
+}</code></pre>
+<h4 id="sec-2">3.50 のスクロール物理 API（棚卸し）</h4>
+<p>同じ physics 土台で、3.50 stable には <code>BouncingScrollPhysics</code> の overscroll 復帰用 rubber-band spring 追加（#187568）、<code>ScrollPhysics.shouldUpdate</code>（#189664）で physics のリアクティブ化、サブクラスの shorthand コンストラクタ（#193082）が入った。アクセシビリティでは <code>MediaQuery</code> が <code>reduceMotion</code>（#190287）対応し、派手な物理アニメは reduceMotion 時に抑制すべき。</p>
+<h4 id="sec-3">状態管理：bloc_concurrency でイベント処理順を制御</h4>
+<p>物理とは別だが本日の実務ネタとして。<code>Bloc</code> の <code>on&lt;Event&gt;</code> は<strong>既定で全イベントが並行</strong>に走るため、検索・保存・ページングで競合や順序崩れが起きる。<code>bloc_concurrency</code> の4 transformer で明示制御する。</p>
+<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+<rect x='0' y='0' width='600' height='196' fill='#eff6ff'></rect>
+<rect x='8' y='8' width='584' height='28' rx='4' fill='#2563eb'></rect>
+<text x='110' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>transformer</text>
+<text x='300' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>挙動</text>
+<text x='500' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>使いどころ</text>
+<g font-size='11' fill='#1e293b'>
+<rect x='8' y='38' width='584' height='36' fill='#dbeafe'></rect>
+<text x='110' y='60' text-anchor='middle' font-weight='bold'>concurrent()（既定）</text><text x='300' y='60' text-anchor='middle'>並行処理（順序保証なし）</text><text x='500' y='60' text-anchor='middle'>独立・順不同の取得</text>
+<rect x='8' y='76' width='584' height='36' fill='#eff6ff'></rect>
+<text x='110' y='98' text-anchor='middle' font-weight='bold'>sequential()</text><text x='300' y='98' text-anchor='middle'>1件ずつ順番に</text><text x='500' y='98' text-anchor='middle'>順序が意味を持つ書込</text>
+<rect x='8' y='114' width='584' height='36' fill='#dbeafe'></rect>
+<text x='110' y='136' text-anchor='middle' font-weight='bold'>droppable()</text><text x='300' y='136' text-anchor='middle'>処理中の追加は捨てる</text><text x='500' y='136' text-anchor='middle'>保存・購入の二重送信防止</text>
+<rect x='8' y='152' width='584' height='36' fill='#eff6ff'></rect>
+<text x='110' y='174' text-anchor='middle' font-weight='bold'>restartable()</text><text x='300' y='174' text-anchor='middle'>最新だけ処理し前をキャンセル</text><text x='500' y='174' text-anchor='middle'>検索・オートコンプリート</text>
+</g>
+</svg><figcaption>図2：bloc_concurrency の4 event transformer（イベント連打をどう捌くか）</figcaption></figure>
+<h4 id="sec-4">自分が試すなら／注意点</h4>
+<p>スワイプで弾く・戻す UI は <code>SpringSimulation</code>＋<code>animateWith</code>、ドラッグ再開時は <code>onPanDown</code> で <code>_controller.stop()</code>。検索ボックスは <code>restartable()</code>、保存ボタンは <code>droppable()</code> を必ず明示。性能面では静的で重いサブツリーを <code>RepaintBoundary</code> で切り、<code>CustomPaint</code> の <code>isComplex</code>/<code>willChange</code> で raster cache を制御する。pin は最新 patch <b>3.50.3</b>、保守最優先なら <b>3.47.9</b>。</p>
+<h4 id="sec-5">ひとことまとめ</h4>
+<p>duration ではなくバネの mass/stiffness/damping で動く世界。ユーザー入力の勢いをそのまま乗せたい時が物理シミュレーションの出番で、reduceMotion 配慮を忘れない。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://docs.flutter.dev/cookbook/animation/physics-simulation" target="_blank" rel="noopener noreferrer"> Animate a widget using a physics simulation（docs.flutter.dev） </a> </li><li> <a href="https://docs.flutter.dev/release/release-notes/release-notes-3.50.0" target="_blank" rel="noopener noreferrer"> Flutter 3.50.0 release notes </a> </li><li> <a href="https://pub.dev/packages/bloc_concurrency" target="_blank" rel="noopener noreferrer"> bloc_concurrency（pub.dev） </a> </li><li> <a href="https://api.flutter.dev/flutter/physics/" target="_blank" rel="noopener noreferrer"> physics library（api.flutter.dev） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しい／重要か </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 3.50 のスクロール物理 API（棚卸し） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 状態管理：bloc_concurrency でイベント処理順を制御 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 自分が試すなら／注意点 </a> </li><li> <a href="#sec-5" data-toc="sec-5"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-22</div> <div>⏱ 読了 約5分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/22 — 公式は据え置き（v2.1.353）。直近1週間の本命は「制御レイヤーの使い分け」とサブエージェント同時実行64 — デイリー技術深掘り 読み物</title><meta name="description" content="新リリースが乏しい週こそ、CLAUDE.md・rules・skills・subagents・hooks の役割を整理し、並列化の上限引き上げを足回りに取り込む好機。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-22-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/22 — 公式は据え置き（v2.1.353）。直近1週間の本命は「制御レイヤーの使い分け」とサブエージェント同時実行64 — デイリー技術深掘り 読み物"><meta property="og:description" content="新リリースが乏しい週こそ、CLAUDE.md・rules・skills・subagents・hooks の役割を整理し、並列化の上限引き上げを足回りに取り込む好機。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-22-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/22 — 公式は据え置き（v2.1.353）。直近1週間の本命は「制御レイヤーの使い分け」とサブエージェント同時実行64</h1> <p class="lede">新リリースが乏しい週こそ、CLAUDE.md・rules・skills・subagents・hooks の役割を整理し、並列化の上限引き上げを足回りに取り込む好機。</p> <div class="meta"> <span>📅 2026年12月22日</span> <span>⏱ 約3分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>JST 12/22（火）時点でも公式 CHANGELOG の最新は <b>v2.1.353</b>（米国時間12/18 公開）のままで、週末〜週明け（米国12/19〜21）の新規リリースはない。こういう「停滞週」は、新機能を追うより<strong>既存の制御手段を整理し直す</strong>のに向いている。あわせて直近1週間（v2.1.347〜353）の変更と、11/30 にベータ化した Team/Enterprise 向け Claude Projects 刷新を押さえておく。</p>
+<h4 id="sec-1">何が新しい／重要か</h4>
+<p>直近週の目玉は <b>サブエージェントの既定同時実行上限を 20→64 に引き上げ</b>（メモリ4GB以下は32、<code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code> で調整）、<b>MCP イベント購読のβ提供</b>、<b>MCP サーバー発スキルの GA</b>。運用系では <code>/code-review --stack</code> でスタックしたブランチを一括レビュー、<code>/diff</code> のリポジトリ別タブ、auto モードがブロック時に設定の deny ルールを提示し <code>ctrl+x d</code> で拒否、など。Projects 刷新βは「コーディネーター」と呼ぶ親会話が依頼を別スレッド化して並列実行し、クラウドスレッドは PC を閉じても走り続ける（Team は12/9 から既定ON）。</p>
+<figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+<rect x='0' y='0' width='600' height='232' fill='#fff7ed'></rect>
+<rect x='8' y='8' width='584' height='30' rx='4' fill='#fb923c'></rect>
+<text x='80' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>手段</text>
+<text x='250' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>読込タイミング</text>
+<text x='400' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>コンテキストコスト</text>
+<text x='530' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>主な用途</text>
+<g font-size='11' fill='#431407'>
+<rect x='8' y='40' width='584' height='30' fill='#ffedd5'></rect>
+<text x='80' y='59' text-anchor='middle' font-weight='bold'>CLAUDE.md</text><text x='250' y='59' text-anchor='middle'>起動時・常時</text><text x='400' y='59' text-anchor='middle' fill='#b91c1c'>高（常駐）</text><text x='530' y='59' text-anchor='middle'>規約・ビルド</text>
+<rect x='8' y='72' width='584' height='30' fill='#fff7ed'></rect>
+<text x='80' y='91' text-anchor='middle' font-weight='bold'>rules</text><text x='250' y='91' text-anchor='middle'>対応ファイル読込時</text><text x='400' y='91' text-anchor='middle' fill='#15803d'>低</text><text x='530' y='91' text-anchor='middle'>パス限定ルール</text>
+<rect x='8' y='104' width='584' height='30' fill='#ffedd5'></rect>
+<text x='80' y='123' text-anchor='middle' font-weight='bold'>skills</text><text x='250' y='123' text-anchor='middle'>本文は起動時</text><text x='400' y='123' text-anchor='middle' fill='#a16207'>中</text><text x='530' y='123' text-anchor='middle'>手順（デプロイ等）</text>
+<rect x='8' y='136' width='584' height='30' fill='#fff7ed'></rect>
+<text x='80' y='155' text-anchor='middle' font-weight='bold'>subagents</text><text x='250' y='155' text-anchor='middle'>別コンテキスト</text><text x='400' y='155' text-anchor='middle' fill='#15803d'>低（要約のみ返す）</text><text x='530' y='155' text-anchor='middle'>副次作業</text>
+<rect x='8' y='168' width='584' height='30' fill='#ffedd5'></rect>
+<text x='80' y='187' text-anchor='middle' font-weight='bold'>hooks</text><text x='250' y='187' text-anchor='middle'>ライフサイクル</text><text x='400' y='187' text-anchor='middle' fill='#15803d'>ほぼ0</text><text x='530' y='187' text-anchor='middle'>確定的な自動化</text>
+</g>
+<text x='16' y='218' font-size='11' fill='#9a3412'>※「絶対やるな」は CLAUDE.md では守られない — 本物のガードは hooks と permissions</text>
+</svg><figcaption>図1：Claude Code を操舵する5手段の使い分け（読込タイミング・コスト・権威性）</figcaption></figure>
+<h4 id="sec-2">仕組み・使い分けのポイント</h4>
+<p>公式「Steering Claude Code」は7手段を<strong>「読込タイミング・圧縮後の残存・コンテキストコスト」</strong>で比較する。<code>CLAUDE.md</code> は常時読込ゆえ確実だが高コストで、規約・ビルドコマンド向き（200行以内推奨）。<code>rules</code> は対応ファイルを読んだ時だけ効き、無関係な作業を軽く保つ。<code>skills</code> は開始時に名前と説明だけ、本文は起動時に読む。<code>subagents</code> は独立コンテキストで動き最終要約だけ返すのでログ解析や依存監査に。<code>hooks</code> はライフサイクルイベントの確定的自動化。記事が明言するとおり「CLAUDE.md に『絶対やるな』と書いても本物のガードレールにはならない — hooks と permissions が本物」。</p>
+<h4 id="sec-3">自分が試すなら</h4>
+<p>まず <code>REVIEW.md</code> に毎回見る3〜4項目（コピー・エッジ状態・計測イベント）を書いて <code>/code-review</code> に追従させる。探索は1サブエージェント=1タスクに限定し、同時実行64を活かすのは「独立に分割できる調査」だけにする。常に外す規則（lint/テスト、機密パス書込ブロック）は <code>PostToolUse</code>/<code>PreToolUse</code> の hooks に寄せる。コンテキスト衛生はタスク間 <code>/clear</code>、空プロンプトの Double-Esc で巻き戻し、脇の質問は <code>/btw</code>。</p>
+<h4 id="sec-4">注意点</h4>
+<p>同時実行64はメモリと API レート次第で逆効果になりうる（4GB以下は自動で32）。plan モードは v2.1.345 で Claude が必要性を自動判断するので全タスクに強制しない。事例の時短数値（GENAI の「営業20→2h/週」等）は執筆企業の自己試算で第三者検証はない。AWS のオンプレ提供（AI Factories／Nitro v7）は re:Invent 発表で、Claude Code の対応や GA 時期には触れていない。</p>
+<h4 id="sec-5">ひとことまとめ</h4>
+<p>停滞週は「常時読込＝確実だが高コスト、手順は skills、確実な自動化は hooks、独立作業は subagents」の棚卸しに使う。並列上限64は"使えるだけ使う"ものではなく、分割できる仕事にだけ割り当てる。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> 公式 CHANGELOG（Claude Code） </a> </li><li> <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more" target="_blank" rel="noopener noreferrer"> Steering Claude Code（公式リソース） </a> </li><li> <a href="https://saascity.io/blog/advanced-claude-code-tips-2026" target="_blank" rel="noopener noreferrer"> Advanced Claude Code Tips 2026（SaaSCity） </a> </li><li> <a href="https://superpowerdaily.com/posts/anthropic-brings-redesigned-claude-projects-to-team-and-enterprise-in-beta" target="_blank" rel="noopener noreferrer"> Claude Projects 刷新ベータ（Superpower Daily） </a> </li><li> <a href="https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/" target="_blank" rel="noopener noreferrer"> AWS が Claude をオンプレ提供（TechCrunch） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しい／重要か </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 仕組み・使い分けのポイント </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 自分が試すなら </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 注意点 </a> </li><li> <a href="#sec-5" data-toc="sec-5"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-22</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
