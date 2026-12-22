@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-21T04:51:23.074Z",
+  "generatedAt": "2026-12-22T04:39:12.384Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,106 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-22-claude-code",
+      "date": "2026-12-22",
+      "topic": "Claude Code",
+      "title": "12/22 — 公式は据え置き（v2.1.353）。直近1週間の本命は「制御レイヤーの使い分け」とサブエージェント同時実行64",
+      "lede": "新リリースが乏しい週こそ、CLAUDE.md・rules・skills・subagents・hooks の役割を整理し、並列化の上限引き上げを足回りに取り込む好機。",
+      "articleHtml": "<p>JST 12/22（火）時点でも公式 CHANGELOG の最新は <b>v2.1.353</b>（米国時間12/18 公開）のままで、週末〜週明け（米国12/19〜21）の新規リリースはない。こういう「停滞週」は、新機能を追うより<strong>既存の制御手段を整理し直す</strong>のに向いている。あわせて直近1週間（v2.1.347〜353）の変更と、11/30 にベータ化した Team/Enterprise 向け Claude Projects 刷新を押さえておく。</p>\n<h4>何が新しい／重要か</h4>\n<p>直近週の目玉は <b>サブエージェントの既定同時実行上限を 20→64 に引き上げ</b>（メモリ4GB以下は32、<code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code> で調整）、<b>MCP イベント購読のβ提供</b>、<b>MCP サーバー発スキルの GA</b>。運用系では <code>/code-review --stack</code> でスタックしたブランチを一括レビュー、<code>/diff</code> のリポジトリ別タブ、auto モードがブロック時に設定の deny ルールを提示し <code>ctrl+x d</code> で拒否、など。Projects 刷新βは「コーディネーター」と呼ぶ親会話が依頼を別スレッド化して並列実行し、クラウドスレッドは PC を閉じても走り続ける（Team は12/9 から既定ON）。</p>\n<figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='232' fill='#fff7ed'/>\n<rect x='8' y='8' width='584' height='30' rx='4' fill='#fb923c'/>\n<text x='80' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>手段</text>\n<text x='250' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>読込タイミング</text>\n<text x='400' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>コンテキストコスト</text>\n<text x='530' y='28' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>主な用途</text>\n<g font-size='11' fill='#431407'>\n<rect x='8' y='40' width='584' height='30' fill='#ffedd5'/>\n<text x='80' y='59' text-anchor='middle' font-weight='bold'>CLAUDE.md</text><text x='250' y='59' text-anchor='middle'>起動時・常時</text><text x='400' y='59' text-anchor='middle' fill='#b91c1c'>高（常駐）</text><text x='530' y='59' text-anchor='middle'>規約・ビルド</text>\n<rect x='8' y='72' width='584' height='30' fill='#fff7ed'/>\n<text x='80' y='91' text-anchor='middle' font-weight='bold'>rules</text><text x='250' y='91' text-anchor='middle'>対応ファイル読込時</text><text x='400' y='91' text-anchor='middle' fill='#15803d'>低</text><text x='530' y='91' text-anchor='middle'>パス限定ルール</text>\n<rect x='8' y='104' width='584' height='30' fill='#ffedd5'/>\n<text x='80' y='123' text-anchor='middle' font-weight='bold'>skills</text><text x='250' y='123' text-anchor='middle'>本文は起動時</text><text x='400' y='123' text-anchor='middle' fill='#a16207'>中</text><text x='530' y='123' text-anchor='middle'>手順（デプロイ等）</text>\n<rect x='8' y='136' width='584' height='30' fill='#fff7ed'/>\n<text x='80' y='155' text-anchor='middle' font-weight='bold'>subagents</text><text x='250' y='155' text-anchor='middle'>別コンテキスト</text><text x='400' y='155' text-anchor='middle' fill='#15803d'>低（要約のみ返す）</text><text x='530' y='155' text-anchor='middle'>副次作業</text>\n<rect x='8' y='168' width='584' height='30' fill='#ffedd5'/>\n<text x='80' y='187' text-anchor='middle' font-weight='bold'>hooks</text><text x='250' y='187' text-anchor='middle'>ライフサイクル</text><text x='400' y='187' text-anchor='middle' fill='#15803d'>ほぼ0</text><text x='530' y='187' text-anchor='middle'>確定的な自動化</text>\n</g>\n<text x='16' y='218' font-size='11' fill='#9a3412'>※「絶対やるな」は CLAUDE.md では守られない — 本物のガードは hooks と permissions</text>\n</svg><figcaption>図1：Claude Code を操舵する5手段の使い分け（読込タイミング・コスト・権威性）</figcaption></figure>\n<h4>仕組み・使い分けのポイント</h4>\n<p>公式「Steering Claude Code」は7手段を<strong>「読込タイミング・圧縮後の残存・コンテキストコスト」</strong>で比較する。<code>CLAUDE.md</code> は常時読込ゆえ確実だが高コストで、規約・ビルドコマンド向き（200行以内推奨）。<code>rules</code> は対応ファイルを読んだ時だけ効き、無関係な作業を軽く保つ。<code>skills</code> は開始時に名前と説明だけ、本文は起動時に読む。<code>subagents</code> は独立コンテキストで動き最終要約だけ返すのでログ解析や依存監査に。<code>hooks</code> はライフサイクルイベントの確定的自動化。記事が明言するとおり「CLAUDE.md に『絶対やるな』と書いても本物のガードレールにはならない — hooks と permissions が本物」。</p>\n<h4>自分が試すなら</h4>\n<p>まず <code>REVIEW.md</code> に毎回見る3〜4項目（コピー・エッジ状態・計測イベント）を書いて <code>/code-review</code> に追従させる。探索は1サブエージェント=1タスクに限定し、同時実行64を活かすのは「独立に分割できる調査」だけにする。常に外す規則（lint/テスト、機密パス書込ブロック）は <code>PostToolUse</code>/<code>PreToolUse</code> の hooks に寄せる。コンテキスト衛生はタスク間 <code>/clear</code>、空プロンプトの Double-Esc で巻き戻し、脇の質問は <code>/btw</code>。</p>\n<h4>注意点</h4>\n<p>同時実行64はメモリと API レート次第で逆効果になりうる（4GB以下は自動で32）。plan モードは v2.1.345 で Claude が必要性を自動判断するので全タスクに強制しない。事例の時短数値（GENAI の「営業20→2h/週」等）は執筆企業の自己試算で第三者検証はない。AWS のオンプレ提供（AI Factories／Nitro v7）は re:Invent 発表で、Claude Code の対応や GA 時期には触れていない。</p>\n<h4>ひとことまとめ</h4>\n<p>停滞週は「常時読込＝確実だが高コスト、手順は skills、確実な自動化は hooks、独立作業は subagents」の棚卸しに使う。並列上限64は\"使えるだけ使う\"ものではなく、分割できる仕事にだけ割り当てる。</p>",
+      "sources": [
+        {
+          "title": "公式 CHANGELOG（Claude Code）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Steering Claude Code（公式リソース）",
+          "url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more"
+        },
+        {
+          "title": "Advanced Claude Code Tips 2026（SaaSCity）",
+          "url": "https://saascity.io/blog/advanced-claude-code-tips-2026"
+        },
+        {
+          "title": "Claude Projects 刷新ベータ（Superpower Daily）",
+          "url": "https://superpowerdaily.com/posts/anthropic-brings-redesigned-claude-projects-to-team-and-enterprise-in-beta"
+        },
+        {
+          "title": "AWS が Claude をオンプレ提供（TechCrunch）",
+          "url": "https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-nextjs",
+      "date": "2026-12-22",
+      "topic": "Next.js",
+      "title": "静的エクスポート（output: 'export'）で App Router を静的化 — 動く/ビルドで落ちる/黙って壊れる の三分類（Next.js 16）",
+      "lede": "next build が通っても動くとは限らない。静的エクスポートで生き残る機能、ビルドで落ちる機能、本番で無言で壊れる機能を切り分ける。",
+      "articleHtml": "<p><code>output: 'export'</code> は Next.js を「Node.js サーバー不要の純粋な静的サイト（HTML + CSS + JS）」としてビルドするモード。<code>next build</code> が各ルートの HTML を <code>out/</code> に吐き、S3 / Cloudflare Pages / GitHub Pages / Nginx など<strong>ただの静的ホスト</strong>に置ける。ホスティングは激安〜無料、配信は CDN エッジから最速、運用はほぼゼロ。マーケLP・ドキュメント・ブログ・社内ツールなど「動的サーバー処理が本当に要らない」案件が対象だ。旧 <code>next export</code> コマンドは Next.js 14.0.0 で削除済みで、現在は <code>next.config</code> に設定して <code>next build</code> するだけ。</p>\n<h4>何が曲者か</h4>\n<p>App Router のサーバー機能（SSR・ISR・Server Actions・動的 Route Handler・画像最適化の既定ローダ・<code>cookies()</code>/<code>headers()</code>）はサーバー前提なので静的エクスポートでは使えない。問題は、<strong>(a) ビルドで明確に落ちるもの</strong>と<strong>(b) ビルドは通るのに本番で黙って壊れるもの</strong>が混在すること。「<code>next build</code> が成功した＝動く」ではない。Next.js 16 では <code>cacheComponents</code> が静的エクスポートと非互換という制約も加わった。</p>\n<figure class='fig'><svg viewBox='0 0 600 268' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='268' fill='#f8fafc'/>\n<g>\n<rect x='8' y='8' width='188' height='252' rx='6' fill='#f0fdf4' stroke='#22c55e' stroke-width='1.5'/>\n<rect x='206' y='8' width='188' height='252' rx='6' fill='#fffbeb' stroke='#f59e0b' stroke-width='1.5'/>\n<rect x='404' y='8' width='188' height='252' rx='6' fill='#fef2f2' stroke='#ef4444' stroke-width='1.5'/>\n</g>\n<text x='102' y='30' text-anchor='middle' font-size='12' font-weight='bold' fill='#15803d'>✓ 動く</text>\n<text x='300' y='30' text-anchor='middle' font-size='12' font-weight='bold' fill='#b45309'>✗ ビルドで落ちる</text>\n<text x='498' y='30' text-anchor='middle' font-size='12' font-weight='bold' fill='#b91c1c'>⚠ 黙って壊れる</text>\n<g font-size='11' fill='#064e3b'>\n<text x='20' y='58'>・Server Components</text>\n<text x='20' y='80'>・Client側データ取得</text>\n<text x='20' y='102'>・generateStaticParams</text>\n<text x='20' y='124'>・sitemap/robots/OG画像</text>\n<text x='20' y='146'>・next/link・font・dynamic</text>\n<text x='20' y='168'>・force-static のGET API</text>\n</g>\n<g font-size='11' fill='#7c2d12'>\n<text x='218' y='58'>・列挙なしの動的ルート</text>\n<text x='218' y='80'>・force-static 無しの</text>\n<text x='230' y='96'>Route Handler</text>\n<text x='218' y='118'>・Request を読むAPI</text>\n<text x='218' y='140'>・cookies()/headers()</text>\n<text x='218' y='162'>・draftMode()</text>\n</g>\n<g font-size='11' fill='#7f1d1d'>\n<text x='416' y='58'>・Server Actions（同居）</text>\n<text x='416' y='80'>・ISR / revalidate（無視）</text>\n<text x='416' y='102'>・rewrites/redirects</text>\n<text x='428' y='118'>/headers（無視）</text>\n<text x='416' y='140'>・next/image 既定ローダ</text>\n<text x='416' y='162'>・一覧に無いIDは404</text>\n<text x='416' y='184'>・cacheComponents</text>\n</g>\n<text x='300' y='250' text-anchor='middle' font-size='10.5' fill='#475569'>next build 成功 ≠ 本番で動く。config を立てたまま next dev で全ルートを叩いて炙り出す</text>\n</svg><figcaption>図2：output: 'export' で App Router 機能はどう振る舞うか（三分類）</figcaption></figure>\n<h4>特に注意すべき「黙って壊れる」</h4>\n<p>最も事故りやすいのが <b>Server Actions の同居</b>：アクションがページも export するファイルに同居していると HTML はレンダリングされるのにエンドポイントが <code>out/</code> に出力されず、送信が無反応になる（ビルドは落ちないことがある）。<b>ISR/revalidate は無視</b>されページは次のデプロイまで固定。<b>rewrites/redirects/headers</b> はホスト側が実装しない限り無視され、「リダイレクトで作った認証ガードが消える」のが典型事故。<code>next/image</code> の既定ローダは動かないので <code>images.unoptimized: true</code> かカスタムローダが必須。</p>\n<h4>自分が試すなら（実装の勘所）</h4>\n<p>動的ルートは <code>generateStaticParams</code> で全パス列挙が唯一の手段（一覧に無い slug は404）。クエリ依存はサーバーの <code>searchParams</code> では読めないので、クライアントの <code>useSearchParams()</code> を <code>&lt;Suspense&gt;</code> でラップして使う。</p>\n<pre><code>// next.config.ts\nexport default {\n  output: 'export',\n  images: { unoptimized: true },\n  // cacheComponents / partialPrefetching は外す（静的エクスポートと非互換）\n}</code></pre>\n<h4>落とし穴</h4>\n<p><code>output: 'export'</code> は<strong>グローバル</strong>でページ単位オプトアウト不可。「あとで1個だけ SSR したい」が効かず、その瞬間に <code>output: 'standalone'</code> やハイブリッドへ切り替えになる。公式推奨は「config を立てたまま <code>next dev</code> で全ルートを一通り叩き、動的 API 混入を事前に炙り出す」こと。</p>\n<h4>ひとことまとめ</h4>\n<p>静的エクスポートは「ビルド成功＝動作保証」ではない。三分類（動く／落ちる／黙って壊れる）を頭に入れ、Server Actions・ISR・リダイレクトガードの3点を特に疑う。</p>",
+      "sources": [
+        {
+          "title": "Next.js 公式: Static Exports",
+          "url": "https://nextjs.org/docs/app/guides/static-exports"
+        },
+        {
+          "title": "Next.js Static Export in 2026（dev.to / jsmanifest）",
+          "url": "https://dev.to/jsmanifest/nextjs-static-export-in-2026-which-app-router-features-survive-output-export-and-which-4jo5"
+        },
+        {
+          "title": "Next.js 公式: Output types",
+          "url": "https://nextjs.org/docs/app/api-reference/adapters/output-types"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-flutter",
+      "date": "2026-12-22",
+      "topic": "Flutter",
+      "title": "物理シミュレーションで動かす Flutter — SpringSimulation × animateWith と 3.50 のスクロール物理 / bloc_concurrency",
+      "lede": "duration ではなく mass/stiffness/damping が動きを決める最下層のアニメ。ドラッグの勢いを引き継ぐバネ動作と、3.50 で入ったスクロール物理 API を押さえる。",
+      "articleHtml": "<p>版は据え置き継続中（stable <b>3.50.3</b>/Dart 3.14.3、beta <b>3.52.0-0.2.pre</b>/Dart 3.15.0）。本日のテーマは「physics」。アニメの最下層もスクロールの慣性も同じ <code>package:flutter/physics.dart</code>（<code>Simulation</code>/<code>SpringDescription</code>/<code>ScrollSpringSimulation</code>）に載る。Curve や AnimationController が「0→1 を duration×curve で進める」のに対し、本日は <strong>duration を使わず物理法則で進める</strong>層だ。</p>\n<h4>何が新しい／重要か</h4>\n<p>物理アニメの要は <code>AnimationController.animateWith(Simulation)</code>。通常の <code>forward()</code> と違い <code>AnimationController(vsync: this)</code> と <b>duration を省き</b>、controller の value は simulation が時間ごとに返す値になる。バネは <code>SpringDescription(mass, stiffness, damping)</code> の3値で定義する。肝は<strong>速度の換算</strong>：ドラッグ終端 <code>DragEndDetails.velocity.pixelsPerSecond</code>（px/秒）を画面サイズで割って unit/秒にし、<code>SpringSimulation</code> の初速へ負号つきで渡す。これで「掴み直し」が自然になる。</p>\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"ドラッグ終端 velocity.pixelsPerSecond (px/秒)\"] --> B[\"size.width/height で割る → unit/秒\"]\n  B --> C[\"Offset(...).distance → スカラ unitVelocity\"]\n  C --> D[\"SpringSimulation(spring, 0, 1, -unitVelocity)\"]\n  D --> E[\"controller.animateWith(simulation) ※duration不要\"]\n  E --> F[\"controller.value をバネ物理が毎フレーム更新\"]\n  F --> G[\"drive(AlignmentTween) で位置に反映\"]\n</pre><figcaption>図1：ドラッグの勢いを引き継ぐ物理アニメの流れ（velocity→バネ→controller）</figcaption></figure>\n<pre><code>void _runAnimation(Offset pixelsPerSecond, Size size) {\n  _animation = _controller.drive(\n    AlignmentTween(begin: _dragAlignment, end: Alignment.center),\n  );\n  final unitsPerSecond = Offset(\n    pixelsPerSecond.dx / size.width,\n    pixelsPerSecond.dy / size.height,\n  );\n  final unitVelocity = unitsPerSecond.distance;\n  const spring = SpringDescription(mass: 1, stiffness: 1, damping: 1);\n  final simulation = SpringSimulation(spring, 0, 1, -unitVelocity);\n  _controller.animateWith(simulation);     // duration 不要\n}</code></pre>\n<h4>3.50 のスクロール物理 API（棚卸し）</h4>\n<p>同じ physics 土台で、3.50 stable には <code>BouncingScrollPhysics</code> の overscroll 復帰用 rubber-band spring 追加（#187568）、<code>ScrollPhysics.shouldUpdate</code>（#189664）で physics のリアクティブ化、サブクラスの shorthand コンストラクタ（#193082）が入った。アクセシビリティでは <code>MediaQuery</code> が <code>reduceMotion</code>（#190287）対応し、派手な物理アニメは reduceMotion 時に抑制すべき。</p>\n<h4>状態管理：bloc_concurrency でイベント処理順を制御</h4>\n<p>物理とは別だが本日の実務ネタとして。<code>Bloc</code> の <code>on&lt;Event&gt;</code> は<strong>既定で全イベントが並行</strong>に走るため、検索・保存・ページングで競合や順序崩れが起きる。<code>bloc_concurrency</code> の4 transformer で明示制御する。</p>\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='196' fill='#eff6ff'/>\n<rect x='8' y='8' width='584' height='28' rx='4' fill='#2563eb'/>\n<text x='110' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>transformer</text>\n<text x='300' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>挙動</text>\n<text x='500' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>使いどころ</text>\n<g font-size='11' fill='#1e293b'>\n<rect x='8' y='38' width='584' height='36' fill='#dbeafe'/>\n<text x='110' y='60' text-anchor='middle' font-weight='bold'>concurrent()（既定）</text><text x='300' y='60' text-anchor='middle'>並行処理（順序保証なし）</text><text x='500' y='60' text-anchor='middle'>独立・順不同の取得</text>\n<rect x='8' y='76' width='584' height='36' fill='#eff6ff'/>\n<text x='110' y='98' text-anchor='middle' font-weight='bold'>sequential()</text><text x='300' y='98' text-anchor='middle'>1件ずつ順番に</text><text x='500' y='98' text-anchor='middle'>順序が意味を持つ書込</text>\n<rect x='8' y='114' width='584' height='36' fill='#dbeafe'/>\n<text x='110' y='136' text-anchor='middle' font-weight='bold'>droppable()</text><text x='300' y='136' text-anchor='middle'>処理中の追加は捨てる</text><text x='500' y='136' text-anchor='middle'>保存・購入の二重送信防止</text>\n<rect x='8' y='152' width='584' height='36' fill='#eff6ff'/>\n<text x='110' y='174' text-anchor='middle' font-weight='bold'>restartable()</text><text x='300' y='174' text-anchor='middle'>最新だけ処理し前をキャンセル</text><text x='500' y='174' text-anchor='middle'>検索・オートコンプリート</text>\n</g>\n</svg><figcaption>図2：bloc_concurrency の4 event transformer（イベント連打をどう捌くか）</figcaption></figure>\n<h4>自分が試すなら／注意点</h4>\n<p>スワイプで弾く・戻す UI は <code>SpringSimulation</code>＋<code>animateWith</code>、ドラッグ再開時は <code>onPanDown</code> で <code>_controller.stop()</code>。検索ボックスは <code>restartable()</code>、保存ボタンは <code>droppable()</code> を必ず明示。性能面では静的で重いサブツリーを <code>RepaintBoundary</code> で切り、<code>CustomPaint</code> の <code>isComplex</code>/<code>willChange</code> で raster cache を制御する。pin は最新 patch <b>3.50.3</b>、保守最優先なら <b>3.47.9</b>。</p>\n<h4>ひとことまとめ</h4>\n<p>duration ではなくバネの mass/stiffness/damping で動く世界。ユーザー入力の勢いをそのまま乗せたい時が物理シミュレーションの出番で、reduceMotion 配慮を忘れない。</p>",
+      "sources": [
+        {
+          "title": "Animate a widget using a physics simulation（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/cookbook/animation/physics-simulation"
+        },
+        {
+          "title": "Flutter 3.50.0 release notes",
+          "url": "https://docs.flutter.dev/release/release-notes/release-notes-3.50.0"
+        },
+        {
+          "title": "bloc_concurrency（pub.dev）",
+          "url": "https://pub.dev/packages/bloc_concurrency"
+        },
+        {
+          "title": "physics library（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/physics/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-github-trending",
+      "date": "2026-12-22",
+      "topic": "GitHub Trending",
+      "title": "12/22の話題リポジトリ — ESP32で自前LTE基地局・事前学習の「動く知識ベース」・エージェント用の破壊物理エンジン",
+      "lede": "低レイヤーRF実証・LLM向け構造化知識ベース・AIエージェント前提の3D物理。いずれも「エージェント/自動化から叩ける」ことを土台に急上昇。",
+      "articleHtml": "<p>本日モメンタム枠で急上昇した3本は、分野こそ RF・LLM・3D とバラバラだが、<strong>どれも「人手ではなくエージェントや自動化から扱える形」に土台を整えている</strong>点で一貫している。公開直後の立ち上がりが速く、増加率（当日増加÷総スター）で上位に来た顔ぶれだ。</p>\n<figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n<rect x='0' y='0' width='600' height='232' fill='#f0fdf4'/>\n<rect x='8' y='8' width='584' height='28' rx='4' fill='#1a7f37'/>\n<text x='110' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>リポジトリ</text>\n<text x='300' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>解決したい課題</text>\n<text x='500' y='27' fill='#fff' font-size='12' font-weight='bold' text-anchor='middle'>提供する機能</text>\n<g font-size='10.5' fill='#14532d'>\n<rect x='8' y='38' width='584' height='58' fill='#dcfce7'/>\n<text x='110' y='62' text-anchor='middle' font-weight='bold'>ChipCell</text><text x='110' y='78' text-anchor='middle' font-size='9.5' fill='#3f6212'>C ・ ⭐約520</text>\n<text x='300' y='60' text-anchor='middle'>基地局機材なしで4G網を</text><text x='300' y='75' text-anchor='middle'>実験・学習したい</text>\n<text x='500' y='60' text-anchor='middle'>ESP32-S3単体で簡易LTE</text><text x='500' y='75' text-anchor='middle'>基地局・スマホ接続</text>\n<rect x='8' y='98' width='584' height='58' fill='#f0fdf4'/>\n<text x='110' y='122' text-anchor='middle' font-weight='bold'>pretrain-index</text><text x='110' y='138' text-anchor='middle' font-size='9.5' fill='#3f6212'>TS ・ ⭐約1.6k</text>\n<text x='300' y='120' text-anchor='middle'>散在する事前学習ノウハウ</text><text x='300' y='135' text-anchor='middle'>を検証付きで集約したい</text>\n<text x='500' y='120' text-anchor='middle'>350超の技術＋FTS5 API</text><text x='500' y='135' text-anchor='middle'>＋MCPでエージェント検索</text>\n<rect x='8' y='158' width='584' height='58' fill='#dcfce7'/>\n<text x='110' y='182' text-anchor='middle' font-weight='bold'>physika</text><text x='110' y='198' text-anchor='middle' font-size='9.5' fill='#3f6212'>C++ ・ ⭐約610</text>\n<text x='300' y='180' text-anchor='middle'>エージェントに物理・破壊</text><text x='300' y='195' text-anchor='middle'>シーンを作らせたい</text>\n<text x='500' y='180' text-anchor='middle'>Blender上の剛体＋破壊を</text><text x='500' y='195' text-anchor='middle'>Python/CLIでヘッドレス</text>\n</g>\n</svg><figcaption>図1：本日の3本 — 「解決したい課題 → 提供する機能」対応</figcaption></figure>\n<h4>whstudio123/ChipCell（C・⭐約520）</h4>\n<p><b>解決したい課題：</b>LTE 基地局の挙動を学んだり実験したりしたくても、通常はモデムチップ・SIM・専用機材が要り、個人では手が出しにくい。<b>提供する機能：</b>1台の ESP32-S3 マイコンだけで、モデムチップも SIM も使わずに簡易 LTE 基地局（Band 41／2500MHz）を立て、手元のスマホを自前4G網に接続してローカル Web ページを配信する。Wi-Fi 無線を SDR 的に使う低レイヤー実証で、レジスタレベルの RF フィルタ解析や計測付きドキュメントも揃う。12/21公開から当日で★約520と本日最速級。※電波法上のライセンスバンドを送信するため作者も「認可済み・シールドラボ限定」と明記。無認可運用は違法になり得る。</p>\n<h4>Sudhendra/pretrain-index（TypeScript・⭐約1.6k）</h4>\n<p><b>解決したい課題：</b>ファウンデーションモデルの事前学習ノウハウはブログや論文に散在し、検証もエージェントからの参照もしづらい。<b>提供する機能：</b>350超のテクニック仕様・30超の合成レシピ・主要ラボのハードウェア資料を Markdown ファーストで集約し、TypeScript 製バリデータ・SQLite FTS5 の REST API・CLI・MCP サーバを同梱。<strong>MCP 経由でエージェントが知識を検索できる「動く知識ベース」</strong>である点が、単なる awesome リストと一線を画し LLM/研究クラスタで一気に拡散した。12/19公開から3日で★約1.6k。※初期コーパスは AI 補助生成で値の多くは自己申告・要検証。</p>\n<h4>voyager-so/physika（C++・⭐約610）</h4>\n<p><b>解決したい課題：</b>コーディングエージェントに 3D シーンを組ませる流れはあるが、剛体や破壊（フラクチャ）といった物理挙動をヘッドレスで扱う手段が薄かった。<b>提供する機能：</b>AIエージェント前提の物理エンジンとして、剛体シミュレーションと破壊を Blender 上で扱い、小さな Python API／CLI からヘッドレスでシーンを組み立ててベイクできる。再構築系やMCPブリッジ系とは別レイヤーの「物理・破壊特化」が新しい。12/16公開から6日で★約610。※性能値（最大15x〜21.9x）は作者ベンチで要検証、初期段階。</p>\n<h4>まとめ — 自分が試すなら</h4>\n<p>実務への距離が近いのは <b>pretrain-index</b>。MCP サーバ同梱で、エージェントに構造化知識を供給する設計はそのまま参考になる（内容は要検証なので鵜呑みにしない）。ChipCell は電波法の制約が重く学習・読み物向き、physika はエージェント×3D の将来枠として観測対象、というのが現実的な温度感だ。</p>",
+      "sources": [
+        {
+          "title": "whstudio123/ChipCell",
+          "url": "https://github.com/whstudio123/ChipCell"
+        },
+        {
+          "title": "Sudhendra/pretrain-index",
+          "url": "https://github.com/Sudhendra/pretrain-index"
+        },
+        {
+          "title": "voyager-so/physika",
+          "url": "https://github.com/voyager-so/physika"
+        }
+      ]
+    },
     {
       "id": "2026-12-21-claude-code",
       "date": "2026-12-21",
