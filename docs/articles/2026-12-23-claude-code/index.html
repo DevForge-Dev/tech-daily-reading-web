@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/23 — Claude Code に Opus 5.6 / Sonnet 5.6 到来（v2.1.354）。大半のプランで既定に、effort は medium 起点。使い分けと実測を読む — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/23 の目玉は、v2.1.354（米国12/21）で Claude Code に Opus 5.6 / Sonnet 5.6 が加わり大半のプランで既定モデルになったこと（翌 v2.1.355・12/22 はバグ修正のみ）。同価格で大幅強化、effort の既定は medium から始まる。独自13課題を5モデル計275回で回した実測も出ており、「定型は安い Sonnet、ツール無しの計画は Opus」という使い分けが見えてきた。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-23-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/23 — Claude Code に Opus 5.6 / Sonnet 5.6 到来（v2.1.354）。大半のプランで既定に、effort は medium 起点。使い分けと実測を読む — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/23 の目玉は、v2.1.354（米国12/21）で Claude Code に Opus 5.6 / Sonnet 5.6 が加わり大半のプランで既定モデルになったこと（翌 v2.1.355・12/22 はバグ修正のみ）。同価格で大幅強化、effort の既定は medium から始まる。独自13課題を5モデル計275回で回した実測も出ており、「定型は安い Sonnet、ツール無しの計画は Opus」という使い分けが見えてきた。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-23-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/23 — Claude Code に Opus 5.6 / Sonnet 5.6 到来（v2.1.354）。大半のプランで既定に、effort は medium 起点。使い分けと実測を読む</h1> <p class="lede">JST 12/23 の目玉は、v2.1.354（米国12/21）で Claude Code に Opus 5.6 / Sonnet 5.6 が加わり大半のプランで既定モデルになったこと（翌 v2.1.355・12/22 はバグ修正のみ）。同価格で大幅強化、effort の既定は medium から始まる。独自13課題を5モデル計275回で回した実測も出ており、「定型は安い Sonnet、ツール無しの計画は Opus」という使い分けが見えてきた。</p> <div class="meta"> <span>📅 2026年12月23日</span> <span>⏱ 約3分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>JST 12/23（水）の公式 CHANGELOG 最新は <code>v2.1.355</code>（米国12/22・バグ修正のみ）。実質の目玉はその前日 <strong>v2.1.354</strong>（米国12/21）で、Claude Code に <strong>Claude Opus 5.6</strong>（<code>claude-opus-5-6</code>）と <strong>Sonnet 5.6</strong>（<code>claude-sonnet-5-6</code>）が加わり、大半のプラン／プロバイダで既定モデルになった。</p><h4 id="sec-1">何が新しいか</h4><p>Opus 5.6 は Opus 5.5 と<strong>同価格</strong>で「ソースをより深く読み、自己検証を増やす」大幅強化。Sonnet 5.6 も同トークン単価で知能が上がり、無料プランの既定になった。保存済みの 5.5 選択は 5.6 へ自動移行し、効率（effort）の既定が <strong>medium から始まる</strong>（旧来の起点より一段上）。ベンチは FrontierCode 2.0 で Opus 57.6%／Sonnet 52.1%、Terminal-Bench 4.1 で Opus 73.0%／Sonnet 67.9%（いずれも自己申告）。思考は常時 ON で、<code>CLAUDE_CODE_EXTRA_BODY</code> で thinking を無効化する設定は Sonnet 5.6 ではエラー＝破壊的変更になった。</p><figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#faf5ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>作業別：モデルと effort の使い分け早見</text><line x1='16' y1='36' x2='584' y2='36' stroke='#d6bcfa'></line><text x='22' y='52' font-size='9' font-weight='bold' fill='#5b21b6'>作業の種類</text><text x='300' y='52' font-size='9' font-weight='bold' fill='#1e40af'>推奨モデル</text><text x='470' y='52' font-size='9' font-weight='bold' fill='#991b1b'>effort</text><line x1='16' y1='60' x2='584' y2='60' stroke='#eaddfd'></line><text x='22' y='82' font-size='8.8' fill='#0f172a'>定型・規則ベース（給与/請求/税チェック）</text><text x='300' y='82' font-size='8.8' fill='#16a34a'>Sonnet 5.6（安い）</text><text x='470' y='82' font-size='8.8' fill='#334155'>low〜medium</text><line x1='16' y1='94' x2='584' y2='94' stroke='#f1e9fe'></line><text x='22' y='116' font-size='8.8' fill='#0f172a'>ツール無しの計画（配送・制約充足）</text><text x='300' y='116' font-size='8.8' fill='#1d4ed8'>Opus 5.6（安全）</text><text x='470' y='116' font-size='8.8' fill='#334155'>medium</text><line x1='16' y1='128' x2='584' y2='128' stroke='#f1e9fe'></line><text x='22' y='150' font-size='8.8' fill='#0f172a'>既存コードのバグ修正</text><text x='300' y='150' font-size='8.8' fill='#1d4ed8'>Opus 5.6</text><text x='470' y='150' font-size='8.8' fill='#334155'>high</text><line x1='16' y1='162' x2='584' y2='162' stroke='#f1e9fe'></line><text x='22' y='184' font-size='8.8' fill='#0f172a'>難問・無人の最難関</text><text x='300' y='184' font-size='8.8' fill='#1d4ed8'>Opus 5.6</text><text x='470' y='184' font-size='8.8' fill='#334155'>xhigh〜max</text></svg><figcaption>図1：既定は Opus 5.6・effort は medium 起点。定型だけ安い Sonnet に落とす。</figcaption></figure><h4 id="sec-2">コストと使い分け</h4><p>注意したいのは、Claude Code では Sonnet 5.6 がより多くのツールを文脈に取り込むため<strong>既定設定で約10%割高</strong>になる点。コスト重視なら <code>/effort</code> を Low にすると 5.5 を上回りつつ安く済む。モデルは既定の Opus 5.6 のまま、単純で定義が明確な作業だけ <code>/model sonnet</code> に落とし、戻すときは <code>/model opus</code>。会話の途中で切り替えると履歴を読み直すので避ける。独自13課題を5モデル計275回で回した実測（claude-code-lab）でも、規則ベース事務は 5.5→5.6 で満点差なし（安い Sonnet で十分）、<strong>ツール無しの計画は Opus 5.6 が違反ゼロ</strong>で安全（Sonnet 5.6 は時間枠違反＋「遵守」と誤申告することも）、Claude Code 内の計画は両者ほぼ満点で Sonnet 5.6 が時間約1/3・コスト半分以下、と裏付けが取れている。</p><h4 id="sec-3">注意点とまとめ</h4><p>Enterprise は管理者が有効化するまで 5.6 はオフ（既定 5.5 のまま）。ベンチは自己申告、実測も2〜5回中心の小規模である点は割り引く。更新は <code>claude update</code>（v2.1.354 以降が必要）。自分で試すなら、既定を Opus 5.6＋effort=medium で回し、定型作業だけ <code>/model sonnet</code> に落として速度とコストを稼ぐ——が今日の落とし所だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener noreferrer"> Anthropic公式「Claude Opus 5.6 と Sonnet 5.6」 </a> </li><li> <a href="https://projetcelsius.com/en/blog/opus-5-6-claude-code/" target="_blank" rel="noopener noreferrer"> Opus 5.6 を Claude Code でどう使う？（projetcelsius.com） </a> </li><li> <a href="https://www.claude-code-lab.com/blog/claude-opus-5-6-benchmark" target="_blank" rel="noopener noreferrer"> Opus 5.6・Sonnet 5.6 実測（claude-code-lab.com） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が新しいか </a> </li><li> <a href="#sec-2" data-toc="sec-2"> コストと使い分け </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 注意点とまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-23</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
