@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/24 — 既定 Opus が「データ保持必須モデル」に変更（破壊的）。5.5 を保つ環境変数と、ベストプラクティス棚卸し＋隠しコマンド /letter — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/24 の公式 CHANGELOG 最新は v2.1.357（米国12/23）で、v2.1.355〜357 はバグ修正のみ。機能の目玉は既出の v2.1.354 だが、本日あらためて要注意なのが「既定 Opus がデータ保持を必要とするモデルへ変更」された破壊的変更——5.5 を使い続けるには環境変数 ANTHROPIC_DEFAULT_OPUS_MODEL が要る。あわせて CLAUDE.md 200行・並列 worktree・CI の --bare といった運用の定番と、無料ステッカー配布の隠しコマンド /letter を読む。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-24-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/24 — 既定 Opus が「データ保持必須モデル」に変更（破壊的）。5.5 を保つ環境変数と、ベストプラクティス棚卸し＋隠しコマンド /letter — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/24 の公式 CHANGELOG 最新は v2.1.357（米国12/23）で、v2.1.355〜357 はバグ修正のみ。機能の目玉は既出の v2.1.354 だが、本日あらためて要注意なのが「既定 Opus がデータ保持を必要とするモデルへ変更」された破壊的変更——5.5 を使い続けるには環境変数 ANTHROPIC_DEFAULT_OPUS_MODEL が要る。あわせて CLAUDE.md 200行・並列 worktree・CI の --bare といった運用の定番と、無料ステッカー配布の隠しコマンド /letter を読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-24-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/24 — 既定 Opus が「データ保持必須モデル」に変更（破壊的）。5.5 を保つ環境変数と、ベストプラクティス棚卸し＋隠しコマンド /letter</h1> <p class="lede">JST 12/24 の公式 CHANGELOG 最新は v2.1.357（米国12/23）で、v2.1.355〜357 はバグ修正のみ。機能の目玉は既出の v2.1.354 だが、本日あらためて要注意なのが「既定 Opus がデータ保持を必要とするモデルへ変更」された破壊的変更——5.5 を使い続けるには環境変数 ANTHROPIC_DEFAULT_OPUS_MODEL が要る。あわせて CLAUDE.md 200行・並列 worktree・CI の --bare といった運用の定番と、無料ステッカー配布の隠しコマンド /letter を読む。</p> <div class="meta"> <span>📅 2026年12月24日</span> <span>⏱ 約3分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>JST 12/24（木）時点の公式 CHANGELOG 最新は <code>v2.1.357</code>（米国12/23）で、<code>v2.1.355</code>〜<code>357</code> はいずれも「バグ修正と信頼性向上」のみ。機能面の節目は既報の <strong>v2.1.354</strong>（12/21・Opus 5.6／Sonnet 5.6 既定化）だ。動きの薄い日だが、本日あらためて効いてくる破壊的変更が一つある。</p><h4 id="sec-1">何が重要か — 既定 Opus のデータ保持要件</h4><p>既定の Opus が<strong>データ保持を必要とするモデル</strong>に変わった。組織が<strong>ゼロデータ保持（ZDR）で確認済みでない限り適用</strong>され、従来の挙動（Opus 5.5）を使い続けたい場合は環境変数 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> を設定して明示的に 5.5 を指す必要がある。さらに新モデルでは <strong>effort の既定が medium 始まり</strong>になり、<strong>5.5 向けに保存していた effort レベルや auto-compact ウィンドウは引き継がれない</strong>（＝破壊的変更）。更新は <code>claude update</code>。</p><figure class='fig'><svg viewBox='0 0 600 182' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='182' fill='#faf5ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>既定 Opus 変更：何が変わり、どう 5.5 を保つか</text><line x1='16' y1='36' x2='584' y2='36' stroke='#d6bcfa'></line><text x='22' y='51' font-size='9' font-weight='bold' fill='#5b21b6'>項目</text><text x='300' y='51' font-size='9' font-weight='bold' fill='#991b1b'>変更後の既定</text><text x='452' y='51' font-size='9' font-weight='bold' fill='#1e40af'>5.5 を保つ / 回避</text><line x1='16' y1='59' x2='584' y2='59' stroke='#eaddfd'></line><text x='22' y='81' font-size='8.6' fill='#0f172a'>既定 Opus モデル</text><text x='300' y='81' font-size='8.6' fill='#334155'>データ保持必須モデル</text><text x='452' y='81' font-size='8.6' fill='#16a34a'>ANTHROPIC_DEFAULT_OPUS_MODEL</text><line x1='16' y1='93' x2='584' y2='93' stroke='#f1e9fe'></line><text x='22' y='115' font-size='8.6' fill='#0f172a'>適用条件</text><text x='300' y='115' font-size='8.6' fill='#334155'>ZDR 未確認なら適用</text><text x='452' y='115' font-size='8.6' fill='#334155'>ZDR 構成で確認済みは据え置き</text><line x1='16' y1='127' x2='584' y2='127' stroke='#f1e9fe'></line><text x='22' y='149' font-size='8.6' fill='#0f172a'>effort 既定</text><text x='300' y='149' font-size='8.6' fill='#334155'>medium 始まり</text><text x='452' y='149' font-size='8.6' fill='#dc2626'>旧 effort 設定は非引継ぎ</text><line x1='16' y1='161' x2='584' y2='161' stroke='#f1e9fe'></line><text x='22' y='177' font-size='8.6' fill='#0f172a'>auto-compact ウィンドウ</text><text x='300' y='177' font-size='8.6' fill='#334155'>新モデル基準</text><text x='452' y='177' font-size='8.6' fill='#dc2626'>5.5 向け保存値は引き継がれない</text></svg><figcaption>図1：ZDR 未確認の組織は今日から自動適用。5.5 固定は環境変数で。</figcaption></figure><h4 id="sec-2">ついでに拾える小ネタ — 隠しコマンド /letter</h4><p>隠しコマンド <code>/letter</code> を実行するとターミナルにホリデーカードが表示され、そこから<strong>無料ステッカーパック</strong>の注文フォームへ進める（発送は物流会社 Brilliant 経由）。対象は <strong>Pro／Max／Ultra／Team</strong>（トライアル含む・無料プランや API キーのみは対象外）で、注文は <strong>2027年1月3日まで・在庫限り</strong>。公式 CHANGELOG には未記載の“隠し”なので、条件は変わり得る。</p><h4 id="sec-3">運用ベストプラクティスの棚卸し</h4><p>本日の技術記事はいずれも定番の再確認だった。要点だけ拾うと——<code>CLAUDE.md</code> は<strong>ユーザー／リポジトリ／ローカルの3層・200行未満</strong>に保ち「このルールを消したら Claude が間違えるか？」で取捨、詳細は <code>.claude/rules/</code> へ分離。進め方は <strong>Explore → Plan → Implement → Commit</strong>（Plan モードで承認してから実装）。<strong>テスト/ビルドの実行や画面比較を依頼に含め</strong>、Claude が自分で結果を検証できるようにする。出力の長い調べ物は<strong>サブエージェント</strong>に分けて要約だけ受け取り、例外のない絶対ルール（<code>.env</code> 禁止等）は <strong>Hooks／拒否ルール</strong>で強制する。生産性の最大要因は <strong>git worktree を3〜5本並列</strong>で回すこと、CI では <code>claude -p --bare</code> で設定/MCP の自動スキャンを省き起動を速める。</p><h4 id="sec-4">ひとことまとめ</h4><p>派手な新機能のない日だが、宿題は明確だ。まず自組織が ZDR 構成かを確認し、必要なら <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> で 5.5 を固定。ついでに肥大化した <code>CLAUDE.md</code> を200行に削り、<code>/letter</code> でステッカーを頼む——それが今日の落とし所。なお市場シェアは計測軸で像が変わり、JetBrains 調査では職場利用39%で首位、公開 GitHub の署名付き作業では81%を占める一方、npm 週間インストールは Codex が先行、と報じられている。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://pasqualepillitteri.it/en/news/45294/claude-code-is-giving-away-free-stickers-claim-them" target="_blank" rel="noopener noreferrer"> Claude Code が /letter で無料ステッカー配布（pasqualepillitteri.it） </a> </li><li> <a href="https://ai-heartland.com/explain/claude-code-best-practice-guide-2026/" target="_blank" rel="noopener noreferrer"> Claude Code ベストプラクティス2026（ai-heartland.com） </a> </li><li> <a href="https://www.hedwigai.com/blog/ai-coding-agents" target="_blank" rel="noopener noreferrer"> Claude Code の市場シェアを5通りで計測（hedwigai.com） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が重要か — 既定 Opus のデータ保持要件 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> ついでに拾える小ネタ — 隠しコマンド /letter </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 運用ベストプラクティスの棚卸し </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-24</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
