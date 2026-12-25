@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-24T04:45:47.796Z",
+  "generatedAt": "2026-12-25T04:43:08.711Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,110 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-25-claude-code",
+      "date": "2026-12-25",
+      "topic": "Claude Code",
+      "title": "12/25 — v2.1.358（Windows）は auto の Git Bash `rm` 確認を拡張。computer use が Team/Enterprise でベータ。運用Tips 3本の「最も効く一手」",
+      "lede": "JST 12/25 の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows 向け）で、auto モードが出力先を書かない rm（cd out && rm -rf * 等）も確認するように。もう一件、computer use（デスクトップ操作）が Team/Enterprise でベータ提供に。技術面は運用知の棚卸しで、Anthropic 公式Tips・Boris Cherny の1年・Mirai Translate の56 Tips が揃った。本日の落とし所は「検証をワークフローに埋め込む」。",
+      "articleHtml": "<p>JST 12/25（金）時点の公式 CHANGELOG 最新は <code>v2.1.358</code>（米国12/24・Windows 向け）。直前の <code>v2.1.355</code>〜<code>357</code> はバグ修正・信頼性向上のみで、機能の節目は既報の <strong>v2.1.354</strong>（Opus 5.6／Sonnet 5.6 既定化）だ。年末らしく動きの薄い日なので、本日は公式の小変更2件と、まとまって出てきた運用ベストプラクティスを読む。</p><h4>何が変わったか — v2.1.358 と computer use ベータ</h4><p><code>v2.1.358</code> は Windows 向けの安全策で、<strong>auto モードが Git Bash 上の <code>rm</code> をより広く確認</strong>するようになった。具体的には <code>cd out && rm -rf *</code> のように<strong>出力先（削除対象のパス）を明示しない削除</strong>も、従来は尋ねるか拒否していたところを「確認（チェック）」する挙動に揃えた。もう一件、<strong>computer use（デスクトップ操作）が Team／Enterprise でベータ提供</strong>に。承認したデスクトップアプリを Claude がクリック／タイプで操作でき、入口は Claude Desktop（Mac/Windows）の Code タブか Mac のターミナル。既定オフで、Owner／Primary Owner が組織設定 &gt; Capabilities で有効化する。</p><figure class='fig'><svg viewBox='0 0 600 176' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='176' fill='#faf5ff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>運用Tips 3本の「最も効く一手」</text><line x1='16' y1='38' x2='584' y2='38' stroke='#d6bcfa'/><text x='22' y='53' font-size='9' font-weight='bold' fill='#5b21b6'>出典</text><text x='230' y='53' font-size='9' font-weight='bold' fill='#1e40af'>最も効く一手</text><line x1='16' y1='61' x2='584' y2='61' stroke='#eaddfd'/><text x='22' y='84' font-size='8.6' fill='#0f172a'>Anthropic 公式 Tips</text><text x='230' y='79' font-size='8.6' fill='#334155'>「検証手段を与える」=フロントはChrome拡張で反復、</text><text x='230' y='91' font-size='8.6' fill='#334155'>変更後は /simplify で並列レビュー</text><line x1='16' y1='103' x2='584' y2='103' stroke='#f1e9fe'/><text x='22' y='126' font-size='8.6' fill='#0f172a'>Boris Cherny（1年の変化）</text><text x='230' y='121' font-size='8.6' fill='#334155'>約95%を Projects に委譲＋ほぼクラウド＋</text><text x='230' y='133' font-size='8.6' fill='#334155'>verify スキルで自己検証（0/3→3/3）</text><line x1='16' y1='145' x2='584' y2='145' stroke='#f1e9fe'/><text x='22' y='168' font-size='8.6' fill='#0f172a'>Mirai Translate 56 Tips</text><text x='230' y='163' font-size='8.6' fill='#334155'>最新docs優先・paths:で読込制御・</text><text x='230' y='175' font-size='8.6' fill='#334155'>コミット前に独立AIレビュー2系統</text></svg><figcaption>図1：3本に共通する核は「Claude に自分の作業を検証させる」こと。</figcaption></figure><h4>運用ベストプラクティス — 3本の要点</h4><p>技術記事は運用知の棚卸しが中心だった。Anthropic 公式の『パワーユーザー Tips』は、最も効くのは<strong>「Claude に検証手段を与える」</strong>こと——フロントは Chrome 拡張でブラウザ反復、変更後は末尾に <code>/simplify</code> を付けて並列レビューを走らせ、<code>CLAUDE.md</code> は間違うたびに訂正を追記、進め方は Shift+Tab で計画→auto 承認、大規模移行は <code>claude --worktree</code> を3〜5本／<code>/batch</code> で分ける。作者 Boris Cherny は1年で使い方を一変させ、<strong>約95%を Projects に委譲</strong>・ほぼクラウド・auto 常用・<code>verify</code> スキルで自己検証（実測では不正入力の試行が 0/3 → <code>/verify</code> 併用で 3/3）。Mirai Translate の『56 Tips』は、<strong>セットアップ質問は記憶で答えず最新ドキュメントを先に引く</strong>、グローバル CLAUDE.md に repo 横断マップ＋<code>paths:</code> で読込制御、長い待ちは背景シェル、コミット前は独立 AI レビューを2系統、を挙げる。</p><h4>自分が試すなら・注意点</h4><p>まず <code>/simplify</code>（または並列レビュー）をコミット前の定番に組み込み、<code>verify</code> 系スキルで「ビルド→不正入力→結果報告」を Claude 自身に回させるのが費用対効果が高い。注意は、Boris／Mirai の権限設定（auto 常用・広い許可）は各チーム前提で、他環境の許可を意味しないこと。Claude Tag や自動 Code Review は Team/Enterprise 限定だ。</p><h4>ひとことまとめ</h4><p>派手さはないが宿題は明確——<strong>検証をワークフローに埋め込む</strong>。<code>/simplify</code>・<code>verify</code>・コミット前レビューの三点を今日入れておけば、年明けの本番運用がぐっと楽になる。Windows 勢は <code>claude update</code> で v2.1.358 に上げておこう。</p>",
+      "sources": [
+        {
+          "title": "Claude Code CHANGELOG（公式）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "computer use が Team/Enterprise でベータ（claude.com changelog）",
+          "url": "https://claude.com/changelog/computer-use-in-claude-code-team-enterprise"
+        },
+        {
+          "title": "Claude Code パワーユーザー Tips（Anthropic公式サポート）",
+          "url": "https://support.claude.com/en/articles/14554000-claude-code-power-user-tips"
+        },
+        {
+          "title": "Boris Cherny が1年で変えた使い方（ai-heartland.com）",
+          "url": "https://ai-heartland.com/explain/boris-claude-code-usage/"
+        },
+        {
+          "title": "Claude に気持ちよく働いてもらう56 Tips（Mirai Translate TECH BLOG）",
+          "url": "https://miraitranslate-tech.hatenablog.jp/entry/202612-56tips"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-nextjs",
+      "date": "2026-12-25",
+      "topic": "Next.js",
+      "title": "3Dリング・カルーセル — preserve-3d 円筒配置 × CSS tan() で半径計算。「配置はサーバー、操作だけクライアント」",
+      "lede": "パネルを円筒状に並べてY軸で回すショーケースは、平面列を傾ける Cover Flow とは別物の「全周回転体」。2025〜2026 の新しさは半径計算を JS から CSS の tan() へ移せる点で、枚数 --n を変数にすればレイアウトはCSSが決め、JSは回転角だけを持てばよい。純CSSのレイアウトは Server Component のまま出せて RSC/SSR と相性がよく、操作ロジックだけを client に隔離できる。",
+      "articleHtml": "<p>パネルを<strong>円筒（リング）状に並べてY軸で回す</strong>ショーケースは、プロダクトLPやポートフォリオのヒーロー定番。平面の列を傾ける Cover Flow とは別物で、こちらは<strong>全周をぐるりと回る回転体</strong>だ。2025〜2026 で新しいのは、<strong>半径計算を JS から CSS へ移せる</strong>点——CSS の三角関数 <code>tan()</code>／<code>sin()</code>／<code>cos()</code> が全エンジンで使えるようになり（Chrome/Edge 111・Firefox 108・Safari 15.4）、枚数 <code>--n</code> を変数にしておけば<strong>レイアウトはCSSが決め、JSは回転角だけ</strong>を持てばよくなった。これは RSC/SSR と相性がよい。</p><h4>仕組み — 半径は tan() で出す</h4><p>n枚を等間隔で円周に置くとき、隣接パネルが接する半径は <code>r = (cellWidth/2) / tan(180°/n)</code>（David DeSandro の定番式）。CSS の <code>tan()</code> は角度（<code>deg</code>）を直接取れるので、ラジアン必須の JS <code>Math.tan</code> と違い変数式そのまま書ける。</p><figure class='fig'><svg viewBox='0 0 600 212' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='212' fill='#f0f7ff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>上から見たリング：半径 r は tan() で決まる</text><ellipse cx='300' cy='118' rx='150' ry='54' fill='none' stroke='#93c5fd' stroke-dasharray='4 4'/><circle cx='300' cy='118' r='3' fill='#1e3a8a'/><g fill='#dbeafe' stroke='#2563eb'><rect x='438' y='108' width='26' height='20' rx='2'/><rect x='364' y='70' width='26' height='20' rx='2'/><rect x='210' y='70' width='26' height='20' rx='2'/><rect x='136' y='108' width='26' height='20' rx='2'/><rect x='210' y='146' width='26' height='20' rx='2'/><rect x='364' y='146' width='26' height='20' rx='2'/></g><line x1='300' y1='118' x2='451' y2='118' stroke='#1d4ed8' stroke-width='1.5'/><text x='372' y='112' font-size='9' fill='#1d4ed8'>r</text><rect x='196' y='184' width='208' height='22' rx='5' fill='#fff' stroke='#93c5fd'/><text x='300' y='199' text-anchor='middle' font-size='10' fill='#1e40af'>r = (cellWidth / 2) / tan(180° / n)</text><text x='300' y='48' text-anchor='middle' font-size='8.6' fill='#64748b'>各パネルは rotateY(i*step) translateZ(r) で円周へ・JSは回転角 --rot だけ更新</text></svg><figcaption>図1：枚数 --n から CSS が半径を算出。JS は回転角だけを持つ。</figcaption></figure><pre><code>:root {\n  --n: 9;                       /* 枚数 */\n  --cell-w: 200px;\n  --radius: calc(var(--cell-w) / 2 / tan(180deg / var(--n)));\n  --step: calc(360deg / var(--n));\n}\n.stage { perspective: 1100px; perspective-origin: 50% 42%; }\n.ring  { transform-style: preserve-3d;                        /* 無いと平面に潰れる */\n         transform: translateZ(calc(var(--radius)*-1)) rotateY(calc(var(--rot)*1deg)); }\n.card  { transform: rotateY(calc(var(--i)*var(--step))) translateZ(var(--radius));\n         backface-visibility: hidden; }</code></pre><h4>3Dの組み立てと回転</h4><p>ステージに <code>perspective</code>、リングに <code>transform-style: preserve-3d</code>（無いと子が平面に潰れる）、各パネルは <code>rotateY(i*step) translateZ(radius)</code>、裏面は <code>backface-visibility: hidden</code>。JSは「現在角 <code>--rot</code>」を更新するだけで、正面インデックスは <code>round(-rot/step) mod n</code>。ボタンは ±step、ドラッグは移動量×感度を角度に、離したら慣性→最寄り step にスナップ、を <code>requestAnimationFrame</code> の単一ループにまとめる。アニメは <code>transform</code> のみなのでレイアウト/ペイントを起こさずGPU合成だけで回る。</p><h4>Next.js（App Router）での置き方</h4><p>肝は<strong>「配置はサーバー、操作だけクライアント」</strong>。<code>tan()</code> のレイアウトは純CSSなのでパネルのマークアップは <strong>Server Component のまま</strong>（<code>'use client'</code> 不要）で、ハイドレーション前から正しい円筒が出る＝CLS／ちらつきが出ない。操作ロジックだけを Client Component に隔離し、回転角は state ではなく <strong>ref＋CSS変数</strong>（<code>el.style.setProperty('--rot', v)</code>）で回して60fpsでの再レンダーを避ける。<code>matchMedia</code>／<code>window</code> は <code>useEffect</code> 内へ（モジュールトップで触ると SSR で <code>ReferenceError</code>）。WebGL 不使用なので <code>next/dynamic</code> の <code>ssr:false</code> は不要だ。</p><h4>落とし穴とまとめ</h4><p>最大の罠は、リングの祖先に <code>overflow:hidden</code> やフィルタ・<code>opacity&lt;1</code> が挟まると <strong>preserve-3d が flatten されて3Dが消える</strong>こと。枚数は 8〜12 程度に抑えて VRAM を節約し、<code>prefers-reduced-motion</code> では自動回転を止めて操作時のみ step 単位で瞬時表示、WAI-ARIA の carousel パターンに従いフォーカス／ホバーで自動回転を止める。要は「<strong>配置はCSS＋サーバー・操作は ref/CSS変数・祖先に overflow 禁止</strong>」の3点だ。</p>",
+      "sources": [
+        {
+          "title": "Intro to CSS 3D transforms — Carousel（David DeSandro）",
+          "url": "https://3dtransforms.desandro.com/carousel"
+        },
+        {
+          "title": "Trigonometric functions in CSS（web.dev）",
+          "url": "https://web.dev/articles/css-trig-functions"
+        },
+        {
+          "title": "MDN — transform-style（preserve-3d と flatten）",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/transform-style"
+        },
+        {
+          "title": "WAI-ARIA APG — Carousel パターン",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-flutter",
+      "date": "2026-12-25",
+      "topic": "Flutter",
+      "title": "CustomPainter を毎フレーム動かす最効率 — super(repaint: Animation) で build/layout を飛ばし paint だけ回す。shouldRepaint は別経路",
+      "lede": "版は据え置き（stable 3.50.4／Dart 3.14.4、beta 3.52.0-0.2.pre）。本日の実務的な変化は連日の「CHANGELOG lag」解消で、3.50.2/.3/.4 の本文が canonical CHANGELOG に出揃い二重確認が通常運用に戻った。動きが薄いので本題は CustomPainter の最効率アニメ——repaint に Animation を渡すと build/layout を飛ばして paint だけが回り、shouldRepaint は別インスタンス判定の別経路だと整理する。",
+      "articleHtml": "<p>Flutter の版は据え置き——stable <strong>3.50.4</strong>/Dart 3.14.4、beta <strong>3.52.0-0.2.pre</strong>/Dart 3.15.0。本日の地味だが実務に効く変化は、連日追ってきた<strong>「CHANGELOG lag」の解消</strong>で、canonical <code>CHANGELOG.md</code> に <code>3.50.2</code>／<code>.3</code>／<code>.4</code> の本文が出揃い、「出荷は <code>releases_macos.json</code> 一次・変更点は CHANGELOG で裏取り」の二重確認が通常運用に戻った。動きが薄いので本題は、<code>CustomPainter</code> を<strong>毎フレーム最も効率よく動かす</strong>方法だ。</p><h4>最効率は super(repaint: Listenable)</h4><p><code>CustomPainter</code> のアニメの肝は「どう再描画を起こすか」。公式が<strong>最も効率的</strong>と呼ぶのは、<code>const CustomPainter({Listenable? repaint})</code> に <strong>Animation（＝Listenable）を渡す</strong>方法。repaint に渡した listenable が notify するたびに <code>RenderCustomPaint</code> が再描画し、<strong>build と layout のフェーズを飛ばして paint だけ</strong>が回る。<code>AnimationController</code> をそのまま <code>super(repaint: controller)</code> に渡せば、<code>addListener</code> も <code>setState</code> も要らず、widget ツリーは一切作り直されない。</p><pre><code>class WavePainter extends CustomPainter {\n  WavePainter(this.anim) : super(repaint: anim);   // ← tick毎に paint だけ回る\n  final Animation&lt;double&gt; anim;\n  @override\n  void paint(Canvas c, Size s) { /* anim.value を使って描く */ }\n  @override\n  bool shouldRepaint(WavePainter old) =&gt; false;     // 別経路。フィールド無しなら false\n}\n// 使う側: CustomPaint(painter: WavePainter(controller))  // setState も addListener も不要</code></pre><h4>shouldRepaint は別経路</h4><p>混同しやすいが <code>shouldRepaint(oldDelegate)</code> は<strong>別インスタンスの painter が渡された時だけ</strong>呼ばれる判定で、repaint listenable 経由の tick とは<strong>別経路</strong>だ。新しい <code>CustomPaint</code> が別 delegate で作られた時、フィールドが変わっていれば <code>true</code>、同じなら <code>false</code>。フィールドを持たない painter は常に同じ絵なので <code>false</code> 固定でよい（公式 <code>Sky</code> 例が false を返すのはこのため）。</p><figure class='fig'><svg viewBox='0 0 600 190' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='190' fill='#eefcff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>2つの再描画トリガは別経路</text><rect x='24' y='40' width='262' height='130' rx='10' fill='#ffffff' stroke='#7dd3fc'/><text x='155' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#0369a1'>repaint: Listenable（tick）</text><text x='40' y='88' font-size='8.6' fill='#334155'>Animation が notify するたび</text><text x='40' y='108' font-size='8.6' fill='#16a34a'>build / layout を飛ばす</text><text x='40' y='128' font-size='8.6' fill='#16a34a'>paint だけ回る＝最効率</text><text x='40' y='150' font-size='8' fill='#64748b'>widget ツリーは作り直さない</text><rect x='314' y='40' width='262' height='130' rx='10' fill='#ffffff' stroke='#7dd3fc'/><text x='445' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#0369a1'>shouldRepaint（別経路）</text><text x='330' y='88' font-size='8.6' fill='#334155'>新しい painter インスタンスが</text><text x='330' y='100' font-size='8.6' fill='#334155'>渡された時だけ呼ばれる</text><text x='330' y='122' font-size='8.6' fill='#334155'>フィールド変化 → true / 不変 → false</text><text x='330' y='150' font-size='8' fill='#64748b'>tick とは無関係の判定</text></svg><figcaption>図1：アニメは repaint（tick）で、再構築時の更新判定は shouldRepaint。混同しない。</figcaption></figure><h4>落とし穴・まとめ</h4><p>paint 中に <code>Canvas.saveLayer</code>／<code>restore</code> でレイヤを足すのは比較的高コストで jank の素——控えめに。静的で重い自作画は <code>CustomPaint(isComplex: true)</code>、毎フレーム変わるなら <code>willChange: true</code> でラスタキャッシュを明示制御し、独立レイヤ化は <code>RepaintBoundary</code>。repaint 駆動で paint だけ回しても、<strong>描く中身が重ければ raster 側で詰まる</strong>のは別軸なので DevTools で裏取りする。版の pin は通常 <strong>3.50.4</strong>、安定最優先は <strong>3.47.9</strong>、先取りは beta <strong>3.52.0-0.2.pre</strong>。</p>",
+      "sources": [
+        {
+          "title": "CustomPainter class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/rendering/CustomPainter-class.html"
+        },
+        {
+          "title": "CustomPaint class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/widgets/CustomPaint-class.html"
+        },
+        {
+          "title": "Performance best practices（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/perf/best-practices"
+        },
+        {
+          "title": "releases_macos.json（storage.googleapis.com）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-25-github-trending",
+      "date": "2026-12-25",
+      "topic": "GitHub Trending",
+      "title": "12/25の話題リポジトリ — 複数AIエージェントを束ねるGUI・LLM不要の記事本文抽出・コードだけの3D短編",
+      "lede": "12/25 に GitHub で勢いがあった3本（alma／webxtract／gary-hometown-3d）は、言語も用途もバラバラだが、いずれも「AIの使い方そのものを一歩進める」切り口で急伸した。複数のコーディングエージェントを1画面に束ねるGUI、LLMを呼ばず記事本文を抽出する超小型モデル、画像生成に頼らずコードだけで作る実写風3D短編を、課題→機能で読む。",
+      "articleHtml": "<p>12/25（金）に GitHub で勢い（増加率）があった3本は、顔ぶれこそ「エージェント運用GUI・本文抽出ライブラリ・3Dレンダリング」とバラバラだが、いずれも<strong>AI の使い方そのものを一歩進める</strong>方向で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。※スター／増加は実測の概算で、新規公開ゆえ平均★/日で代替。規模やライセンス・数値は自己申告のものは要検証。</p><figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='200' fill='#f0fdf4' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'/><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='212' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='410' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'/><text x='20' y='83' font-size='8.6' fill='#0f172a'>yetone/alma</text><text x='20' y='95' font-size='7.6' fill='#64748b'>Go ⭐約760</text><text x='212' y='83' font-size='8' fill='#334155'>複数エージェントの進行が各PCに</text><text x='212' y='94' font-size='8' fill='#334155'>散り、入力待ちを把握できない</text><text x='410' y='83' font-size='8' fill='#334155'>Claude Code/Codex/pi を1GUIに</text><text x='410' y='94' font-size='8' fill='#334155'>集約・スマホからも返信/操作</text><line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'/><text x='20' y='131' font-size='8.6' fill='#0f172a'>taehnkim/webxtract</text><text x='20' y='143' font-size='7.6' fill='#64748b'>JavaScript ⭐約770</text><text x='212' y='131' font-size='8' fill='#334155'>記事本文抽出にLLMを呼ぶと</text><text x='212' y='142' font-size='8' fill='#334155'>トークン/レイテンシが嵩む</text><text x='410' y='131' font-size='8' fill='#334155'>約99KBの小型モデルで本文を</text><text x='410' y='142' font-size='8' fill='#334155'>約4.6ms抽出・Node/Edge/ブラウザ</text><line x1='16' y1='158' x2='584' y2='158' stroke='#dcfce7'/><text x='20' y='179' font-size='8.6' fill='#0f172a'>garycaogan/</text><text x='20' y='190' font-size='8.6' fill='#0f172a'>gary-hometown-3d</text><text x='212' y='179' font-size='8' fill='#334155'>画像/動画生成に頼らず</text><text x='212' y='190' font-size='8' fill='#334155'>実写風の3D短編を作れるか</text><text x='410' y='179' font-size='8' fill='#334155'>46秒短編をBlenderコード</text><text x='410' y='190' font-size='8' fill='#334155'>レンダリングだけで制作</text></svg><figcaption>図1：3本の「課題→機能」対応。いずれも AI との接点が急伸の起点。</figcaption></figure><h4>yetone/alma（Go・⭐約760）</h4><p><strong>解決したい課題：</strong>Claude Code・Codex・pi など複数のコーディングエージェントを並行で回すと、進行が各PCに散らばり「いまどれが入力待ちか」「離席中に把握・介入できない」という観測性の穴ができる。<strong>提供する機能：</strong>複数エージェントを<strong>1つのGUIに束ね、各エージェントをチャットとして表示して入力待ちを可視化</strong>、デスクトップでもスマホでも返信・操作できるハーネス兼クライアント。Go 製デスクトップ＋Node サーバ＋Swift/Kotlin モバイルを E2E 暗号リレーで繋ぎ、MCP／スキル／ブラウザ／ローカルメモリも内蔵する。<strong>なぜ今：</strong>12/24公開から当日で★約760（平均約760★/日）と本日ダントツ。著名開発者 yetone（avante.nvim 等）製で、初日から fork 約138 と実利用が厚い（MIT）。</p><h4>taehnkim/webxtract（JavaScript・⭐約770）</h4><p><strong>解決したい課題：</strong>Web ページから記事本文（タイトル・著者・日付・本体）を取り出すのに LLM を呼ぶとトークンとレイテンシが嵩み、jsdom も重い。<strong>提供する機能：</strong>生の HTML から本文を<strong>LLM も jsdom も使わず約4.6ms で抽出</strong>する、約99KB の超小型 ML モデル／ライブラリ。<code>npm install webxtract</code> で入り、Node・Edge Worker・ブラウザで動く。<strong>なぜ今：</strong>12/21公開・約4日で★約770（平均約190★/日・MIT）。多数の定期リサーチタスクを回す用途では、ページ取得後の構造化抽出を LLM 無しに任せてトークン消費を大きく減らせる点が刺さった。※README にモデルサイズ（33.9KB/29.5KB 等）やバージョン表記の不整合があり、数値は要確認。</p><h4>garycaogan/gary-hometown-3d（Python・⭐約180）</h4><p><strong>解決したい課題：</strong>画像／動画生成モデルに頼らず、<strong>コードだけで実写風の3D短編を作れるか</strong>という挑戦。<strong>提供する機能：</strong>江南の古い実家の家屋と中庭を歩く46秒・ワンカットの短編を、<strong>Blender のコードレンダリングだけ</strong>で制作したプロジェクト。約5,000オブジェクトのシーンをコードから組み上げ（生成は Claude Opus 5.6 が担当と明記）、スマホ手撮り風の後処理やクラウドGPU分散レンダリング手順まで同梱する。<strong>なぜ今：</strong>12/24公開・当日で★約180（平均約180★/日）。実写約50枚で照明を較正し本物12枚を混ぜたブラインドテスト記録まで載せる作り込みが拡散（コードMIT／アセット・ドキュメントは CC BY 4.0）。</p><h4>自分が試すなら</h4><p>いちばん効くのは <strong>alma</strong>——「1人×複数PC×多数エージェント」の運用で、席を外しても各PCの進行をスマホで把握・介入できる観測性の穴を直接埋める。<strong>webxtract</strong> は定期リサーチの本文抽出を LLM 無しに置き換えてトークンを削る一手として、<strong>gary-hometown-3d</strong> は Claude でコードから映像を作るワークフローの参考として押さえたい。いずれも新規公開の勢いなので、規模・ライセンス・数値は実際に触って確かめてから。</p>",
+      "sources": [
+        {
+          "title": "yetone/alma",
+          "url": "https://github.com/yetone/alma"
+        },
+        {
+          "title": "taehnkim/webxtract",
+          "url": "https://github.com/taehnkim/webxtract"
+        },
+        {
+          "title": "garycaogan/gary-hometown-3d",
+          "url": "https://github.com/garycaogan/gary-hometown-3d"
+        }
+      ]
+    },
     {
       "id": "2026-12-24-claude-code",
       "date": "2026-12-24",
