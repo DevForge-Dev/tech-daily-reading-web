@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>画像メモリは「デコード時に縮める」— ResizeImage / cacheWidth で ImageCache のバイト数を削る。小さく表示しても全画素は RAM に残る — デイリー技術深掘り 読み物</title><meta name="description" content="版は据え置き（stable 3.50.4／Dart 3.14.4、beta 3.52.0-0.2.pre）で、公式docsのサンプルが material_ui import へ移行し 3.50 の Material 分離がコード例にも波及。本題は実行時RAM——大きな写真をそのまま出すと元解像度でデコードされ、画面上300pxで表示しても4000×3000×4=約48MBが常駐してOOM/jankの素になる。ResizeImage / cacheWidth で表示相当サイズにデコードし ImageCache を削る方法を掘る。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-26-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="画像メモリは「デコード時に縮める」— ResizeImage / cacheWidth で ImageCache のバイト数を削る。小さく表示しても全画素は RAM に残る — デイリー技術深掘り 読み物"><meta property="og:description" content="版は据え置き（stable 3.50.4／Dart 3.14.4、beta 3.52.0-0.2.pre）で、公式docsのサンプルが material_ui import へ移行し 3.50 の Material 分離がコード例にも波及。本題は実行時RAM——大きな写真をそのまま出すと元解像度でデコードされ、画面上300pxで表示しても4000×3000×4=約48MBが常駐してOOM/jankの素になる。ResizeImage / cacheWidth で表示相当サイズにデコードし ImageCache を削る方法を掘る。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-26-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>画像メモリは「デコード時に縮める」— ResizeImage / cacheWidth で ImageCache のバイト数を削る。小さく表示しても全画素は RAM に残る</h1> <p class="lede">版は据え置き（stable 3.50.4／Dart 3.14.4、beta 3.52.0-0.2.pre）で、公式docsのサンプルが material_ui import へ移行し 3.50 の Material 分離がコード例にも波及。本題は実行時RAM——大きな写真をそのまま出すと元解像度でデコードされ、画面上300pxで表示しても4000×3000×4=約48MBが常駐してOOM/jankの素になる。ResizeImage / cacheWidth で表示相当サイズにデコードし ImageCache を削る方法を掘る。</p> <div class="meta"> <span>📅 2026年12月26日</span> <span>⏱ 約4分</span> <span>🔗 出典 4 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>Flutter の版は据え置き——stable <strong>3.50.4</strong>/Dart 3.14.4、beta <strong>3.52.0-0.2.pre</strong>/Dart 3.15.0。本日の小さな裏取りは、<strong>公式ドキュメントのサンプルが <code>import 'package:material_ui/material_ui.dart';</code> へ移行</strong>していたこと——12月に追ってきた「3.50 で Material 3 を別パッケージ <code>material_ui</code>／<code>cupertino_ui</code> へ分離」の流れが、docs のコード例レベルまで浸透した。既存コードは当面 <code>flutter/material.dart</code> も動くが、公式が範を示す書き方は <code>material_ui</code> 側に寄っている。動きが薄いので、本題は実行時 RAM（<code>ImageCache</code>）に効く<strong>画像のデコード時リサイズ</strong>だ。</p>
+<h4 id="sec-1">なぜ効くか — 表示スケールとデコードは別物</h4>
+<p>大きな写真を <code>Image.network</code>/<code>Image.asset</code> でそのまま出すと<strong>元解像度でデコード</strong>される。例えば 4000×3000 の画像は、画面上わずか 300px で表示しても <strong>4000×3000×4byte(RGBA) ≒ 48MB</strong> のデコード済み bitmap が常駐し、リストに並べれば OOM クラッシュや GC 由来の jank の素になる。ここで肝心なのは、<strong>単に小さく表示しても常駐バイトは減らない</strong>こと——既にデコード済みの full 解像度 bitmap の「描き方」が変わるだけで、全画素は RAM に残る。<strong>decode 時に縮めて初めて</strong>常駐バイトが落ちる。</p>
+<figure class='fig'><svg viewBox='0 0 600 176' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='176' fill='#eefcff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>同じ300px表示でも、RAM常駐バイトは桁違い</text><rect x='40' y='52' width='250' height='96' rx='10' fill='#fff' stroke='#fca5a5'></rect><text x='165' y='74' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#b91c1c'>そのまま（元解像度デコード）</text><rect x='70' y='90' width='190' height='22' rx='4' fill='#fecaca'></rect><text x='165' y='106' text-anchor='middle' font-size='9.5' fill='#7f1d1d'>4000×3000×4 ≒ 48MB</text><text x='165' y='134' text-anchor='middle' font-size='8.2' fill='#64748b'>表示は小さくても全画素が常駐</text><rect x='310' y='52' width='250' height='96' rx='10' fill='#fff' stroke='#86efac'></rect><text x='435' y='74' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#15803d'>cacheWidth: 600</text><rect x='400' y='90' width='70' height='22' rx='4' fill='#bbf7d0'></rect><text x='435' y='106' text-anchor='middle' font-size='9.5' fill='#14532d'>600×450×4 ≒ 1.08MB</text><text x='435' y='134' text-anchor='middle' font-size='8.2' fill='#64748b'>デコード時に縮める=常駐が激減</text></svg><figcaption>図1：表示サイズでなくデコード解像度が RAM を決める。縮めるのは decode 時。</figcaption></figure>
+<h4 id="sec-2">核 — ResizeImage と近道の cacheWidth/cacheHeight</h4>
+<p>公式 API は <strong><code>ResizeImage</code></strong>——任意の <code>ImageProvider</code> をラップし「<strong>指定サイズでデコードさせる</strong>」。主なプロパティは <code>width</code>/<code>height</code>（デコード兼キャッシュ寸法・<strong>既定は physical pixel</strong>）、<code>policy</code>、<code>allowUpscaling</code>（既定 false）、<code>useLogicalSize</code>（true で logical pixel 指定）。実務の近道は <code>Image</code> 系コンストラクタの <strong><code>cacheWidth</code>/<code>cacheHeight</code></strong>——内部で <code>ResizeImage.resizeIfNeeded</code> が呼ばれ、<strong>両方 null でない時だけ</strong> provider を <code>ResizeImage</code> で包む（両方 null なら素通し）。1辺だけ渡せばアスペクト比は保たれる。</p>
+<pre><code>// 表示実寸に近い値を1辺だけ渡す。アスペクト比は保たれる
+Image.network(url, cacheWidth: 600)
+
+// 低レベルに制御したい場合は ResizeImage で明示
+Image(image: ResizeImage(
+  NetworkImage(url),
+  width: 600,              // 既定は physical pixel
+  allowUpscaling: false,   // 元の intrinsic 寸法を超えて拡大しない
+))</code></pre>
+<h4 id="sec-3">高 DPI の注意・計測</h4>
+<p><code>width</code>/<code>height</code> は<strong>既定が physical pixel</strong> なので、<code>MediaQuery</code> 由来の logical 実寸をそのまま渡すと高 DPI 端末で<strong>解像度不足（ぼやけ）</strong>になる。logical 値を使うなら <code>useLogicalSize: true</code> にするか、<code>FlutterView.devicePixelRatio</code> を掛けて physical に換算してから <code>cacheWidth</code> へ。キャッシュ寸法は厳密な表示サイズではない（「違うサイズでも表示されうる」と公式明記）点も踏まえる。効き目は DevTools の memory ビューと、<code>FrameTiming</code> の <code>pictureCacheBytes</code>/<code>layerCacheBytes</code> で裏取りする。<code>cached_network_image</code> でも <code>memCacheWidth</code>/<code>maxWidthDiskCache</code> で同等の縮小ができる。</p>
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>「<strong>小さく“表示”ではなく小さく“デコード”</strong>」。<code>cacheWidth</code> を表示実寸相当で渡すだけでリストのメモリは桁で落ちる。高 DPI は physical/logical の取り違いに注意。版の pin は通常 <strong>3.50.4</strong>、安定最優先は <strong>3.47.9</strong>、先取りは beta <strong>3.52.0-0.2.pre</strong>。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://api.flutter.dev/flutter/painting/ResizeImage-class.html" target="_blank" rel="noopener noreferrer"> ResizeImage class（api.flutter.dev） </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/Image/Image.network.html" target="_blank" rel="noopener noreferrer"> Image.network（cacheWidth/cacheHeight・api.flutter.dev） </a> </li><li> <a href="https://docs.flutter.dev/perf/best-practices" target="_blank" rel="noopener noreferrer"> Performance best practices（docs.flutter.dev） </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（storage.googleapis.com） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> なぜ効くか — 表示スケールとデコードは別物 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 核 — ResizeImage と近道の cacheWidth/cacheHeight </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 高 DPI の注意・計測 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-26</div> <div>⏱ 読了 約4分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

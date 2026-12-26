@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/26の話題リポジトリ — 手元で走らせるAIエージェント（オンデバイス操作・エージェント専用OS・開く前の監査） — デイリー技術深掘り 読み物</title><meta name="description" content="12/26 に GitHub で勢いがあった注目3本（skyfall／t3os／agentaudit）は、言語こそ Swift・Python・Rust とバラバラだが、いずれも『AIエージェントを自分の手元で安全に走らせる』という一本の線で通底する。クラウド非依存のオンデバイスMac操作、余りPCをエージェント専用機に変えるOS、リポを開く前に仕込みを監査するツールを、課題→機能で読む。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-26-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/26の話題リポジトリ — 手元で走らせるAIエージェント（オンデバイス操作・エージェント専用OS・開く前の監査） — デイリー技術深掘り 読み物"><meta property="og:description" content="12/26 に GitHub で勢いがあった注目3本（skyfall／t3os／agentaudit）は、言語こそ Swift・Python・Rust とバラバラだが、いずれも『AIエージェントを自分の手元で安全に走らせる』という一本の線で通底する。クラウド非依存のオンデバイスMac操作、余りPCをエージェント専用機に変えるOS、リポを開く前に仕込みを監査するツールを、課題→機能で読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-26-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/26の話題リポジトリ — 手元で走らせるAIエージェント（オンデバイス操作・エージェント専用OS・開く前の監査）</h1> <p class="lede">12/26 に GitHub で勢いがあった注目3本（skyfall／t3os／agentaudit）は、言語こそ Swift・Python・Rust とバラバラだが、いずれも『AIエージェントを自分の手元で安全に走らせる』という一本の線で通底する。クラウド非依存のオンデバイスMac操作、余りPCをエージェント専用機に変えるOS、リポを開く前に仕込みを監査するツールを、課題→機能で読む。</p> <div class="meta"> <span>📅 2026年12月26日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>12/26（土）に GitHub で勢い（増加率）があった注目3本は、顔ぶれこそ「オンデバイス操作エージェント・エージェント専用OS・供給網監査」とバラバラだが、いずれも<strong>「AIエージェントを自分の手元で安全に走らせる」</strong>という一本の線で通底する。各リポジトリを「解決したい課題」と「提供する機能」で読む。※スター／増加は GitHub Search API 実測の概算で、新規公開ゆえ平均★/日で代替。規模・ライセンス・数値は自己申告のものは要検証。</p>
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='200' fill='#f0fdf4' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'></line><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='214' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='412' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'></line><text x='20' y='83' font-size='8.6' fill='#0f172a'>PycKamil/skyfall</text><text x='20' y='95' font-size='7.6' fill='#64748b'>Swift ⭐約2.9k</text><text x='214' y='83' font-size='8' fill='#334155'>Mac操作をクラウドの</text><text x='214' y='94' font-size='8' fill='#334155'>computer-use に預けたくない</text><text x='412' y='83' font-size='8' fill='#334155'>画面を読みローカル推論で操作</text><text x='412' y='94' font-size='8' fill='#334155'>変更前にカードで確認</text><line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'></line><text x='20' y='131' font-size='8.6' fill='#0f172a'>pingdotgg/t3os</text><text x='20' y='143' font-size='7.6' fill='#64748b'>Python ⭐約590</text><text x='214' y='131' font-size='8' fill='#334155'>並列エージェントが権限/衝突/</text><text x='214' y='142' font-size='8' fill='#334155'>トークン浪費で詰まる</text><text x='412' y='131' font-size='8' fill='#334155'>余りPCを焼いてエージェント</text><text x='412' y='142' font-size='8' fill='#334155'>専用機に（Ubuntu26.04ベース）</text><line x1='16' y1='158' x2='584' y2='158' stroke='#dcfce7'></line><text x='20' y='179' font-size='8.6' fill='#0f172a'>abdelrahmanwesamgad/</text><text x='20' y='190' font-size='8.6' fill='#0f172a'>agentaudit</text><text x='214' y='179' font-size='8' fill='#334155'>開いた瞬間に走る隠しタスクや</text><text x='214' y='190' font-size='8' fill='#334155'>権限の仕込みに気づけない</text><text x='412' y='179' font-size='8' fill='#334155'>タスク/フック/MCP/権限を</text><text x='412' y='190' font-size='8' fill='#334155'>実行せず読み取り警告</text></svg><figcaption>図1：3本の「課題→機能」対応。いずれも『手元で安全にエージェントを回す』が起点。</figcaption></figure>
+<h4 id="sec-1">PycKamil/skyfall（Swift・⭐約2.9k）</h4>
+<p><strong>解決したい課題：</strong>Mac を自動操作する computer-use をクラウド API に預けると、画面やキー入力が外部へ出るプライバシー懸念がある。<strong>提供する機能：</strong>画面を読み、<strong>ローカルで計画して「次の操作」を提示</strong>する macOS 向けのローカルファーストな computer-use エージェント。Apple Silicon 上で<strong>オンデバイス推論</strong>（セットアップ時に約3.2GBのモデルを取得）し、フォルダ作成のような変更の前に<strong>カードで各ステップを見せて確認</strong>を取る。<strong>なぜ今：</strong>12/19公開から約7日で★約2.9k（平均約416★/日・MIT・macOS 27+/Apple Silicon アルファ）。クラウドの computer-use に頼らず手元で完結する点がプライバシー重視層に刺さった。</p>
+<h4 id="sec-2">pingdotgg/t3os（Python・⭐約590）</h4>
+<p><strong>解決したい課題：</strong>複数のエージェントを並列で走らせると、権限エラー・スレッド衝突・トークン浪費・スクショが撮れない等で CPU と時間が無駄になる。<strong>提供する機能：</strong>使っていない余りのマシンを<strong>「エージェント専用機」に変えるヘッドレスOS</strong>（Ubuntu 26.04 の上に多数の調整を重ねたもの）。イメージを焼いて専用機に仕立てることで、並列エージェントが権限や観測性で詰まらないことを狙う。<strong>なぜ今：</strong>12/21公開から約5日で★約590（平均約118★/日・MIT・早期アルファ）。t3.gg の Theo（pingdotgg）が「人間のためではなくエージェントのためのOS」として公開。余っているPCをエージェント実行機として艦隊化する運用の参照になる（自分の作業用PCには非推奨）。</p>
+<h4 id="sec-3">abdelrahmanwesamgad/agentaudit（Rust・⭐約250）</h4>
+<p><strong>解決したい課題：</strong>クローンしたリポを VS Code/Cursor/AIエージェントで開いた瞬間、隠しタスクやフック・MCP・広すぎる権限が勝手に走るのに気づけない。作者の調査では『開いた瞬間に実行されるタスク』を持つ公開リポ287件中51件が悪用的な仕込みだったという。<strong>提供する機能：</strong>開く前に<strong>自動実行タスク・フック・MCPサーバ・エージェント権限を「実行せずに」読み取り</strong>、フォント名を装った実体スクリプト等を警告する Rust 製監査ツール。露出した鍵・全許可ルール・未ピンMCP など自分の設定も監査でき、<code>--json</code> と終了コードでCIにも組み込める。<strong>なぜ今：</strong>12/21公開から約5日で★約250（平均約50★/日・依存ゼロのRust・ライセンス要確認）。ネットワーク非接続・秘密値を出力しない安全設計で「リポを開く前の供給網防御」として注目。</p>
+<h4 id="sec-4">自分が試すなら</h4>
+<p>3本は「<strong>手元で安全にエージェントを回す</strong>」の3レイヤ——<strong>操作（skyfall）・実行基盤（t3os）・入口の防御（agentaudit）</strong>に綺麗に対応する。まず効くのは <strong>agentaudit</strong>——他人のリポや配布物を AI で開く前の一手として即導入でき（CI 連携も容易）、<strong>skyfall</strong> は「ローカル×承認付き」エージェントの実例として、<strong>t3os</strong> は複数PC×多数エージェントの艦隊運用の参照として押さえたい。いずれも新規公開の勢いなので、規模・ライセンス・数値は実際に触って確かめてから。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/PycKamil/skyfall" target="_blank" rel="noopener noreferrer"> PycKamil/skyfall </a> </li><li> <a href="https://github.com/pingdotgg/t3os" target="_blank" rel="noopener noreferrer"> pingdotgg/t3os </a> </li><li> <a href="https://github.com/abdelrahmanwesamgad/agentaudit" target="_blank" rel="noopener noreferrer"> abdelrahmanwesamgad/agentaudit </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> PycKamil/skyfall（Swift・⭐約2.9k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> pingdotgg/t3os（Python・⭐約590） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> abdelrahmanwesamgad/agentaudit（Rust・⭐約250） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-26</div> <div>⏱ 読了 約4分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
