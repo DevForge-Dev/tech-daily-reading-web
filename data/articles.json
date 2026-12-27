@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-26T04:45:55.621Z",
+  "generatedAt": "2026-12-27T04:44:38.356Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,94 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-27-claude-code",
+      "date": "2026-12-27",
+      "topic": "Claude Code",
+      "title": "12/27 — 既定モデルが Opus/Sonnet 5.6 に切替（v2.1.354）。年末据え置き中こそ effort・データ保持・5.5固定を要確認",
+      "lede": "年末で CHANGELOG 最新は v2.1.358 のまま新規リリースなし。だが直近2週間で既定 Opus/Sonnet が 5.6 系に切り替わっており（v2.1.354）、effort は既定 medium 開始・既定 Opus は ZDR 以外データ保持必須・ANTHROPIC_DEFAULT_OPUS_MODEL で 5.5 固定可。SonarSource 評価では品質向上もセキュリティ改善は小さく「新規コードに品質ゲートを」。",
+      "articleHtml": "<p>年末で公式の更新は止まっている。JST 12/27 時点の CHANGELOG 最新は <strong>v2.1.358</strong>（米国 12/24・Windows 向け）のままで、12/25〜27 の新規リリースはない。だが「止まっている」のは表層だけで、直近2週間で入った変更の中に<strong>年末の検証で踏みやすい地雷</strong>が1つある——<strong>既定モデルの Opus/Sonnet 5.6 切替</strong>（v2.1.354）だ。</p>\n<h4>何が変わったか — 既定が 5.6 系に、effort は medium 開始</h4>\n<p>v2.1.354（米国 12/21）で、大半のプラン/プロバイダの既定 Opus・Sonnet が <strong>5.6 系</strong>に切り替わった。アカウントに保存していた 5.5 の選択は 5.6 へ移るが、設定ファイルのモデル ID 自体は書き換わらない。注意点は3つ。(1) 新モデルは <strong>effort が既定 medium から</strong>始まり、保存済み 5.5 の effort 設定は引き継がれない。(2) 既定 Opus（5.6）は、ゼロデータ保持(ZDR)が確認された組織を除き<strong>『データ保持』が必須</strong>になる。(3) Enterprise は管理者が有効化するまで既定 Opus 5.5 のまま。5.5 を使い続けたいなら環境変数 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> で固定できる。</p>\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#fff7ed' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#9a3412'>既定モデル 5.6 切替（v2.1.354）で確認する4点</text><line x1='16' y1='36' x2='584' y2='36' stroke='#fdba74'/><text x='22' y='52' font-size='9' font-weight='bold' fill='#c2410c'>確認ポイント</text><text x='214' y='52' font-size='9' font-weight='bold' fill='#1e3a8a'>切替後の挙動</text><line x1='16' y1='60' x2='584' y2='60' stroke='#fed7aa'/><text x='22' y='82' font-size='9' fill='#0f172a'>effort</text><text x='214' y='82' font-size='8.4' fill='#334155'>既定 medium 開始（保存済み 5.5 の設定は非継承）</text><line x1='16' y1='94' x2='584' y2='94' stroke='#fed7aa'/><text x='22' y='116' font-size='9' fill='#0f172a'>既定 Opus(5.6)</text><text x='214' y='116' font-size='8.4' fill='#334155'>『データ保持』必須（ZDR 確認組織は除く）</text><line x1='16' y1='128' x2='584' y2='128' stroke='#fed7aa'/><text x='22' y='150' font-size='9' fill='#0f172a'>5.5 を使い続ける</text><text x='214' y='150' font-size='8.4' fill='#334155'>環境変数 ANTHROPIC_DEFAULT_OPUS_MODEL で固定</text><line x1='16' y1='162' x2='584' y2='162' stroke='#fed7aa'/><text x='22' y='184' font-size='9' fill='#0f172a'>Enterprise</text><text x='214' y='184' font-size='8.4' fill='#334155'>管理者が有効化するまで既定 Opus 5.5 のまま</text></svg><figcaption>図1：5.6 既定化で「勝手に上がった」後に確認する4点。</figcaption></figure>\n<h4>品質は上がったが「品質ゲートは外すな」</h4>\n<p>SonarSource の評価（4,444 の Java タスク・高 effort）では、合格率が Opus 5.6 で 89.34%（5.5 比 +1.66pt）、Sonnet 5.6 で 88.42%（+2.21pt）。コード品質も Opus の総合 issue 密度 −20%・バグ密度 −30%、Sonnet は総合 −29%・ブロッカー級スメル −63% と大きく改善した。ただし副作用もある——Sonnet は major バグが +35%、Opus はブロッカー級スメルが微増。そして<strong>セキュリティ改善は小さく</strong>（脆弱性密度 Opus −8%/Sonnet −4%）、生成コード量が増えた分で<strong>脆弱性の推定実数はほぼ横ばい</strong>。結論は明快で「どのモデルが書いても、新規コードには品質ゲートを通せ」。</p>\n<h4>自分が試すなら</h4>\n<p>年末の利用枠2倍キャンペーン（〜2027/1/4）を使い、まず <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> で 5.5 と 5.6 を切り替えて手元のコードで差を測る。並行サブエージェント上限が 20→64 に上がった（v2.1.349・4GB 以下は 32、<code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code> で調整）ので、大きめの fan-out タスクで体感を見る。<code>/code-review</code> は最大 effort 未満だと軽微な指摘(nit)を隠すようになった（<code>--include-nits</code> で表示）点も合わせて押さえたい。MCP サーバー発スキルは GA（v2.1.353）。</p>\n<h4>落とし穴とひとこと</h4>\n<p>ZDR でない組織で既定 Opus を使うとプロンプト/出力が安全分類器用に保持される点は、業務コードでは見落としやすい。GitHub Copilot も 12/21 に 5.6 を GA したが同じ理由で ZDR 以外は既定オフ。年末は「モデルが勝手に上がった → effort とデータ保持を要確認」とだけ覚えておけば事故らない。</p>",
+      "sources": [
+        {
+          "title": "Claude Code 公式 CHANGELOG",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "SonarSource『Claude Opus 5.6 and Sonnet 5.6 Evaluation』",
+          "url": "https://www.sonarsource.com/blog/claude-opus-5-6-and-sonnet-5-6-evaluation/"
+        },
+        {
+          "title": "aiparabellum『What’s New in Claude Code (Dec 14-20)』",
+          "url": "https://aiparabellum.com/whats-new-in-claude-code-dec-14-20/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27-nextjs",
+      "date": "2026-12-27",
+      "topic": "Next.js",
+      "title": "Next.js 16 で App Router を PWA にする — manifest.ts × Serwist（next-pwa 後継）の webpack/Turbopack 2経路 × オフライン",
+      "lede": "next-pwa が実質メンテ停止し、後継 Serwist が標準に。Next.js 16 の Turbopack 既定化で PWA の作り方は「@serwist/next(webpack・next build --webpack 必須)」と「@serwist/turbopack(要求時に esbuild コンパイル)」の2経路へ。manifest.ts で型安全なマニフェスト、SW は RSC 外の独立スコープ、/~offline フォールバック、iOS 16.4+ でプッシュ可。軽量解に実験的 useOffline。",
+      "articleHtml": "<p>「ホーム画面にインストールでき・オフラインでも開き・プッシュ通知も送れる」PWA を App Router で正しく組む——その作り方が 2026 年末に大きく動いた。定番だった <code>next-pwa</code> が実質メンテ停止し、同系譜の <strong>Serwist</strong>（Workbox 思想のモジュラーな SW ツールキット）が事実上の後継に。Next.js 公式ガイドも「フルな SW／オフラインキャッシュには Serwist」と名指しする。加えて iOS 16.4+ がインストール済み PWA でプッシュに対応し、PWA はネイティブの現実的な代替になった。</p>\n<h4>何が新しいか — Next.js 16 で「2つの統合経路」に分かれた</h4>\n<p>Next.js 16 が Turbopack を既定バンドラ化したことで、「webpack プラグインで SW をビルド時生成」という従来の作り方が素直に動かなくなった。Serwist はこれに2経路で応える。本体 <code>app/sw.ts</code> の書き方はどちらもほぼ同じで、違いは「SW をどうビルド・配信するか」だ。</p>\n<figure class='fig'><svg viewBox='0 0 600 176' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='176' fill='#eef5ff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>Serwist 統合の2経路（Next.js 16）</text><line x1='16' y1='36' x2='584' y2='36' stroke='#93c5fd'/><text x='20' y='52' font-size='9' font-weight='bold' fill='#1d4ed8'>観点</text><text x='150' y='52' font-size='9' font-weight='bold' fill='#991b1b'>@serwist/next（webpack）</text><text x='392' y='52' font-size='9' font-weight='bold' fill='#166534'>@serwist/turbopack</text><line x1='16' y1='60' x2='584' y2='60' stroke='#dbeafe'/><text x='20' y='82' font-size='8.6' fill='#0f172a'>SW 生成</text><text x='150' y='82' font-size='8' fill='#334155'>ビルド時にプラグインで</text><text x='150' y='93' font-size='8' fill='#334155'>public/sw.js を出力</text><text x='392' y='82' font-size='8' fill='#334155'>要求時に動的ルートが</text><text x='392' y='93' font-size='8' fill='#334155'>esbuild でコンパイル配信</text><line x1='16' y1='106' x2='584' y2='106' stroke='#dbeafe'/><text x='20' y='128' font-size='8.6' fill='#0f172a'>Next 16 注意</text><text x='150' y='128' font-size='8' fill='#334155'>next build --webpack が必須</text><text x='392' y='128' font-size='8' fill='#334155'>既定の Turbopack のまま可</text><line x1='16' y1='140' x2='584' y2='140' stroke='#dbeafe'/><text x='20' y='162' font-size='8.6' fill='#0f172a'>向き</text><text x='150' y='162' font-size='8' fill='#334155'>既存プロジェクトの踏襲</text><text x='392' y='162' font-size='8' fill='#334155'>新規プロジェクトが素直</text></svg><figcaption>図1：SW をどうビルド・配信するか。新規 Next.js 16 なら Turbopack 経路が素直。</figcaption></figure>\n<h4>3つの部品 — マニフェスト・SW・インストール導線</h4>\n<p>マニフェストは App Router のファイル規約 <code>app/manifest.ts</code> で型安全に返すだけ（<code>&lt;link rel=\"manifest\"&gt;</code> は Next が自動注入）。192×192 と 512×512 は必須級で、Android のアダプティブ・アイコン用に <code>purpose:'maskable'</code> を1枚足すのが定石。</p>\n<pre><code>// app/manifest.ts\nimport type { MetadataRoute } from 'next'\nexport default function manifest(): MetadataRoute.Manifest {\n  return {\n    name: 'Next.js PWA', short_name: 'NextPWA',\n    start_url: '/', display: 'standalone',\n    background_color: '#ffffff', theme_color: '#000000',\n    icons: [\n      { src: '/icon-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },\n      { src: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },\n    ],\n  }\n}</code></pre>\n<p>SW 本体（<code>app/sw.ts</code>）は React/RSC の外の独立スコープで走る静的 JS で、<code>'use client'</code> は無関係。中身は Workbox 由来の3層——プリキャッシュ・ランタイムキャッシュ（JS/CSS は StaleWhileRevalidate、HTML/データは NetworkFirst、画像/フォントは CacheFirst）・<code>/~offline</code> フォールバック。登録と install/push の UI だけが <code>window</code>/<code>navigator</code> 依存の Client 島になる。インストール導線の <code>beforeinstallprompt</code> は Chromium 系のみで、iOS は「共有 → ホーム画面に追加」を手動案内するしかない。</p>\n<h4>自分が試すなら・落とし穴</h4>\n<p>開発時は <code>disable: process.env.NODE_ENV==='development'</code> で SW を無効化しないと HMR が地獄になる。検証は本番ビルド＋HTTPS（<code>next dev --experimental-https</code>、webpack 経路なら <code>--webpack</code> 併用）。RSC ペイロードを素朴に NetworkFirst でキャッシュしないこと（動的データが古く固定される）。デプロイ後の「新 HTML＋旧チャンク」食い違いは revision/ビルド ID でプリキャッシュをバージョニングして回避。SW を書かず接続状態 UI＋失敗ナビの自動リトライだけ欲しいなら Next.js 16 実験的 <code>useOffline</code> という軽量解もある。プッシュ購読は必ず DB 永続化（インメモリは再起動で消える）。</p>",
+      "sources": [
+        {
+          "title": "Next.js 公式『How to build a PWA with Next.js』",
+          "url": "https://nextjs.org/docs/app/guides/progressive-web-apps"
+        },
+        {
+          "title": "Serwist 公式ドキュメント（Turbopack: @serwist/turbopack）",
+          "url": "https://serwist.pages.dev/docs/next/turbo"
+        },
+        {
+          "title": "LogRocket『Build a Next.js 16 PWA with true offline support』",
+          "url": "https://blog.logrocket.com/nextjs-16-pwa-offline-support/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27-flutter",
+      "date": "2026-12-27",
+      "topic": "Flutter",
+      "title": "Flutter 据え置き期間の実装テク — Hero（画面間 shared element）を軸に、InheritedModel の部分再構築と DevTools CPU Profiler",
+      "lede": "stable 3.50.4／Dart 3.14.4 で据え置き中（年次カデンス上は想定内、次 stable は Q1 の +3 cut）。手が空く時間に効く実装テクとして、route 間で同じ tag の要素を overlay で飛ばす Hero（createRectTween/flightShuttleBuilder）、aspect 単位で購読者だけ再構築する InheritedModel、profile build で Self time を見る CPU Profiler を一気に整理。",
+      "articleHtml": "<p>Flutter はリリースが据え置き中——stable <strong>3.50.4</strong>/Dart 3.14.4（12/21 以降）、beta 3.52.0-0.2.pre/Dart 3.15.0（12/19 以降）で、年末に動きがないのは 2026 の年次カデンス（最低4 stable＋約12 beta の四半期リズム）に照らして想定内だ。stable は 3.41→3.44→3.47→3.50 と<strong>マイナーが +3 ずつ</strong>進んでおり、次の stable 昇格は Q1（2027年2月頃）の cut、載る Dart は 3.15 系が本命。手を動かす時間は実装テクに回すのが得——今日は画面間アニメの<strong>Hero</strong>を軸に、部分再構築と計測の小ネタも添える。</p>\n<h4>Hero — 画面をまたいで「同じ要素」を飛ばす</h4>\n<p>implicit な <code>Animated*</code> や <code>AnimatedSwitcher</code> が<strong>同一画面内</strong>のアニメなのに対し、Hero は <strong>route 間（push/pop）</strong>で同じ要素を飛ばす別系統。両 route に<strong>同じ <code>tag</code></strong>の <code>Hero</code> を置くと、遷移時に Navigator が flying widget を overlay に載せて補間し、元の2つの hero は flight 中は非表示になる。発火条件は「新ページ animation の最初のフレームに Hero が存在すること」。1 route に同一 tag は1つまで（複数あると実行時エラー）。</p>\n<pre><code>// source と dest の両方に同じ tag を置くだけ\nHero(tag: 'photo-42', child: Image.network(url))\n// dest を MaterialPageRoute で包み Navigator.push すれば発火する</code></pre>\n<figure class='fig'><svg viewBox='0 0 600 212' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='212' fill='#ecfeff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#0e7490'>Hero — 同じ tag の要素が route 間を飛ぶ</text><rect x='48' y='50' width='150' height='140' rx='10' fill='#ffffff' stroke='#67e8f9'/><text x='123' y='44' text-anchor='middle' font-size='9' fill='#155e75'>source route（一覧）</text><rect x='80' y='152' width='86' height='26' rx='5' fill='#06b6d4'/><text x='123' y='169' text-anchor='middle' font-size='7.6' fill='#ffffff'>Hero tag:'photo-42'</text><rect x='402' y='50' width='150' height='140' rx='10' fill='#ffffff' stroke='#67e8f9'/><text x='477' y='44' text-anchor='middle' font-size='9' fill='#155e75'>dest route（詳細）</text><rect x='418' y='64' width='118' height='74' rx='6' fill='#06b6d4'/><text x='477' y='105' text-anchor='middle' font-size='7.6' fill='#ffffff'>Hero tag:'photo-42'</text><path d='M168 152 Q 300 72 416 102' fill='none' stroke='#0891b2' stroke-width='2' stroke-dasharray='5 4'/><polygon points='416,102 405,98 408,109' fill='#0891b2'/><text x='292' y='148' text-anchor='middle' font-size='8.6' fill='#0e7490'>overlay の flying widget を push/pop で補間</text><text x='300' y='202' text-anchor='middle' font-size='7.8' fill='#64748b'>経路は createRectTween（既定 MaterialRectArcTween）／中心補間は MaterialRectCenterArcTween</text></svg><figcaption>図1：両 route に同一 tag の Hero を置くと Navigator が overlay で補間し、flight 中は元の2つが隠れる。</figcaption></figure>\n<p>飛ぶ矩形の経路は <code>createRectTween</code> で制御する。既定は <code>MaterialRectArcTween</code>（対角を arc で動かす）で、円→矩形に morph させる radial hero では <code>MaterialRectCenterArcTween</code> に差し替えて中心点を補間しアスペクト比を保つ。flight 中の見た目は <code>flightShuttleBuilder</code> で上書き、iOS の戻るスワイプ等でもアニメさせたいなら <code>transitionOnUserGestures: true</code>。注意は、両 tree がほぼ同一でないと <code>Theme</code>/<code>MediaQuery</code> 依存で開始・終了にジャンプが出ること、回転は破綻する（Stack が軸整列必須）こと。</p>\n<h4>部分再構築と犯人探し — InheritedModel と CPU Profiler</h4>\n<p>無駄なリビルドを絞るなら <code>InheritedModel&lt;T&gt;</code>。素の <code>InheritedWidget</code> は全 dependent を一律再構築するが、InheritedModel は dependent ごとに「どの aspect を見るか」を <code>Set&lt;T&gt;</code> で宣言させ、<strong>変わった aspect の購読者だけ</strong>再構築する。<code>MediaQuery.sizeOf</code>/<code>paddingOf</code> が内部でこれを使っており、画面回転で size だけ変わっても padding 購読者は再構築されない。Provider/Riverpod の <code>select</code>・Bloc の <code>BlocSelector</code> は、この「部分購読」を上物で提供する直交した仕組みだ。</p>\n<p>重さの犯人探しは DevTools の <strong>CPU Profiler</strong>。<strong>profile build 必須</strong>（debug は hot-reload オーバーヘッドで非代表）で、UI スレッドの Dart を sample し Call tree／Bottom up／Method table／Flame chart で集約する。見るべきは <strong>Self time</strong>（その関数自身が重い＝最適化の第一候補）と Total time（配下を含む経路）。<code>dart:developer</code> の <code>Timeline.timeSync('label', ...)</code> で自前区間に名札を付ければ、内部フレームと並べて「どの自作処理が重いか」を読める。</p>\n<h4>ひとこと</h4>\n<p>通常運用の pin は <code>3.50.4</code>、安定最優先なら <code>3.47.9</code>、先取りは beta <code>3.52.0-0.2.pre</code>。据え置き期間はこうした「画面遷移の質を上げる Hero」「無駄リビルドを削る InheritedModel」「犯人を測る CPU Profiler」を手になじませる好機だ。</p>",
+      "sources": [
+        {
+          "title": "Hero animations（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/ui/animations/hero-animations"
+        },
+        {
+          "title": "InheritedModel class（api.flutter.dev）",
+          "url": "https://api.flutter.dev/flutter/widgets/InheritedModel-class.html"
+        },
+        {
+          "title": "Use the CPU profiler（docs.flutter.dev）",
+          "url": "https://docs.flutter.dev/tools/devtools/cpu-profiler"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27-github-trending",
+      "date": "2026-12-27",
+      "topic": "GitHub Trending",
+      "title": "12/27の話題リポジトリ — コードで書く映像スタジオ・VMなしでAndroidにWindows・生データを返すウェアラブル",
+      "lede": "12/27 に急上昇した新顔3本（bloodshot／PocketNT／loop0）は C・C++・Dart と言語こそバラバラだが、別アプリ群・VM・クラウドの囲い込みという「重い中間層」を外して素のまま手元で回す低レイヤー志向で通底する。各リポを「解決したい課題」と「提供する機能」で読む。",
+      "articleHtml": "<p>12/27（日）に GitHub で勢い（増加率）が目立った新顔3本は、言語こそ C・C++・Dart とバラバラだが、<strong>「重い中間層（別アプリ群・VM・クラウドの囲い込み）を外し、素のまま手元で回す」</strong>という低レイヤー志向で通底する。各リポを「解決したい課題」と「提供する機能」で読む。※スター／増加は GitHub Search API 実測の概算（新規公開ゆえ平均★/日で代替）で、規模・ライセンス・数値の自己申告分は要検証。</p>\n<figure class='fig'><svg viewBox='0 0 600 214' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='214' fill='#f0fdf4' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'/><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='214' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='410' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'/><text x='20' y='84' font-size='8.4' fill='#0f172a'>anomalyco/bloodshot</text><text x='20' y='96' font-size='7.6' fill='#64748b'>C ⭐約2.8k</text><text x='214' y='84' font-size='8' fill='#334155'>映像制作が複数アプリ横断で</text><text x='214' y='95' font-size='8' fill='#334155'>再現性も担保しにくい</text><text x='410' y='84' font-size='8' fill='#334155'>1コードベースに統合し</text><text x='410' y='95' font-size='8' fill='#334155'>決定論的に「コードで映像」</text><line x1='16' y1='112' x2='584' y2='112' stroke='#dcfce7'/><text x='20' y='134' font-size='8.4' fill='#0f172a'>everettjf/PocketNT</text><text x='20' y='146' font-size='7.6' fill='#64748b'>C++ ⭐約540</text><text x='214' y='134' font-size='8' fill='#334155'>Android の Windows 実行は</text><text x='214' y='145' font-size='8' fill='#334155'>VM／命令変換で重い</text><text x='410' y='134' font-size='8' fill='#334155'>VM／変換なしで直接動かす</text><text x='410' y='145' font-size='8' fill='#334155'>ユーザーモード NT カーネル</text><line x1='16' y1='162' x2='584' y2='162' stroke='#dcfce7'/><text x='20' y='184' font-size='8.4' fill='#0f172a'>Het-Bhavsar/loop0</text><text x='20' y='196' font-size='7.6' fill='#64748b'>Dart ⭐約360</text><text x='214' y='184' font-size='8' fill='#334155'>有料バンドが生データを</text><text x='214' y='195' font-size='8' fill='#334155'>囲い込みスコアだけ返す</text><text x='410' y='184' font-size='8' fill='#334155'>脈波/ECG/温の生データを</text><text x='410' y='195' font-size='8' fill='#334155'>本人に渡すオープン腕時計</text></svg><figcaption>図1：3本の「課題→機能」。いずれも重い中間層を外して手元で回す低レイヤー志向。</figcaption></figure>\n<h4>anomalyco/bloodshot（C・⭐約2.8k）</h4>\n<p><strong>解決したい課題：</strong>映像制作は 3D モデリング・パストレーシング・シミュレーション・2D モーション・編集・音声ミックスで別々のアプリを行き来する必要があり、どのマシンで回したかで結果もぶれやすい。<strong>提供する機能：</strong>それらを1コードベースに統合して<strong>「映像をコードで書く」</strong>フィルムスタジオ。急伸中の新システム言語 Blood 製で、各作品は約5MB の単一ネイティブバイナリにコンパイルされ、<strong>各フレームが独立・決定論的</strong>（同じ入力なら同じピクセルと音＝プレビュー・検証・分散レンダが容易）。MetalRT に加えヘッドレス Linux CPU/WGSL でも動く。12/25 公開から約1日で★約2.8k と本日最速級で、Blood 作者公式アプリという点も注目を集めた（MIT・v0.1.0 最初期・1.0 まで後方互換なし）。</p>\n<h4>everettjf/PocketNT（C++・⭐約540）</h4>\n<p><strong>解決したい課題：</strong>Android で Windows アプリを動かすには通常 VM やエミュレーション／命令変換が要り、重く遅い。<strong>提供する機能：</strong><strong>VM も命令変換も JIT も使わず</strong>、未改変の Windows(ARM64) プログラムと Microsoft 純正 DLL を通常の Android プロセスに読み込み、端末の CPU で直接動かす<strong>ユーザーモード NT カーネル</strong>。プログラムが出すシステムコールに応える発想だ。Pixel 10 Pro＋Windows 11 Pro 26H2 で検証済みで、Explorer／PowerShell の動作デモもある。著名開発者 everettjf 製で約1日★約540（GPL-3.0・v0.1.0 最初期・多くのプログラムはまだ起動しない）。</p>\n<h4>Het-Bhavsar/loop0（Dart・⭐約360）</h4>\n<p><strong>解決したい課題：</strong>WHOOP 等の有料バンドは生体データを囲い込み、加工済みの「スコア」だけを返す。<strong>提供する機能：</strong>画面を持たず、脈波(PPG)・ECG・モーション・皮膚温の<strong>生データを本人に渡す</strong>ことに振り切ったオープンな腕用ウェアラブル。基板・ケース・ファームウェア・スマホアプリ・データ形式まで一式を公開し、約23日分をバンド内に保持して Bluetooth で文書化された形式のまま取得できる（アカウント・クラウド・会費なし）。ハードウェア＋Dart という珍しい組み合わせ（CERN-OHL-S・研究用途で医療機器ではない）。</p>\n<h4>ひとこと — 試すならどれか</h4>\n<p>思想として一番刺さるのは loop0（自分のデータを自分で持つ）だが、ソフトだけで今すぐ触れるのは bloodshot——「映像をコードで、決定論的に」はエージェント駆動のレンダや CI でのビジュアル検証とも相性が良い。PocketNT は実用よりも「VM なしで Windows を走らせる」実証としての低レイヤーの学びが大きい。いずれも v0.1.0 級の最初期なので、動く範囲を確かめる実験台として覗くのが吉。</p>",
+      "sources": [
+        {
+          "title": "anomalyco/bloodshot",
+          "url": "https://github.com/anomalyco/bloodshot"
+        },
+        {
+          "title": "everettjf/PocketNT",
+          "url": "https://github.com/everettjf/PocketNT"
+        },
+        {
+          "title": "Het-Bhavsar/loop0",
+          "url": "https://github.com/Het-Bhavsar/loop0"
+        }
+      ]
+    },
     {
       "id": "2026-12-26-claude-code",
       "date": "2026-12-26",
