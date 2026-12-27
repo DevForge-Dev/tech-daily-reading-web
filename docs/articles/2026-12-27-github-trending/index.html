@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/27の話題リポジトリ — コードで書く映像スタジオ・VMなしでAndroidにWindows・生データを返すウェアラブル — デイリー技術深掘り 読み物</title><meta name="description" content="12/27 に急上昇した新顔3本（bloodshot／PocketNT／loop0）は C・C++・Dart と言語こそバラバラだが、別アプリ群・VM・クラウドの囲い込みという「重い中間層」を外して素のまま手元で回す低レイヤー志向で通底する。各リポを「解決したい課題」と「提供する機能」で読む。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-27-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/27の話題リポジトリ — コードで書く映像スタジオ・VMなしでAndroidにWindows・生データを返すウェアラブル — デイリー技術深掘り 読み物"><meta property="og:description" content="12/27 に急上昇した新顔3本（bloodshot／PocketNT／loop0）は C・C++・Dart と言語こそバラバラだが、別アプリ群・VM・クラウドの囲い込みという「重い中間層」を外して素のまま手元で回す低レイヤー志向で通底する。各リポを「解決したい課題」と「提供する機能」で読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-27-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/27の話題リポジトリ — コードで書く映像スタジオ・VMなしでAndroidにWindows・生データを返すウェアラブル</h1> <p class="lede">12/27 に急上昇した新顔3本（bloodshot／PocketNT／loop0）は C・C++・Dart と言語こそバラバラだが、別アプリ群・VM・クラウドの囲い込みという「重い中間層」を外して素のまま手元で回す低レイヤー志向で通底する。各リポを「解決したい課題」と「提供する機能」で読む。</p> <div class="meta"> <span>📅 2026年12月27日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>12/27（日）に GitHub で勢い（増加率）が目立った新顔3本は、言語こそ C・C++・Dart とバラバラだが、<strong>「重い中間層（別アプリ群・VM・クラウドの囲い込み）を外し、素のまま手元で回す」</strong>という低レイヤー志向で通底する。各リポを「解決したい課題」と「提供する機能」で読む。※スター／増加は GitHub Search API 実測の概算（新規公開ゆえ平均★/日で代替）で、規模・ライセンス・数値の自己申告分は要検証。</p>
+<figure class='fig'><svg viewBox='0 0 600 214' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='214' fill='#f0fdf4' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'></line><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='214' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='410' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'></line><text x='20' y='84' font-size='8.4' fill='#0f172a'>anomalyco/bloodshot</text><text x='20' y='96' font-size='7.6' fill='#64748b'>C ⭐約2.8k</text><text x='214' y='84' font-size='8' fill='#334155'>映像制作が複数アプリ横断で</text><text x='214' y='95' font-size='8' fill='#334155'>再現性も担保しにくい</text><text x='410' y='84' font-size='8' fill='#334155'>1コードベースに統合し</text><text x='410' y='95' font-size='8' fill='#334155'>決定論的に「コードで映像」</text><line x1='16' y1='112' x2='584' y2='112' stroke='#dcfce7'></line><text x='20' y='134' font-size='8.4' fill='#0f172a'>everettjf/PocketNT</text><text x='20' y='146' font-size='7.6' fill='#64748b'>C++ ⭐約540</text><text x='214' y='134' font-size='8' fill='#334155'>Android の Windows 実行は</text><text x='214' y='145' font-size='8' fill='#334155'>VM／命令変換で重い</text><text x='410' y='134' font-size='8' fill='#334155'>VM／変換なしで直接動かす</text><text x='410' y='145' font-size='8' fill='#334155'>ユーザーモード NT カーネル</text><line x1='16' y1='162' x2='584' y2='162' stroke='#dcfce7'></line><text x='20' y='184' font-size='8.4' fill='#0f172a'>Het-Bhavsar/loop0</text><text x='20' y='196' font-size='7.6' fill='#64748b'>Dart ⭐約360</text><text x='214' y='184' font-size='8' fill='#334155'>有料バンドが生データを</text><text x='214' y='195' font-size='8' fill='#334155'>囲い込みスコアだけ返す</text><text x='410' y='184' font-size='8' fill='#334155'>脈波/ECG/温の生データを</text><text x='410' y='195' font-size='8' fill='#334155'>本人に渡すオープン腕時計</text></svg><figcaption>図1：3本の「課題→機能」。いずれも重い中間層を外して手元で回す低レイヤー志向。</figcaption></figure>
+<h4 id="sec-1">anomalyco/bloodshot（C・⭐約2.8k）</h4>
+<p><strong>解決したい課題：</strong>映像制作は 3D モデリング・パストレーシング・シミュレーション・2D モーション・編集・音声ミックスで別々のアプリを行き来する必要があり、どのマシンで回したかで結果もぶれやすい。<strong>提供する機能：</strong>それらを1コードベースに統合して<strong>「映像をコードで書く」</strong>フィルムスタジオ。急伸中の新システム言語 Blood 製で、各作品は約5MB の単一ネイティブバイナリにコンパイルされ、<strong>各フレームが独立・決定論的</strong>（同じ入力なら同じピクセルと音＝プレビュー・検証・分散レンダが容易）。MetalRT に加えヘッドレス Linux CPU/WGSL でも動く。12/25 公開から約1日で★約2.8k と本日最速級で、Blood 作者公式アプリという点も注目を集めた（MIT・v0.1.0 最初期・1.0 まで後方互換なし）。</p>
+<h4 id="sec-2">everettjf/PocketNT（C++・⭐約540）</h4>
+<p><strong>解決したい課題：</strong>Android で Windows アプリを動かすには通常 VM やエミュレーション／命令変換が要り、重く遅い。<strong>提供する機能：</strong><strong>VM も命令変換も JIT も使わず</strong>、未改変の Windows(ARM64) プログラムと Microsoft 純正 DLL を通常の Android プロセスに読み込み、端末の CPU で直接動かす<strong>ユーザーモード NT カーネル</strong>。プログラムが出すシステムコールに応える発想だ。Pixel 10 Pro＋Windows 11 Pro 26H2 で検証済みで、Explorer／PowerShell の動作デモもある。著名開発者 everettjf 製で約1日★約540（GPL-3.0・v0.1.0 最初期・多くのプログラムはまだ起動しない）。</p>
+<h4 id="sec-3">Het-Bhavsar/loop0（Dart・⭐約360）</h4>
+<p><strong>解決したい課題：</strong>WHOOP 等の有料バンドは生体データを囲い込み、加工済みの「スコア」だけを返す。<strong>提供する機能：</strong>画面を持たず、脈波(PPG)・ECG・モーション・皮膚温の<strong>生データを本人に渡す</strong>ことに振り切ったオープンな腕用ウェアラブル。基板・ケース・ファームウェア・スマホアプリ・データ形式まで一式を公開し、約23日分をバンド内に保持して Bluetooth で文書化された形式のまま取得できる（アカウント・クラウド・会費なし）。ハードウェア＋Dart という珍しい組み合わせ（CERN-OHL-S・研究用途で医療機器ではない）。</p>
+<h4 id="sec-4">ひとこと — 試すならどれか</h4>
+<p>思想として一番刺さるのは loop0（自分のデータを自分で持つ）だが、ソフトだけで今すぐ触れるのは bloodshot——「映像をコードで、決定論的に」はエージェント駆動のレンダや CI でのビジュアル検証とも相性が良い。PocketNT は実用よりも「VM なしで Windows を走らせる」実証としての低レイヤーの学びが大きい。いずれも v0.1.0 級の最初期なので、動く範囲を確かめる実験台として覗くのが吉。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/anomalyco/bloodshot" target="_blank" rel="noopener noreferrer"> anomalyco/bloodshot </a> </li><li> <a href="https://github.com/everettjf/PocketNT" target="_blank" rel="noopener noreferrer"> everettjf/PocketNT </a> </li><li> <a href="https://github.com/Het-Bhavsar/loop0" target="_blank" rel="noopener noreferrer"> Het-Bhavsar/loop0 </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> anomalyco/bloodshot（C・⭐約2.8k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> everettjf/PocketNT（C++・⭐約540） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> Het-Bhavsar/loop0（Dart・⭐約360） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとこと — 試すならどれか </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-27</div> <div>⏱ 読了 約3分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

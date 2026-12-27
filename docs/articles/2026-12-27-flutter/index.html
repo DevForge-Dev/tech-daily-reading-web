@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Flutter 据え置き期間の実装テク — Hero（画面間 shared element）を軸に、InheritedModel の部分再構築と DevTools CPU Profiler — デイリー技術深掘り 読み物</title><meta name="description" content="stable 3.50.4／Dart 3.14.4 で据え置き中（年次カデンス上は想定内、次 stable は Q1 の +3 cut）。手が空く時間に効く実装テクとして、route 間で同じ tag の要素を overlay で飛ばす Hero（createRectTween/flightShuttleBuilder）、aspect 単位で購読者だけ再構築する InheritedModel、profile build で Self time を見る CPU Profiler を一気に整理。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-27-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Flutter 据え置き期間の実装テク — Hero（画面間 shared element）を軸に、InheritedModel の部分再構築と DevTools CPU Profiler — デイリー技術深掘り 読み物"><meta property="og:description" content="stable 3.50.4／Dart 3.14.4 で据え置き中（年次カデンス上は想定内、次 stable は Q1 の +3 cut）。手が空く時間に効く実装テクとして、route 間で同じ tag の要素を overlay で飛ばす Hero（createRectTween/flightShuttleBuilder）、aspect 単位で購読者だけ再構築する InheritedModel、profile build で Self time を見る CPU Profiler を一気に整理。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-27-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>Flutter 据え置き期間の実装テク — Hero（画面間 shared element）を軸に、InheritedModel の部分再構築と DevTools CPU Profiler</h1> <p class="lede">stable 3.50.4／Dart 3.14.4 で据え置き中（年次カデンス上は想定内、次 stable は Q1 の +3 cut）。手が空く時間に効く実装テクとして、route 間で同じ tag の要素を overlay で飛ばす Hero（createRectTween/flightShuttleBuilder）、aspect 単位で購読者だけ再構築する InheritedModel、profile build で Self time を見る CPU Profiler を一気に整理。</p> <div class="meta"> <span>📅 2026年12月27日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>Flutter はリリースが据え置き中——stable <strong>3.50.4</strong>/Dart 3.14.4（12/21 以降）、beta 3.52.0-0.2.pre/Dart 3.15.0（12/19 以降）で、年末に動きがないのは 2026 の年次カデンス（最低4 stable＋約12 beta の四半期リズム）に照らして想定内だ。stable は 3.41→3.44→3.47→3.50 と<strong>マイナーが +3 ずつ</strong>進んでおり、次の stable 昇格は Q1（2027年2月頃）の cut、載る Dart は 3.15 系が本命。手を動かす時間は実装テクに回すのが得——今日は画面間アニメの<strong>Hero</strong>を軸に、部分再構築と計測の小ネタも添える。</p>
+<h4 id="sec-1">Hero — 画面をまたいで「同じ要素」を飛ばす</h4>
+<p>implicit な <code>Animated*</code> や <code>AnimatedSwitcher</code> が<strong>同一画面内</strong>のアニメなのに対し、Hero は <strong>route 間（push/pop）</strong>で同じ要素を飛ばす別系統。両 route に<strong>同じ <code>tag</code></strong>の <code>Hero</code> を置くと、遷移時に Navigator が flying widget を overlay に載せて補間し、元の2つの hero は flight 中は非表示になる。発火条件は「新ページ animation の最初のフレームに Hero が存在すること」。1 route に同一 tag は1つまで（複数あると実行時エラー）。</p>
+<pre><code>// source と dest の両方に同じ tag を置くだけ
+Hero(tag: 'photo-42', child: Image.network(url))
+// dest を MaterialPageRoute で包み Navigator.push すれば発火する</code></pre>
+<figure class='fig'><svg viewBox='0 0 600 212' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='212' fill='#ecfeff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#0e7490'>Hero — 同じ tag の要素が route 間を飛ぶ</text><rect x='48' y='50' width='150' height='140' rx='10' fill='#ffffff' stroke='#67e8f9'></rect><text x='123' y='44' text-anchor='middle' font-size='9' fill='#155e75'>source route（一覧）</text><rect x='80' y='152' width='86' height='26' rx='5' fill='#06b6d4'></rect><text x='123' y='169' text-anchor='middle' font-size='7.6' fill='#ffffff'>Hero tag:'photo-42'</text><rect x='402' y='50' width='150' height='140' rx='10' fill='#ffffff' stroke='#67e8f9'></rect><text x='477' y='44' text-anchor='middle' font-size='9' fill='#155e75'>dest route（詳細）</text><rect x='418' y='64' width='118' height='74' rx='6' fill='#06b6d4'></rect><text x='477' y='105' text-anchor='middle' font-size='7.6' fill='#ffffff'>Hero tag:'photo-42'</text><path d='M168 152 Q 300 72 416 102' fill='none' stroke='#0891b2' stroke-width='2' stroke-dasharray='5 4'></path><polygon points='416,102 405,98 408,109' fill='#0891b2'></polygon><text x='292' y='148' text-anchor='middle' font-size='8.6' fill='#0e7490'>overlay の flying widget を push/pop で補間</text><text x='300' y='202' text-anchor='middle' font-size='7.8' fill='#64748b'>経路は createRectTween（既定 MaterialRectArcTween）／中心補間は MaterialRectCenterArcTween</text></svg><figcaption>図1：両 route に同一 tag の Hero を置くと Navigator が overlay で補間し、flight 中は元の2つが隠れる。</figcaption></figure>
+<p>飛ぶ矩形の経路は <code>createRectTween</code> で制御する。既定は <code>MaterialRectArcTween</code>（対角を arc で動かす）で、円→矩形に morph させる radial hero では <code>MaterialRectCenterArcTween</code> に差し替えて中心点を補間しアスペクト比を保つ。flight 中の見た目は <code>flightShuttleBuilder</code> で上書き、iOS の戻るスワイプ等でもアニメさせたいなら <code>transitionOnUserGestures: true</code>。注意は、両 tree がほぼ同一でないと <code>Theme</code>/<code>MediaQuery</code> 依存で開始・終了にジャンプが出ること、回転は破綻する（Stack が軸整列必須）こと。</p>
+<h4 id="sec-2">部分再構築と犯人探し — InheritedModel と CPU Profiler</h4>
+<p>無駄なリビルドを絞るなら <code>InheritedModel&lt;T&gt;</code>。素の <code>InheritedWidget</code> は全 dependent を一律再構築するが、InheritedModel は dependent ごとに「どの aspect を見るか」を <code>Set&lt;T&gt;</code> で宣言させ、<strong>変わった aspect の購読者だけ</strong>再構築する。<code>MediaQuery.sizeOf</code>/<code>paddingOf</code> が内部でこれを使っており、画面回転で size だけ変わっても padding 購読者は再構築されない。Provider/Riverpod の <code>select</code>・Bloc の <code>BlocSelector</code> は、この「部分購読」を上物で提供する直交した仕組みだ。</p>
+<p>重さの犯人探しは DevTools の <strong>CPU Profiler</strong>。<strong>profile build 必須</strong>（debug は hot-reload オーバーヘッドで非代表）で、UI スレッドの Dart を sample し Call tree／Bottom up／Method table／Flame chart で集約する。見るべきは <strong>Self time</strong>（その関数自身が重い＝最適化の第一候補）と Total time（配下を含む経路）。<code>dart:developer</code> の <code>Timeline.timeSync('label', ...)</code> で自前区間に名札を付ければ、内部フレームと並べて「どの自作処理が重いか」を読める。</p>
+<h4 id="sec-3">ひとこと</h4>
+<p>通常運用の pin は <code>3.50.4</code>、安定最優先なら <code>3.47.9</code>、先取りは beta <code>3.52.0-0.2.pre</code>。据え置き期間はこうした「画面遷移の質を上げる Hero」「無駄リビルドを削る InheritedModel」「犯人を測る CPU Profiler」を手になじませる好機だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://docs.flutter.dev/ui/animations/hero-animations" target="_blank" rel="noopener noreferrer"> Hero animations（docs.flutter.dev） </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/InheritedModel-class.html" target="_blank" rel="noopener noreferrer"> InheritedModel class（api.flutter.dev） </a> </li><li> <a href="https://docs.flutter.dev/tools/devtools/cpu-profiler" target="_blank" rel="noopener noreferrer"> Use the CPU profiler（docs.flutter.dev） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> Hero — 画面をまたいで「同じ要素」を飛ばす </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 部分再構築と犯人探し — InheritedModel と CPU Profiler </a> </li><li> <a href="#sec-3" data-toc="sec-3"> ひとこと </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-27</div> <div>⏱ 読了 約4分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

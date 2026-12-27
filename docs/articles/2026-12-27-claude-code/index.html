@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/27 — 既定モデルが Opus/Sonnet 5.6 に切替（v2.1.354）。年末据え置き中こそ effort・データ保持・5.5固定を要確認 — デイリー技術深掘り 読み物</title><meta name="description" content="年末で CHANGELOG 最新は v2.1.358 のまま新規リリースなし。だが直近2週間で既定 Opus/Sonnet が 5.6 系に切り替わっており（v2.1.354）、effort は既定 medium 開始・既定 Opus は ZDR 以外データ保持必須・ANTHROPIC_DEFAULT_OPUS_MODEL で 5.5 固定可。SonarSource 評価では品質向上もセキュリティ改善は小さく「新規コードに品質ゲートを」。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-27-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/27 — 既定モデルが Opus/Sonnet 5.6 に切替（v2.1.354）。年末据え置き中こそ effort・データ保持・5.5固定を要確認 — デイリー技術深掘り 読み物"><meta property="og:description" content="年末で CHANGELOG 最新は v2.1.358 のまま新規リリースなし。だが直近2週間で既定 Opus/Sonnet が 5.6 系に切り替わっており（v2.1.354）、effort は既定 medium 開始・既定 Opus は ZDR 以外データ保持必須・ANTHROPIC_DEFAULT_OPUS_MODEL で 5.5 固定可。SonarSource 評価では品質向上もセキュリティ改善は小さく「新規コードに品質ゲートを」。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-27-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/27 — 既定モデルが Opus/Sonnet 5.6 に切替（v2.1.354）。年末据え置き中こそ effort・データ保持・5.5固定を要確認</h1> <p class="lede">年末で CHANGELOG 最新は v2.1.358 のまま新規リリースなし。だが直近2週間で既定 Opus/Sonnet が 5.6 系に切り替わっており（v2.1.354）、effort は既定 medium 開始・既定 Opus は ZDR 以外データ保持必須・ANTHROPIC_DEFAULT_OPUS_MODEL で 5.5 固定可。SonarSource 評価では品質向上もセキュリティ改善は小さく「新規コードに品質ゲートを」。</p> <div class="meta"> <span>📅 2026年12月27日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>年末で公式の更新は止まっている。JST 12/27 時点の CHANGELOG 最新は <strong>v2.1.358</strong>（米国 12/24・Windows 向け）のままで、12/25〜27 の新規リリースはない。だが「止まっている」のは表層だけで、直近2週間で入った変更の中に<strong>年末の検証で踏みやすい地雷</strong>が1つある——<strong>既定モデルの Opus/Sonnet 5.6 切替</strong>（v2.1.354）だ。</p>
+<h4 id="sec-1">何が変わったか — 既定が 5.6 系に、effort は medium 開始</h4>
+<p>v2.1.354（米国 12/21）で、大半のプラン/プロバイダの既定 Opus・Sonnet が <strong>5.6 系</strong>に切り替わった。アカウントに保存していた 5.5 の選択は 5.6 へ移るが、設定ファイルのモデル ID 自体は書き換わらない。注意点は3つ。(1) 新モデルは <strong>effort が既定 medium から</strong>始まり、保存済み 5.5 の effort 設定は引き継がれない。(2) 既定 Opus（5.6）は、ゼロデータ保持(ZDR)が確認された組織を除き<strong>『データ保持』が必須</strong>になる。(3) Enterprise は管理者が有効化するまで既定 Opus 5.5 のまま。5.5 を使い続けたいなら環境変数 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> で固定できる。</p>
+<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#fff7ed' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#9a3412'>既定モデル 5.6 切替（v2.1.354）で確認する4点</text><line x1='16' y1='36' x2='584' y2='36' stroke='#fdba74'></line><text x='22' y='52' font-size='9' font-weight='bold' fill='#c2410c'>確認ポイント</text><text x='214' y='52' font-size='9' font-weight='bold' fill='#1e3a8a'>切替後の挙動</text><line x1='16' y1='60' x2='584' y2='60' stroke='#fed7aa'></line><text x='22' y='82' font-size='9' fill='#0f172a'>effort</text><text x='214' y='82' font-size='8.4' fill='#334155'>既定 medium 開始（保存済み 5.5 の設定は非継承）</text><line x1='16' y1='94' x2='584' y2='94' stroke='#fed7aa'></line><text x='22' y='116' font-size='9' fill='#0f172a'>既定 Opus(5.6)</text><text x='214' y='116' font-size='8.4' fill='#334155'>『データ保持』必須（ZDR 確認組織は除く）</text><line x1='16' y1='128' x2='584' y2='128' stroke='#fed7aa'></line><text x='22' y='150' font-size='9' fill='#0f172a'>5.5 を使い続ける</text><text x='214' y='150' font-size='8.4' fill='#334155'>環境変数 ANTHROPIC_DEFAULT_OPUS_MODEL で固定</text><line x1='16' y1='162' x2='584' y2='162' stroke='#fed7aa'></line><text x='22' y='184' font-size='9' fill='#0f172a'>Enterprise</text><text x='214' y='184' font-size='8.4' fill='#334155'>管理者が有効化するまで既定 Opus 5.5 のまま</text></svg><figcaption>図1：5.6 既定化で「勝手に上がった」後に確認する4点。</figcaption></figure>
+<h4 id="sec-2">品質は上がったが「品質ゲートは外すな」</h4>
+<p>SonarSource の評価（4,444 の Java タスク・高 effort）では、合格率が Opus 5.6 で 89.34%（5.5 比 +1.66pt）、Sonnet 5.6 で 88.42%（+2.21pt）。コード品質も Opus の総合 issue 密度 −20%・バグ密度 −30%、Sonnet は総合 −29%・ブロッカー級スメル −63% と大きく改善した。ただし副作用もある——Sonnet は major バグが +35%、Opus はブロッカー級スメルが微増。そして<strong>セキュリティ改善は小さく</strong>（脆弱性密度 Opus −8%/Sonnet −4%）、生成コード量が増えた分で<strong>脆弱性の推定実数はほぼ横ばい</strong>。結論は明快で「どのモデルが書いても、新規コードには品質ゲートを通せ」。</p>
+<h4 id="sec-3">自分が試すなら</h4>
+<p>年末の利用枠2倍キャンペーン（〜2027/1/4）を使い、まず <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> で 5.5 と 5.6 を切り替えて手元のコードで差を測る。並行サブエージェント上限が 20→64 に上がった（v2.1.349・4GB 以下は 32、<code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code> で調整）ので、大きめの fan-out タスクで体感を見る。<code>/code-review</code> は最大 effort 未満だと軽微な指摘(nit)を隠すようになった（<code>--include-nits</code> で表示）点も合わせて押さえたい。MCP サーバー発スキルは GA（v2.1.353）。</p>
+<h4 id="sec-4">落とし穴とひとこと</h4>
+<p>ZDR でない組織で既定 Opus を使うとプロンプト/出力が安全分類器用に保持される点は、業務コードでは見落としやすい。GitHub Copilot も 12/21 に 5.6 を GA したが同じ理由で ZDR 以外は既定オフ。年末は「モデルが勝手に上がった → effort とデータ保持を要確認」とだけ覚えておけば事故らない。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code 公式 CHANGELOG </a> </li><li> <a href="https://www.sonarsource.com/blog/claude-opus-5-6-and-sonnet-5-6-evaluation/" target="_blank" rel="noopener noreferrer"> SonarSource『Claude Opus 5.6 and Sonnet 5.6 Evaluation』 </a> </li><li> <a href="https://aiparabellum.com/whats-new-in-claude-code-dec-14-20/" target="_blank" rel="noopener noreferrer"> aiparabellum『What’s New in Claude Code (Dec 14-20)』 </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が変わったか — 既定が 5.6 系に、effort は medium 開始 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 品質は上がったが「品質ゲートは外すな」 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 自分が試すなら </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 落とし穴とひとこと </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-27</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
