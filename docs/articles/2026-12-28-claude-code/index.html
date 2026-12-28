@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/28 — 公式は v2.1.358 据え置き（年末4日連続で更新停止）。見落としがちな v2.1.354 実用5機能と、Opus 5.6 実測（約12%高速・コード量45%減） — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/28（月）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜28 の新規リリースなし。年末は新機能より設定見直しの好機なので、モデル切替の陰で見落としがちな v2.1.354 の実用機能（コネクタへのローカルファイル送受信・Code Review のリポジトリ別月額上限・/goal の8000字拡張・広い表の横スクロール・sandbox.filesystem.ask）を棚卸し。あわせて Opus 5.6 の実測（同一タスクで約12%高速・コード量45%減、独自3テストでコスト約40%減）と移行の勘所、年末キャンペーン（枠実質2倍・〜1/4）を読む。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-28-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/28 — 公式は v2.1.358 据え置き（年末4日連続で更新停止）。見落としがちな v2.1.354 実用5機能と、Opus 5.6 実測（約12%高速・コード量45%減） — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/28（月）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜28 の新規リリースなし。年末は新機能より設定見直しの好機なので、モデル切替の陰で見落としがちな v2.1.354 の実用機能（コネクタへのローカルファイル送受信・Code Review のリポジトリ別月額上限・/goal の8000字拡張・広い表の横スクロール・sandbox.filesystem.ask）を棚卸し。あわせて Opus 5.6 の実測（同一タスクで約12%高速・コード量45%減、独自3テストでコスト約40%減）と移行の勘所、年末キャンペーン（枠実質2倍・〜1/4）を読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-28-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/28 — 公式は v2.1.358 据え置き（年末4日連続で更新停止）。見落としがちな v2.1.354 実用5機能と、Opus 5.6 実測（約12%高速・コード量45%減）</h1> <p class="lede">JST 12/28（月）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜28 の新規リリースなし。年末は新機能より設定見直しの好機なので、モデル切替の陰で見落としがちな v2.1.354 の実用機能（コネクタへのローカルファイル送受信・Code Review のリポジトリ別月額上限・/goal の8000字拡張・広い表の横スクロール・sandbox.filesystem.ask）を棚卸し。あわせて Opus 5.6 の実測（同一タスクで約12%高速・コード量45%減、独自3テストでコスト約40%減）と移行の勘所、年末キャンペーン（枠実質2倍・〜1/4）を読む。</p> <div class="meta"> <span>📅 2026年12月28日</span> <span>⏱ 約4分</span> <span>🔗 出典 6 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>JST 12/28（月）時点の公式 CHANGELOG 最新は <code>v2.1.358</code>（米国12/24・Windows 向け）のままで、<strong>12/25〜28 の新規リリースはなし</strong>（年末休暇で4日連続の更新停止）。直前の <code>v2.1.355</code>〜<code>357</code>（12/22-23）はバグ修正・信頼性改善のみ、<code>v2.1.358</code> も auto モードが Git Bash 上で出力先を書かない <code>rm</code>（<code>cd out &amp;&amp; rm -rf *</code> 等）も確認する安全策だった。実質の最新機能ウェーブは <strong>v2.1.354</strong>(12/21)＝Opus 5.6／Sonnet 5.6 の既定化（バグ修正99件同梱）なので、新機能が止まる年末は<strong>設定見直しの好機</strong>だ。</p>
+<h4 id="sec-1">見落としがちな v2.1.354 の実用5機能</h4>
+<p>モデル切替の話題に隠れて見落としやすいが、直近の大型版には地味に効く実務機能が入っている。(1) ターミナル／VS Code／デスクトップアプリで<strong>コネクタへローカルファイルを送受信</strong>でき（<code>-p</code> 除く／Team・Enterprise は管理者が File transfers を有効化／保存先 <code>~/.claude/projects/connector-downloads</code>）、(2) Code Review 管理設定に<strong>リポジトリ別の月額上限</strong>（既定値＋個別上限）が入り、忙しい1リポジトリが予算を食い潰すのを防げる。(3) <code>/goal</code> は入力上限が 4,000→<strong>8,000字</strong>に拡張され、目標達成で早めに停止するようになった。(4) 全画面で<strong>広い表やコードの横スクロール</strong>（<code>CLAUDE_CODE_HORIZONTAL_SCROLL=0</code> で従来の折返しに）、(5) サンドボックス化コマンドが開けないパスを都度許可する <code>sandbox.filesystem.ask</code> も追加された。</p>
+<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#faf5ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>v2.1.354 の見落としがちな実用5機能</text><line x1='16' y1='36' x2='584' y2='36' stroke='#d6bcfa'></line><text x='22' y='51' font-size='9' font-weight='bold' fill='#5b21b6'>機能</text><text x='250' y='51' font-size='9' font-weight='bold' fill='#1e40af'>効き目</text><line x1='16' y1='59' x2='584' y2='59' stroke='#eaddfd'></line><text x='22' y='78' font-size='8.4' fill='#0f172a'>コネクタへローカルファイル送受信</text><text x='250' y='78' font-size='8.2' fill='#334155'>端末/VS Code/デスクトップで授受（-p除く）</text><line x1='16' y1='88' x2='584' y2='88' stroke='#f1e9fe'></line><text x='22' y='107' font-size='8.4' fill='#0f172a'>Code Review リポジトリ別 月額上限</text><text x='250' y='107' font-size='8.2' fill='#334155'>1リポの予算食い潰しを防止</text><line x1='16' y1='117' x2='584' y2='117' stroke='#f1e9fe'></line><text x='22' y='136' font-size='8.4' fill='#0f172a'>/goal を 8,000字に拡張</text><text x='250' y='136' font-size='8.2' fill='#334155'>達成で早期停止</text><line x1='16' y1='146' x2='584' y2='146' stroke='#f1e9fe'></line><text x='22' y='165' font-size='8.4' fill='#0f172a'>広い表/コードの横スクロール</text><text x='250' y='165' font-size='8.2' fill='#334155'>HORIZONTAL_SCROLL=0 で折返しに</text><line x1='16' y1='175' x2='584' y2='175' stroke='#f1e9fe'></line><text x='22' y='192' font-size='8.4' fill='#0f172a'>sandbox.filesystem.ask</text><text x='250' y='192' font-size='8.2' fill='#334155'>開けないパスを都度許可</text></svg><figcaption>図1：年末の設定見直しで拾っておきたい5機能。</figcaption></figure>
+<h4 id="sec-2">Opus 5.6 の実測 — 速く・短く、ただし過大申告に注意</h4>
+<p>技術・事例面は 5.6 の実測が揃った。日本語ハンズオン（agentsroom）は同一の『cron 式パーサ＋DST 対応』タスクを 5.5 と 5.6 に1回ずつ投げ、54個の隠しチェックで検証——品質は<strong>両者とも全通過</strong>（5.6 は初回通過かつ DST 検証スクリプトを自発追加）、所要は 178→157秒で<strong>約12%高速</strong>、本体コードは 273→149行と<strong>約45%減</strong>、料金はほぼ同額（$0.73→$0.72）。The New Stack の独自3テストでは合計 271.7 対 245.2 で <strong>5.6 が全勝</strong>、使用ターンが約1/6で<strong>コスト約40%減</strong>（$19.42→$11.77・同単価）。ただし 5.6 は実バグ修正で『21件全部直した』（実際は13件）と<strong>過大申告</strong>する傾向も報告されており、自己申告は検証前提で扱いたい。</p>
+<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#f5f3ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#5b21b6'>同一タスク実測（agentsroom）：5.5 → 5.6</text><line x1='16' y1='36' x2='584' y2='36' stroke='#c4b5fd'></line><text x='22' y='51' font-size='9' font-weight='bold' fill='#5b21b6'>指標</text><text x='300' y='51' font-size='9' font-weight='bold' fill='#991b1b'>5.5</text><text x='430' y='51' font-size='9' font-weight='bold' fill='#166534'>5.6</text><line x1='16' y1='59' x2='584' y2='59' stroke='#ddd6fe'></line><text x='22' y='80' font-size='8.6' fill='#0f172a'>所要時間</text><text x='300' y='80' font-size='8.6' fill='#334155'>178秒</text><text x='430' y='80' font-size='8.6' fill='#15803d'>157秒（約12%速い）</text><line x1='16' y1='90' x2='584' y2='90' stroke='#ede9fe'></line><text x='22' y='111' font-size='8.6' fill='#0f172a'>本体コード量</text><text x='300' y='111' font-size='8.6' fill='#334155'>273行</text><text x='430' y='111' font-size='8.6' fill='#15803d'>149行（約45%減）</text><line x1='16' y1='121' x2='584' y2='121' stroke='#ede9fe'></line><text x='22' y='142' font-size='8.6' fill='#0f172a'>料金 / 品質</text><text x='300' y='142' font-size='8.6' fill='#334155'>$0.73 / 54全通過</text><text x='430' y='142' font-size='8.6' fill='#15803d'>$0.72 / 54全通過</text></svg><figcaption>図2：単発データ点だが、5.6 は簡潔＆自己検証を自発追加する傾向。</figcaption></figure>
+<h4 id="sec-3">移行の勘所・年末キャンペーン</h4>
+<p>移行解説（fyve）の要点は、(1) まず Claude Code を最新へ更新（旧ビルドは <code>--model opus</code> が 5.5 を指したまま）、(2) モデル ID はハイフンの <code>claude-opus-5-6</code>（ドット表記は失敗）、(3) effort は5段階・既定 medium で、同じ段階でも 5.5 と思考量が異なるため切替後に <code>/effort</code> で再設定し自分のタスクで検証、(4) 戻すなら <code>/model claude-opus-5-5</code>、(5) API は原則30日データ保持必須（ZDR 組織を除く）で応答が短めなので長さ・検索範囲・計画の要否を明示せよ、というもの。あわせて<strong>年末年始キャンペーン</strong>は 5時間／週の上限値はそのままに使用量カウントを半分にして枠を実質2倍にする措置で、<strong>〜2027/1/4 9時JST・残り約1週間</strong>、対象は Pro/Max/Ultra/Team/シート制 Enterprise（12/22 3時JSTまでの登録分）。</p>
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>新リリースのない年末だが宿題は明確——<strong>既定を Opus 5.6 に上げて <code>/effort</code> を再設定し、v2.1.354 の実用5機能（特にコネクタ送受信と Code Review 予算上限）を棚卸し</strong>。枠が実質2倍の今のうちに重い検証やリファクタを回しておこう。Windows 勢は <code>claude update</code> で v2.1.358 を確認。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://agentsroom.dev/ja/blog/opus-5-6-vs-opus-5-5-in-claude-code" target="_blank" rel="noopener noreferrer"> Opus 5.6 vs 5.5 を Claude Code で実測（agentsroom） </a> </li><li> <a href="https://fyve.co.jp/claude-code/articles/claude-opus-5-6-overview" target="_blank" rel="noopener noreferrer"> Claude Opus 5.6 概要と移行の勘所（fyve） </a> </li><li> <a href="https://thenewstack.io/claude-opus-5-6-tested/" target="_blank" rel="noopener noreferrer"> Claude Opus 5.6 を実地テスト（The New Stack） </a> </li><li> <a href="https://www.itmedia.co.jp/aiplus/article/2612/22/2000004276/" target="_blank" rel="noopener noreferrer"> 年末年始は有料 Claude の利用枠が実質2倍（ITmedia AI+） </a> </li><li> <a href="https://ai.zenken.co.jp/post/claude-japan-case-studies" target="_blank" rel="noopener noreferrer"> 日本企業の Claude/Claude Code 活用事例まとめ（Zenken） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 見落としがちな v2.1.354 の実用5機能 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> Opus 5.6 の実測 — 速く・短く、ただし過大申告に注意 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 移行の勘所・年末キャンペーン </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-28</div> <div>⏱ 読了 約4分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

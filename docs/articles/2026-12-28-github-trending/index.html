@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/28の話題リポジトリ — AIが遊べるゲームまで作る・エージェント用の指紋対策ブラウザ・脱Electronのネイティブ版TradingView — デイリー技術深掘り 読み物</title><meta name="description" content="12/28 に GitHub で勢いがあった3本（agent-sprite-forge／Moltskin-Browser／OpenBar）は、ゲーム生成・エージェント基盤・トレーディングとジャンルはバラバラだが、いずれも「肥大化したWeb／クラウド前提を外し、手元で軽く・エージェント主導で動かす」方向で急伸した。依頼文から遊べるゲームまで作るスキル集、AIエージェント向けの指紋対策ブラウザ、Electron もログインも要らないネイティブ版 TradingView を、課題→機能で読む。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-28-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/28の話題リポジトリ — AIが遊べるゲームまで作る・エージェント用の指紋対策ブラウザ・脱Electronのネイティブ版TradingView — デイリー技術深掘り 読み物"><meta property="og:description" content="12/28 に GitHub で勢いがあった3本（agent-sprite-forge／Moltskin-Browser／OpenBar）は、ゲーム生成・エージェント基盤・トレーディングとジャンルはバラバラだが、いずれも「肥大化したWeb／クラウド前提を外し、手元で軽く・エージェント主導で動かす」方向で急伸した。依頼文から遊べるゲームまで作るスキル集、AIエージェント向けの指紋対策ブラウザ、Electron もログインも要らないネイティブ版 TradingView を、課題→機能で読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-28-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/28の話題リポジトリ — AIが遊べるゲームまで作る・エージェント用の指紋対策ブラウザ・脱Electronのネイティブ版TradingView</h1> <p class="lede">12/28 に GitHub で勢いがあった3本（agent-sprite-forge／Moltskin-Browser／OpenBar）は、ゲーム生成・エージェント基盤・トレーディングとジャンルはバラバラだが、いずれも「肥大化したWeb／クラウド前提を外し、手元で軽く・エージェント主導で動かす」方向で急伸した。依頼文から遊べるゲームまで作るスキル集、AIエージェント向けの指紋対策ブラウザ、Electron もログインも要らないネイティブ版 TradingView を、課題→機能で読む。</p> <div class="meta"> <span>📅 2026年12月28日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>12/28（月）に GitHub で勢い（増加率）があった注目3本は、顔ぶれこそ「ゲーム生成・エージェント基盤・トレーディング」とバラバラだが、いずれも<strong>肥大化したWeb／クラウド前提を外し、手元で軽く・エージェント主導で動かす</strong>方向で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。※総スター・言語は GitHub API 実測、当日増加はトレンド集計由来の概算で要検証。</p>
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='200' fill='#f0fdf4' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'></line><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='212' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='410' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'></line><text x='20' y='83' font-size='8.6' fill='#0f172a'>0x0funky/agent-sprite-forge</text><text x='20' y='95' font-size='7.6' fill='#64748b'>Python ⭐約8.9k</text><text x='212' y='83' font-size='8' fill='#334155'>生成AIの素材が“動く作品”に</text><text x='212' y='94' font-size='8' fill='#334155'>繋がらない</text><text x='410' y='83' font-size='8' fill='#334155'>依頼文→2Dアート→ブラウザで</text><text x='410' y='94' font-size='8' fill='#334155'>遊べるゲームまで生成</text><line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'></line><text x='20' y='131' font-size='8.6' fill='#0f172a'>yushui2022/Moltskin-Browser</text><text x='20' y='143' font-size='7.6' fill='#64748b'>Python ⭐約1.1k</text><text x='212' y='131' font-size='8' fill='#334155'>エージェントのWeb操作がボット</text><text x='212' y='142' font-size='8' fill='#334155'>判定・アカ制限に当たる</text><text x='410' y='131' font-size='8' fill='#334155'>改造Chromium＋独立プロファイル/</text><text x='410' y='142' font-size='8' fill='#334155'>プロキシ/ローカル実行の指紋対策</text><line x1='16' y1='158' x2='584' y2='158' stroke='#dcfce7'></line><text x='20' y='179' font-size='8.6' fill='#0f172a'>margbug01/OpenBar</text><text x='20' y='191' font-size='7.6' fill='#64748b'>Go ⭐約1.1k</text><text x='212' y='179' font-size='8' fill='#334155'>トレーディングWebアプリが重く</text><text x='212' y='190' font-size='8' fill='#334155'>登録・クラウド前提</text><text x='410' y='179' font-size='8' fill='#334155'>Electron/ログイン不要のネイティブ</text><text x='410' y='190' font-size='8' fill='#334155'>版TradingView代替（Go製）</text></svg><figcaption>図1：3本の「課題→機能」対応。いずれも“手元で軽く”が起点。</figcaption></figure>
+<h4 id="sec-1">0x0funky/agent-sprite-forge（Python・⭐約8.9k）</h4>
+<p><strong>解決したい課題：</strong>生成AIでキャラ・アニメ・マップの素材は作れても、それが“遊べる作品”に繋がらず、制作の手応えが得にくい。<strong>提供する機能：</strong>「こういうキャラ／動き／マップが欲しい」という依頼を、エージェントが<strong>2Dゲームアート一式に起こし、さらにブラウザでそのまま遊べるゲームにまで仕上げる</strong>エージェントスキル集。<strong>なぜ今：</strong>本日約+770スター（★約8.9k・増加率約9%・Python・MIT）。素材生成に留まらず“動く作品”として受け取れる分かりやすさが拡散した。</p>
+<h4 id="sec-2">yushui2022/Moltskin-Browser（Python・⭐約1.1k）</h4>
+<p><strong>解決したい課題：</strong>AIエージェントに Web サイトを操作させると、ボット判定やアカウント制限に当たって安定しない。<strong>提供する機能：</strong>改造版 Chromium 上に<strong>独立したプロファイルとプロキシ、ローカル実行環境</strong>を備えた、AIエージェント（Claude・GPT/Codex・Antigravity・MCP）向けのオープンソース“指紋対策”ブラウザ。プロファイル分離で複数アカウント／案件の隔離検証にも向く。<strong>なぜ今：</strong>10/25公開・約2か月で★約1.1k、本日は約+230〜370と<strong>本日最大級の伸び</strong>（増加率約20〜33%・MIT）。tool-use／MCP 運用に直結する“エージェント駆動のブラウザ操作基盤”として注目された。</p>
+<h4 id="sec-3">margbug01/OpenBar（Go・⭐約1.1k）</h4>
+<p><strong>解決したい課題：</strong>既存のトレーディング系 Web アプリは肥大化しがちで、登録もクラウド接続も前提になり起動が重い。<strong>提供する機能：</strong>Electron もログインもアカウントも要らず、暗号資産・CME先物・為替・株と Pine スクリプトを<strong>1つのネイティブアプリ</strong>で扱える、Windows/macOS 向けのオープンソース版 TradingView 代替チャートツール（Go＋独自UIツールキット MyGo 製）。<strong>なぜ今：</strong>10/26公開・約2か月で★約1.1k、本日約+108＝増加率約10%（MIT）。“登録不要・起動だけで使える軽さ”が受けた。</p>
+<h4 id="sec-4">自分が試すなら</h4>
+<p>3本は『手元で軽く動かす』の3方向だ。いちばん手応えがあるのは <strong>agent-sprite-forge</strong>——生成AIで“遊べるもの”まで一気通貫で作る体験の題材に。<strong>Moltskin-Browser</strong> はエージェントに Web を安定操作させる基盤として（MCP 運用・複数案件の隔離検証に）、<strong>OpenBar</strong> は脱 Electron のネイティブ実装の実例として押さえたい。いずれも新規公開の勢いなので、規模・ライセンス・数値は実際に触って確かめてから。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/0x0funky/agent-sprite-forge" target="_blank" rel="noopener noreferrer"> 0x0funky/agent-sprite-forge </a> </li><li> <a href="https://github.com/yushui2022/Moltskin-Browser" target="_blank" rel="noopener noreferrer"> yushui2022/Moltskin-Browser </a> </li><li> <a href="https://github.com/margbug01/OpenBar" target="_blank" rel="noopener noreferrer"> margbug01/OpenBar </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 0x0funky/agent-sprite-forge（Python・⭐約8.9k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> yushui2022/Moltskin-Browser（Python・⭐約1.1k） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> margbug01/OpenBar（Go・⭐約1.1k） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-28</div> <div>⏱ 読了 約3分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

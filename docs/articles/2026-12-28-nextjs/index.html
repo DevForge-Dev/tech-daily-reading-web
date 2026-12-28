@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>mix-blend-difference で作る反転カーソル &amp; ノックアウト文字 — 混色はGPU任せ・JSはマウス座標だけ。肝は isolation と a11y — デイリー技術深掘り 読み物</title><meta name="description" content="アワード系サイト定番の2演出——画面最前面の白い円で下地の色を反転させる「反転カーソル」と、マウス追従の光源で当たった部分だけ文字色が反転する「ノックアウト／スポットライト文字」——は mix-blend-mode: difference ひとつで実装できる。混色・反転の計算はすべてGPU合成側が担い、JSはマウス座標の取得だけ。2020年から全ブラウザで Baseline「Widely available」。鍵は isolation によるスコープ制御とアクセシビリティで、Next.js App Router では演出だけを小さな Client Component に隔離できる。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-28-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="mix-blend-difference で作る反転カーソル &#38; ノックアウト文字 — 混色はGPU任せ・JSはマウス座標だけ。肝は isolation と a11y — デイリー技術深掘り 読み物"><meta property="og:description" content="アワード系サイト定番の2演出——画面最前面の白い円で下地の色を反転させる「反転カーソル」と、マウス追従の光源で当たった部分だけ文字色が反転する「ノックアウト／スポットライト文字」——は mix-blend-mode: difference ひとつで実装できる。混色・反転の計算はすべてGPU合成側が担い、JSはマウス座標の取得だけ。2020年から全ブラウザで Baseline「Widely available」。鍵は isolation によるスコープ制御とアクセシビリティで、Next.js App Router では演出だけを小さな Client Component に隔離できる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-28-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>mix-blend-difference で作る反転カーソル &amp; ノックアウト文字 — 混色はGPU任せ・JSはマウス座標だけ。肝は isolation と a11y</h1> <p class="lede">アワード系サイト定番の2演出——画面最前面の白い円で下地の色を反転させる「反転カーソル」と、マウス追従の光源で当たった部分だけ文字色が反転する「ノックアウト／スポットライト文字」——は mix-blend-mode: difference ひとつで実装できる。混色・反転の計算はすべてGPU合成側が担い、JSはマウス座標の取得だけ。2020年から全ブラウザで Baseline「Widely available」。鍵は isolation によるスコープ制御とアクセシビリティで、Next.js App Router では演出だけを小さな Client Component に隔離できる。</p> <div class="meta"> <span>📅 2026年12月28日</span> <span>⏱ 約5分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="0"><p><code>mix-blend-mode</code> は「要素を、同じスタッキングコンテキスト内で<strong>背後に描画された内容（backdrop）</strong>とどう混ぜるか」を決めるプロパティ。中でも <code>difference</code> ひとつで、アワード系サイト定番の2演出が作れる——(1) 画面最前面に固定した白い円で下地の色を<strong>反転</strong>させる「反転カーソル」、(2) 見出しに <code>difference</code> を掛け、マウス追従のグラデーション光源を背後に置いて<strong>当たった部分だけ文字色が反転</strong>する「ノックアウト／スポットライト文字」。混色・反転の計算はすべて GPU 合成側が担うため軽く、2020年1月から全ブラウザで Baseline「Widely available」だ。</p>
+<h4 id="sec-1">difference の挙動は3つ覚えれば足りる</h4>
+<p>各チャンネルで <code>|backdrop − source|</code>（明るい方から暗い方を引いた絶対値）を取る。帰結は単純で、source が<strong>白(#fff)</strong>なら backdrop が<strong>完全反転</strong>（<code>255 − x</code>／反転カーソルはこれ）、source が<strong>黒(#000)</strong>なら <code>|x − 0| = x</code> で<strong>変化なし</strong>、<strong>同色同士</strong>は黒(0)になる。似た <code>exclusion</code> は同色が50%グレーになり、よりコントラストの弱い柔らかな仕上がりだ。</p>
+<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#eef5ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>difference：source の色で結果が決まる</text><line x1='16' y1='38' x2='584' y2='38' stroke='#93c5fd'></line><text x='22' y='53' font-size='9' font-weight='bold' fill='#1d4ed8'>source（重ねる側）</text><text x='320' y='53' font-size='9' font-weight='bold' fill='#991b1b'>backdrop への効果</text><line x1='16' y1='61' x2='584' y2='61' stroke='#dbeafe'></line><text x='22' y='82' font-size='8.6' fill='#0f172a'>白 #fff</text><text x='320' y='82' font-size='8.6' fill='#15803d'>完全反転（255 − x）＝反転カーソル</text><line x1='16' y1='92' x2='584' y2='92' stroke='#eff6ff'></line><text x='22' y='113' font-size='8.6' fill='#0f172a'>黒 #000</text><text x='320' y='113' font-size='8.6' fill='#334155'>変化なし（|x − 0| = x）</text><line x1='16' y1='123' x2='584' y2='123' stroke='#eff6ff'></line><text x='22' y='144' font-size='8.6' fill='#0f172a'>同色どうし</text><text x='320' y='144' font-size='8.6' fill='#334155'>黒(0) になる</text></svg><figcaption>図1：反転カーソルが「白い円」なのは、白が下地を完全反転させるから。</figcaption></figure>
+<h4 id="sec-2">isolation がスコープを決める</h4>
+<p><code>mix-blend-mode</code> を持つ要素は自身がスタッキングコンテキストを作り、混色相手は「同じスタッキングコンテキスト内で背後にあるもの」。だから狙いで出し分ける——<strong>反転カーソル</strong>は「ページ全体を反転したい」ので <code>position: fixed; z-index: 9999</code> の最前面に置き<strong>あえて isolate しない</strong>（ルートで全要素と混ざる）。<strong>ノックアウト文字</strong>は「その塊の中だけで混ぜたい」ので親に <code>isolation: isolate</code> を付けて混色範囲を箱に閉じ込める（<code>div{isolation:isolate} span{mix-blend-mode:difference}</code> の形）。</p>
+<p>落とし穴は多い。(a) <strong>透明背景だと混ざらない</strong>（difference は背後の実ピクセルと混ぜるため）。(b) 祖先の <code>transform</code>／<code>filter</code>／<code>opacity&lt;1</code>／<code>will-change</code> が<strong>スタッキングコンテキストを作る</strong>と混色の天井が意図せずそこで切れる＝全画面反転が途中で止まる。反転カーソルは極力 <code>body</code> 直下へ。(c) <strong>アクセシビリティが最大の罠</strong>——反転中はコントラスト比が動的に変わり WCAG を割ることがあるので、本文の可読性は反転<strong>なし</strong>で担保し、装飾（カーソル・光源）は上に重なる飾りとして <code>pointer-events: none</code> ＋ <code>aria-hidden</code> に。(d) マウス追従は <code>@media (hover: hover) and (pointer: fine)</code> でのみ有効化し、タッチは通常表示へフォールバック。</p>
+<h4 id="sec-3">Next.js（App Router）での置き方</h4>
+<p>純粋にクライアント専用の演出なので、演出コンポーネントは <strong><code>'use client'</code> 必須</strong>（サーバーにマウスはなく、データ取得やキャッシュとは無関係）。ページ本体（Server Component）はそのままに、反転カーソルだけを小さな Client Component に切り出して <code>layout.tsx</code>／<code>page.tsx</code> の末尾に1つ差し込む。座標は <code>pointermove</code> で目標値を ref に保持し、<code>requestAnimationFrame</code> で lerp 補間して transform に反映——<strong>毎フレーム <code>setState</code> を叩かず ref 直書き</strong>で再レンダーを避ける（INP に優しい）。<code>window</code> 参照は <code>useEffect</code> 内、初期位置は画面外にしてチラつきを防ぎ、return で <code>removeEventListener</code>／<code>cancelAnimationFrame</code> を必ず cleanup する。</p>
+<pre><code>/* 白い円を最前面に。isolateしない＝ページ全体と混ざる */
+.blend-cursor{
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #fff;              /* 白 → differenceで下地を反転 */
+  mix-blend-mode: difference;
+  pointer-events: none;          /* クリックを邪魔しない */
+  will-change: transform;
+}
+@media (hover: none), (pointer: coarse){ .blend-cursor{ display:none } }
+
+/* ノックアウト見出し: 箱の中だけで混色を閉じる */
+.hero{ position: relative; isolation: isolate; background:#0b0b0f; }
+.hero__title{ color:#fff; mix-blend-mode: difference; }</code></pre>
+<h4 id="sec-4">prefers-reduced-motion とまとめ</h4>
+<p>動き（追従の慣性）は <code>reduce</code> 時に lerp 係数を1にして即時追従へ、刺激過多が心配な設計なら <code>display:none</code> で通常表示へ全面フォールバック。要は「<strong>反転カーソルは isolate しない・ノックアウトは isolation:isolate・装飾は常に pointer-events:none + aria-hidden・演出だけ 'use client'</strong>」。手垢がつきにくい割に実装コストが低く、ヒーローの質感を一段上げられる。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/mix-blend-mode" target="_blank" rel="noopener noreferrer"> MDN: mix-blend-mode </a> </li><li> <a href="https://web.dev/learn/css/blend-modes" target="_blank" rel="noopener noreferrer"> web.dev (CSS): Blend Modes </a> </li><li> <a href="https://ishadeed.com/article/blending-modes-css/" target="_blank" rel="noopener noreferrer"> Ahmad Shadeed: Blending Modes in CSS </a> </li><li> <a href="https://www.w3.org/TR/compositing-1/" target="_blank" rel="noopener noreferrer"> W3C: Compositing and Blending Level 1 </a> </li><li> <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/visual-effects" target="_blank" rel="noopener noreferrer"> Chrome: Visual effects（isolation でスコープを絞る） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> difference の挙動は3つ覚えれば足りる </a> </li><li> <a href="#sec-2" data-toc="sec-2"> isolation がスコープを決める </a> </li><li> <a href="#sec-3" data-toc="sec-3"> Next.js（App Router）での置き方 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> prefers-reduced-motion とまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-28</div> <div>⏱ 読了 約5分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
