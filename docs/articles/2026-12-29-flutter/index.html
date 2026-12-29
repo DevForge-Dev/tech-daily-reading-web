@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dart 3.15 の「this の型プロモーション」を先取り — あわせて flutter_animate・signals・DevTools Rebuild Stats — デイリー技術深掘り 読み物</title><meta name="description" content="Flutter は年末もバージョン据え置き（stable 3.50.4 / Dart 3.14.4、beta 3.52.0-0.2.pre / Dart 3.15.0）。新リリースが止まる今日は、次の stable で来る Dart 3.15 の目玉「this の型プロモーション」を先取り整理（sealed class の状態分岐で self 退避が不要に）。あわせて宣言的アニメの flutter_animate、細粒度リアクティビティの signals、無駄 rebuild を現行犯で捕らえる DevTools Rebuild Stats を押さえる。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-29-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="Dart 3.15 の「this の型プロモーション」を先取り — あわせて flutter_animate・signals・DevTools Rebuild Stats — デイリー技術深掘り 読み物"><meta property="og:description" content="Flutter は年末もバージョン据え置き（stable 3.50.4 / Dart 3.14.4、beta 3.52.0-0.2.pre / Dart 3.15.0）。新リリースが止まる今日は、次の stable で来る Dart 3.15 の目玉「this の型プロモーション」を先取り整理（sealed class の状態分岐で self 退避が不要に）。あわせて宣言的アニメの flutter_animate、細粒度リアクティビティの signals、無駄 rebuild を現行犯で捕らえる DevTools Rebuild Stats を押さえる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-29-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>Dart 3.15 の「this の型プロモーション」を先取り — あわせて flutter_animate・signals・DevTools Rebuild Stats</h1> <p class="lede">Flutter は年末もバージョン据え置き（stable 3.50.4 / Dart 3.14.4、beta 3.52.0-0.2.pre / Dart 3.15.0）。新リリースが止まる今日は、次の stable で来る Dart 3.15 の目玉「this の型プロモーション」を先取り整理（sealed class の状態分岐で self 退避が不要に）。あわせて宣言的アニメの flutter_animate、細粒度リアクティビティの signals、無駄 rebuild を現行犯で捕らえる DevTools Rebuild Stats を押さえる。</p> <div class="meta"> <span>📅 2026年12月29日</span> <span>⏱ 約4分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>Flutter は年末もバージョン据え置きが続く——stable <code>3.50.4</code> / Dart 3.14.4（12/21 以降8日）、beta <code>3.52.0-0.2.pre</code> / Dart 3.15.0（12/19 以降10日）。新リリースが止まる今日は、次の stable で来る <strong>Dart 3.15 の目玉「<code>this</code> の型プロモーション」</strong>を先取りで押さえる。</p>
+
+<h4 id="sec-1">Dart 3.15：this がサブタイプへ昇格する</h4>
+<p>メソッドやゲッター内で <code>if (this is SubType) { ... }</code> と型チェックすると、その分岐の中で <strong><code>this</code> 自体がそのサブタイプに昇格</strong>し、サブタイプのメンバーを <code>this.member</code> でも無印の <code>member</code> でも直接読める。従来は <code>final self = this;</code> と<strong>ローカル変数へ退避</strong>してから <code>self is SubType</code> を判定する必要があった。sealed class の状態分岐が素直に書けるようになる。</p>
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='monospace'>
+  <text x='20' y='26' font-size='13' font-weight='bold' fill='#1a1a1a' font-family='sans-serif'>Dart 3.15：this の型プロモーション</text>
+  <rect x='20' y='40' width='270' height='145' rx='6' fill='#fbe9eb' stroke='#cf222e'></rect>
+  <text x='32' y='60' font-size='11' font-weight='bold' fill='#cf222e' font-family='sans-serif'>従来（self へ退避が必要）</text>
+  <text x='32' y='86' font-size='11' fill='#24292f'>final self = this;</text>
+  <text x='32' y='108' font-size='11' fill='#24292f'>if (self is UploadFailed) {</text>
+  <text x='44' y='130' font-size='11' fill='#24292f'>return self.retryAfter;</text>
+  <text x='32' y='152' font-size='11' fill='#24292f'>}</text>
+  <rect x='310' y='40' width='270' height='145' rx='6' fill='#e6f4ea' stroke='#1a7f37'></rect>
+  <text x='322' y='60' font-size='11' font-weight='bold' fill='#1a7f37' font-family='sans-serif'>3.15（this を直接昇格）</text>
+  <text x='322' y='97' font-size='11' fill='#24292f'>if (this is UploadFailed) {</text>
+  <text x='334' y='119' font-size='11' fill='#24292f'>return retryAfter;</text>
+  <text x='322' y='141' font-size='11' fill='#24292f'>}</text>
+</svg><figcaption>図1：型チェックした分岐内で this がサブタイプへ昇格し、self 退避が不要に</figcaption></figure>
+<p>利用には language version 3.15（<code>pubspec.yaml</code> の <code>sdk: ^3.15.0</code>）が要り、現 stable の Dart 3.14.4 にはまだ無い（IDE 更新だけでは有効化されない）。SDK 下限を上げると <code>unnecessary_this_alias</code> lint が旧 <code>self</code> エイリアスを拾う。3.14 も併サポートするならエイリアスは残し、<strong>CI で新旧 constraint 両方を検証</strong>してから上げるのが安全。</p>
+
+<h4 id="sec-2">宣言的アニメ：flutter_animate</h4>
+<p><code>AnimationController</code> も <code>StatefulWidget</code> も書かず、<code>Text('Hi').animate().fadeIn(duration: 600.ms).slide()</code> のように任意 widget に生えた <code>.animate()</code> で Effect をチェーンする（gskinner・4.5.2）。未指定値は直前 Effect から継承、既定は<strong>同時再生</strong>で、<code>.then(delay:)</code> で順送り（staggered）を宣言的に書ける。リストは children に <code>.animate(interval: 400.ms)</code> でずらす。細かい反復・反転・物理が要るなら素の controller が依然有利で、定型の入場・強調を最短で書くのが本領。</p>
+
+<h4 id="sec-3">細粒度リアクティビティ：signals</h4>
+<p><code>signal()</code> / <code>computed()</code> / <code>effect()</code> で値を購読し、<strong>実際に読んだ <code>Watch</code> だけ</strong>を再構築する（Rody Davis・6.x）。provider 変化で広く rebuild しがちな構図との差はここ。ただし Riverpod の <code>autoDispose</code> に当たる自動破棄がなく、画面ごとの signal は <code>initState</code> で生成し <code>dispose</code> で後始末しないとリークする。<strong>サービス層は Riverpod、UI 状態は signals</strong> の併用も実戦的。</p>
+
+<h4 id="sec-4">無駄な rebuild は DevTools で現行犯</h4>
+<p>Performance ビューの <strong>Rebuild Stats</strong>（Flutter 3.24+）は widget ごとの rebuild 回数をリアルタイム集計し、過剰な箇所からコードへジャンプできる（必ず profile build で計測）。直し方の定番は (1)<code>const</code> コンストラクタで rebuild を短絡 (2)<code>setState()</code> を最小 widget に局所化 (3)大きな <code>build()</code> を helper 関数でなく <code>StatelessWidget</code> クラスに分割 (4)アニメの静的部分は <code>AnimatedBuilder</code> の <code>child</code> に逃がす (5)頻繁に再描画する subtree は <code>RepaintBoundary</code>。</p>
+
+<p><strong>ひとこと：</strong>Dart 3.15 の <code>this</code> 昇格は sealed class と相性抜群だが stable 入りは次版。今は flutter_animate で定型アニメを削り、Rebuild Stats で無駄 rebuild を現行犯で潰すのが年末の実利。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（公式リリース manifest） </a> </li><li> <a href="https://flutterfever.com/dart-3-15-beta-this-type-promotion/" target="_blank" rel="noopener noreferrer"> Dart 3.15 Beta: How Type Promotion of this Works — FlutterFever </a> </li><li> <a href="https://pub.dev/packages/flutter_animate" target="_blank" rel="noopener noreferrer"> flutter_animate（pub.dev） </a> </li><li> <a href="https://pub.dev/packages/signals" target="_blank" rel="noopener noreferrer"> signals / signals_flutter（pub.dev） </a> </li><li> <a href="https://codewithandrea.com/tips/devtools-performance-rebuild-stats/" target="_blank" rel="noopener noreferrer"> DevTools の Rebuild Stats — Code with Andrea </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> Dart 3.15：this がサブタイプへ昇格する </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 宣言的アニメ：flutter_animate </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 細粒度リアクティビティ：signals </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 無駄な rebuild は DevTools で現行犯 </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-29</div> <div>⏱ 読了 約4分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

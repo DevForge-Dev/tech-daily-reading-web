@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/29 — 公式は v2.1.358 据え置き（年末5日連続で更新停止）。移行で踏みやすい v2.1.354 の破壊的変更と、Opus 5.6 プロンプト術の実測 — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/29（火）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜29 の5日連続で新規リリースなし。年末は新機能待ちより設定棚卸しの好機。モデル切替の陰で見落としがちな v2.1.354 の破壊的変更（Sonnet 5.6 の thinking 設定エラー）・料金・1Mコンテキスト・/usage 過大表示修正を点検し、proflead と Addy Osmani が実測した Opus 5.6 のプロンプト術（目標＋測定基準・スクショ赤入れ・新規サブエージェント批評）を整理する。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-29-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/29 — 公式は v2.1.358 据え置き（年末5日連続で更新停止）。移行で踏みやすい v2.1.354 の破壊的変更と、Opus 5.6 プロンプト術の実測 — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/29（火）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜29 の5日連続で新規リリースなし。年末は新機能待ちより設定棚卸しの好機。モデル切替の陰で見落としがちな v2.1.354 の破壊的変更（Sonnet 5.6 の thinking 設定エラー）・料金・1Mコンテキスト・/usage 過大表示修正を点検し、proflead と Addy Osmani が実測した Opus 5.6 のプロンプト術（目標＋測定基準・スクショ赤入れ・新規サブエージェント批評）を整理する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-29-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/29 — 公式は v2.1.358 据え置き（年末5日連続で更新停止）。移行で踏みやすい v2.1.354 の破壊的変更と、Opus 5.6 プロンプト術の実測</h1> <p class="lede">JST 12/29（火）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜29 の5日連続で新規リリースなし。年末は新機能待ちより設定棚卸しの好機。モデル切替の陰で見落としがちな v2.1.354 の破壊的変更（Sonnet 5.6 の thinking 設定エラー）・料金・1Mコンテキスト・/usage 過大表示修正を点検し、proflead と Addy Osmani が実測した Opus 5.6 のプロンプト術（目標＋測定基準・スクショ赤入れ・新規サブエージェント批評）を整理する。</p> <div class="meta"> <span>📅 2026年12月29日</span> <span>⏱ 約3分</span> <span>🔗 出典 7 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>JST 12/29（火）時点の公式 CHANGELOG 最新は <code>v2.1.358</code>（米国12/24・Windows 向け）のままで、<strong>12/25〜29 の5日連続で新規リリースはなし</strong>（年末休暇で更新停止が継続）。直近の <code>v2.1.355</code>〜<code>357</code> はバグ修正・信頼性改善、<code>v2.1.358</code> は Windows の auto モードが Git Bash 上で出力先を明示しない <code>rm</code> をより多く確認する変更のみ。実質の最新機能ウェーブは依然 <code>v2.1.354</code>（12/21）＝Opus 5.6 / Sonnet 5.6 の既定化（160エントリ・うちバグ修正99件）に止まる。新機能が止まる年末は、<strong>移行で踏みやすい破壊的変更の棚卸し</strong>にこそ向く。</p>
+
+<h4 id="sec-1">見落としがちな v2.1.354 の実務ポイント</h4>
+<p>第三者の週次まとめ（aiparabellum）が、モデル切替の話題の陰で見落とされがちな要点を整理している。最重要は <strong>Sonnet 5.6 の thinking 設定が breaking</strong> になったこと——<code>CLAUDE_CODE_EXTRA_BODY</code> で thinking を <code>disabled</code> または <code>between_tools</code> にするとエラーになる。自前ハーネスやスクリプトで旧設定を引き継いでいると移行時にいきなり落ちるので、まずここを点検したい。料金は Opus 5.6＝入力$4/出力$20、Sonnet 5.6＝$2/$10（百万トークン）で、<strong>いずれも1Mトークンのコンテキストウィンドウ</strong>。effort は既定 medium で Shift+↑/↓ で調整する。<code>MEMORY.md</code> が長すぎると起動時警告＋<code>/status</code> 表示（読み込みは先頭200行/25KBまで）。<code>/usage</code> のトークン合計が2〜3倍過大だった不具合も修正された。Enterprise は管理者が有効化するまで 5.6 系はオフのまま。</p>
+
+<h4 id="sec-2">Opus 5.6 を引き出すプロンプト術（実測）</h4>
+<p>proflead と Addy Osmani（claude.dev）の2本が、Opus 5.6 向けの指示の出し方を実タスクで検証している。効いたのは共通して3つ：(1)<strong>手順ではなく「目標＋測り方」を渡す</strong>（原因究明を促したらJS起因の遅延を特定しEC表示を約1.07秒に改善）、(2)<strong>図やスクショは説明せず直接渡す</strong>（赤入れした4箇所を47秒で反映）、(3)<strong>別の新規サブエージェントに批評させる</strong>（$499誤受理バグを3/3修正、単純レビューは0/3）。視覚系は「Make visuals look better.」の一言で出力+43%・時間+30%（コスト増だが仕上がりは良い）。</p>
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>
+  <text x='20' y='28' font-size='14' font-weight='bold' fill='#1a1a1a'>Opus 5.6：誤受理バグ($499)の修正成功数（3タスク中）</text>
+  <text x='20' y='78' font-size='12' fill='#333'>新規サブエージェントに批評</text>
+  <rect x='240' y='64' width='300' height='22' rx='4' fill='#e6f4ea' stroke='#1a7f37'></rect>
+  <rect x='240' y='64' width='300' height='22' rx='4' fill='#2da44e' opacity='0.85'></rect>
+  <text x='548' y='80' font-size='12' font-weight='bold' fill='#1a7f37'>3/3</text>
+  <text x='20' y='128' font-size='12' fill='#333'>単純にレビュー</text>
+  <rect x='240' y='114' width='300' height='22' rx='4' fill='#fbe9eb' stroke='#cf222e'></rect>
+  <text x='548' y='130' font-size='12' font-weight='bold' fill='#cf222e'>0/3</text>
+  <text x='20' y='176' font-size='11' fill='#666'>※ ただしコストは約6倍（$0.54→$3.14）。proflead 実測。</text>
+</svg><figcaption>図1：レビュー方式による誤受理バグ修正率の差（Opus 5.6 実測）</figcaption></figure>
+<p>一方、Opus 5.6 は自己検証が増えて<strong>作業が長引きやすい</strong>のが共通の弱点。Osmani は CLAUDE.md で手綱を握ることを勧める：</p>
+<pre><code># CLAUDE.md（抜粋）
+- 変更箇所のテストは1回だけ。最後に全体を1回。
+- 頼まれない限り再実行やベンチマークはしない。
+- 独立して考え、他botの異議を盲信しない。</code></pre>
+<p>effort は medium 始まりで、タスクによっては low も試す（effort 段階はモデル間で不一致なので 5.5 の値は再検証する）。computer use は操作体系がドキュメントで詳述された。</p>
+
+<h4 id="sec-3">事例</h4>
+<p>海外では上場企業 <strong>Australian Oilseeds（Nasdaq: COOT）</strong> が Claude Code＋OpenAI Codex の全社採用計画を公表（12/24、一般商用顧客としての利用で提携・確定契約はなし）。国内は <strong>NEC が BluStellar に「Code Modernization Plugin」</strong> を追加し、先行適用の日本総研案件で実装・テスト工数 約7割減・工期 約1/3 を報告（公開は12/4）。</p>
+
+<p><strong>ひとこと：</strong>年末で版が止まっている今は、新機能を待つより v2.1.354 の破壊的変更（特に Sonnet 5.6 の thinking 設定）を点検し、CLAUDE.md に「テスト1回・独立思考」を書いておく絶好のタイミング。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> 公式 CHANGELOG </a> </li><li> <a href="https://aiparabellum.com/whats-new-in-claude-code-dec-21-27/" target="_blank" rel="noopener noreferrer"> What&#39;s new in Claude Code (Dec 21-27) — aiparabellum </a> </li><li> <a href="https://proflead.dev/posts/claude-opus-5-6-prompting-tips/" target="_blank" rel="noopener noreferrer"> Opus 5.6 のプロンプト術6個を実測 — proflead </a> </li><li> <a href="https://claude.dev/blog/getting-the-most-out-of-opus-5-6/" target="_blank" rel="noopener noreferrer"> Getting the most out of Opus 5.6 — Addy Osmani </a> </li><li> <a href="https://claudecode-cases.com/cases/codex-vs-claude-code-comparison/" target="_blank" rel="noopener noreferrer"> Claude Code と Codex の併用7パターン — claudecode-cases </a> </li><li> <a href="https://www.globenewswire.com/news-release/2026/12/24/3427252/0/en/australian-oilseeds-holdings-limited-announces-plans-to-adopt-openai-codex-and-anthropic-s-claude-code.html" target="_blank" rel="noopener noreferrer"> Australian Oilseeds (Nasdaq: COOT) 採用計画 — GlobeNewswire </a> </li><li> <a href="https://www.sbbit.jp/article/cont1/189034" target="_blank" rel="noopener noreferrer"> NEC BluStellar「Code Modernization Plugin」— ビジネス+IT </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 見落としがちな v2.1.354 の実務ポイント </a> </li><li> <a href="#sec-2" data-toc="sec-2"> Opus 5.6 を引き出すプロンプト術（実測） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 事例 </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-29</div> <div>⏱ 読了 約3分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
