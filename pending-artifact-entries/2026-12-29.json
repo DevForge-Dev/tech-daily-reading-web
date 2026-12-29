@@ -1,0 +1,126 @@
+[
+  {
+    "date": "2026-12-29",
+    "topic": "Claude Code",
+    "title": "12/29 — 公式は v2.1.358 据え置き（年末5日連続で更新停止）。移行で踏みやすい v2.1.354 の破壊的変更と、Opus 5.6 プロンプト術の実測",
+    "lede": "JST 12/29（火）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜29 の5日連続で新規リリースなし。年末は新機能待ちより設定棚卸しの好機。モデル切替の陰で見落としがちな v2.1.354 の破壊的変更（Sonnet 5.6 の thinking 設定エラー）・料金・1Mコンテキスト・/usage 過大表示修正を点検し、proflead と Addy Osmani が実測した Opus 5.6 のプロンプト術（目標＋測定基準・スクショ赤入れ・新規サブエージェント批評）を整理する。",
+    "articleHtml": "<p>JST 12/29（火）時点の公式 CHANGELOG 最新は <code>v2.1.358</code>（米国12/24・Windows 向け）のままで、<strong>12/25〜29 の5日連続で新規リリースはなし</strong>（年末休暇で更新停止が継続）。直近の <code>v2.1.355</code>〜<code>357</code> はバグ修正・信頼性改善、<code>v2.1.358</code> は Windows の auto モードが Git Bash 上で出力先を明示しない <code>rm</code> をより多く確認する変更のみ。実質の最新機能ウェーブは依然 <code>v2.1.354</code>（12/21）＝Opus 5.6 / Sonnet 5.6 の既定化（160エントリ・うちバグ修正99件）に止まる。新機能が止まる年末は、<strong>移行で踏みやすい破壊的変更の棚卸し</strong>にこそ向く。</p>\n\n<h4>見落としがちな v2.1.354 の実務ポイント</h4>\n<p>第三者の週次まとめ（aiparabellum）が、モデル切替の話題の陰で見落とされがちな要点を整理している。最重要は <strong>Sonnet 5.6 の thinking 設定が breaking</strong> になったこと——<code>CLAUDE_CODE_EXTRA_BODY</code> で thinking を <code>disabled</code> または <code>between_tools</code> にするとエラーになる。自前ハーネスやスクリプトで旧設定を引き継いでいると移行時にいきなり落ちるので、まずここを点検したい。料金は Opus 5.6＝入力$4/出力$20、Sonnet 5.6＝$2/$10（百万トークン）で、<strong>いずれも1Mトークンのコンテキストウィンドウ</strong>。effort は既定 medium で Shift+↑/↓ で調整する。<code>MEMORY.md</code> が長すぎると起動時警告＋<code>/status</code> 表示（読み込みは先頭200行/25KBまで）。<code>/usage</code> のトークン合計が2〜3倍過大だった不具合も修正された。Enterprise は管理者が有効化するまで 5.6 系はオフのまま。</p>\n\n<h4>Opus 5.6 を引き出すプロンプト術（実測）</h4>\n<p>proflead と Addy Osmani（claude.dev）の2本が、Opus 5.6 向けの指示の出し方を実タスクで検証している。効いたのは共通して3つ：(1)<strong>手順ではなく「目標＋測り方」を渡す</strong>（原因究明を促したらJS起因の遅延を特定しEC表示を約1.07秒に改善）、(2)<strong>図やスクショは説明せず直接渡す</strong>（赤入れした4箇所を47秒で反映）、(3)<strong>別の新規サブエージェントに批評させる</strong>（$499誤受理バグを3/3修正、単純レビューは0/3）。視覚系は「Make visuals look better.」の一言で出力+43%・時間+30%（コスト増だが仕上がりは良い）。</p>\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <text x='20' y='28' font-size='14' font-weight='bold' fill='#1a1a1a'>Opus 5.6：誤受理バグ($499)の修正成功数（3タスク中）</text>\n  <text x='20' y='78' font-size='12' fill='#333'>新規サブエージェントに批評</text>\n  <rect x='240' y='64' width='300' height='22' rx='4' fill='#e6f4ea' stroke='#1a7f37'/>\n  <rect x='240' y='64' width='300' height='22' rx='4' fill='#2da44e' opacity='0.85'/>\n  <text x='548' y='80' font-size='12' font-weight='bold' fill='#1a7f37'>3/3</text>\n  <text x='20' y='128' font-size='12' fill='#333'>単純にレビュー</text>\n  <rect x='240' y='114' width='300' height='22' rx='4' fill='#fbe9eb' stroke='#cf222e'/>\n  <text x='548' y='130' font-size='12' font-weight='bold' fill='#cf222e'>0/3</text>\n  <text x='20' y='176' font-size='11' fill='#666'>※ ただしコストは約6倍（$0.54→$3.14）。proflead 実測。</text>\n</svg><figcaption>図1：レビュー方式による誤受理バグ修正率の差（Opus 5.6 実測）</figcaption></figure>\n<p>一方、Opus 5.6 は自己検証が増えて<strong>作業が長引きやすい</strong>のが共通の弱点。Osmani は CLAUDE.md で手綱を握ることを勧める：</p>\n<pre><code># CLAUDE.md（抜粋）\n- 変更箇所のテストは1回だけ。最後に全体を1回。\n- 頼まれない限り再実行やベンチマークはしない。\n- 独立して考え、他botの異議を盲信しない。</code></pre>\n<p>effort は medium 始まりで、タスクによっては low も試す（effort 段階はモデル間で不一致なので 5.5 の値は再検証する）。computer use は操作体系がドキュメントで詳述された。</p>\n\n<h4>事例</h4>\n<p>海外では上場企業 <strong>Australian Oilseeds（Nasdaq: COOT）</strong> が Claude Code＋OpenAI Codex の全社採用計画を公表（12/24、一般商用顧客としての利用で提携・確定契約はなし）。国内は <strong>NEC が BluStellar に「Code Modernization Plugin」</strong> を追加し、先行適用の日本総研案件で実装・テスト工数 約7割減・工期 約1/3 を報告（公開は12/4）。</p>\n\n<p><strong>ひとこと：</strong>年末で版が止まっている今は、新機能を待つより v2.1.354 の破壊的変更（特に Sonnet 5.6 の thinking 設定）を点検し、CLAUDE.md に「テスト1回・独立思考」を書いておく絶好のタイミング。</p>",
+    "sources": [
+      {
+        "title": "公式 CHANGELOG",
+        "url": "https://code.claude.com/docs/en/changelog"
+      },
+      {
+        "title": "What's new in Claude Code (Dec 21-27) — aiparabellum",
+        "url": "https://aiparabellum.com/whats-new-in-claude-code-dec-21-27/"
+      },
+      {
+        "title": "Opus 5.6 のプロンプト術6個を実測 — proflead",
+        "url": "https://proflead.dev/posts/claude-opus-5-6-prompting-tips/"
+      },
+      {
+        "title": "Getting the most out of Opus 5.6 — Addy Osmani",
+        "url": "https://claude.dev/blog/getting-the-most-out-of-opus-5-6/"
+      },
+      {
+        "title": "Claude Code と Codex の併用7パターン — claudecode-cases",
+        "url": "https://claudecode-cases.com/cases/codex-vs-claude-code-comparison/"
+      },
+      {
+        "title": "Australian Oilseeds (Nasdaq: COOT) 採用計画 — GlobeNewswire",
+        "url": "https://www.globenewswire.com/news-release/2026/12/24/3427252/0/en/australian-oilseeds-holdings-limited-announces-plans-to-adopt-openai-codex-and-anthropic-s-claude-code.html"
+      },
+      {
+        "title": "NEC BluStellar「Code Modernization Plugin」— ビジネス+IT",
+        "url": "https://www.sbbit.jp/article/cont1/189034"
+      }
+    ],
+    "id": "2026-12-29-claude-code"
+  },
+  {
+    "date": "2026-12-29",
+    "topic": "Next.js",
+    "title": "React 19 の react-dom リソースプリロードAPI を App Router で — 読み込み瀑布を「レンダー中の宣言」で先回りして潰す",
+    "lede": "App Router（RSC）では <head> を直接触れず next/head も使えないため「どこにリソースヒントを置くか」が長年の悩みだった。React 19 が安定化した prefetchDNS / preconnect / preload / preinit は、コンポーネントのレンダー中に関数を呼ぶだけで対応する link/script/style を <head> へ自動で巻き上げ・重複排除する公式回答。強度の階段の選び方、dedupe と呼ぶ場所の制約、font の crossOrigin 必須という落とし穴、next/font・next/image との二重化回避までを整理する。",
+    "articleHtml": "<p>Webの体感速度の多くは「必要な資産（フォント・CSS・LCP画像・外部API）の<strong>発見が遅い</strong>」ことで決まる。ブラウザはHTMLをパースして初めてサブリソースを知るため、深い位置で参照される資産は「HTML到着→パース→参照発見→DL開始」と直列化し、<strong>リクエスト瀑布</strong>になる。App Router（RSC）では <code>&lt;head&gt;</code> を直接触れず <code>next/head</code> も使えないため「どこにヒントを置くか」が長年の悩みだった（vercel/next.js Discussion #57877）。</p>\n\n<h4>何が新しいか：react-dom の5つ（+2）のプリロードAPI</h4>\n<p>React 19 が安定化した <code>prefetchDNS</code> / <code>preconnect</code> / <code>preload</code> / <code>preloadModule</code> / <code>preinit</code> / <code>preinitModule</code> がこの問題への公式回答。<strong>コンポーネントのレンダー中に関数を呼ぶだけ</strong>で、React が対応するヒント（<code>&lt;link&gt;</code> / <code>&lt;script&gt;</code> / <code>&lt;style&gt;</code>）を <code>&lt;head&gt;</code> へ自動で巻き上げ・重複排除する（内部機能 \"Float\"）。Next.js のストリーミングSSRと噛み合い、<strong>本文より先にヒントだけを即フラッシュ</strong>できる。</p>\n<figure class='fig'><svg viewBox='0 0 600 220' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <text x='20' y='26' font-size='14' font-weight='bold' fill='#1a1a1a'>ヒントの強度：弱い（安全）→ 強い（確実だが外すとコスト）</text>\n  <rect x='30' y='150' width='125' height='40' rx='5' fill='#eef6ff' stroke='#539bf5'/>\n  <text x='92' y='168' font-size='11' font-weight='bold' text-anchor='middle' fill='#0a3069'>prefetchDNS</text>\n  <text x='92' y='182' font-size='9' text-anchor='middle' fill='#57606a'>DNS解決だけ</text>\n  <rect x='170' y='115' width='125' height='75' rx='5' fill='#ddeeff' stroke='#539bf5'/>\n  <text x='232' y='133' font-size='11' font-weight='bold' text-anchor='middle' fill='#0a3069'>preconnect</text>\n  <text x='232' y='147' font-size='9' text-anchor='middle' fill='#57606a'>TCP+TLSまで</text>\n  <rect x='310' y='80' width='125' height='110' rx='5' fill='#cfe8ff' stroke='#0969da'/>\n  <text x='372' y='98' font-size='11' font-weight='bold' text-anchor='middle' fill='#0a3069'>preload</text>\n  <text x='372' y='112' font-size='9' text-anchor='middle' fill='#57606a'>取るだけ(as必須)</text>\n  <rect x='450' y='45' width='125' height='145' rx='5' fill='#b6e3ff' stroke='#0969da'/>\n  <text x='512' y='63' font-size='11' font-weight='bold' text-anchor='middle' fill='#0a3069'>preinit</text>\n  <text x='512' y='77' font-size='9' text-anchor='middle' fill='#57606a'>取って即実行/適用</text>\n  <text x='30' y='212' font-size='10' fill='#666'>prefetchDNS ⊂ preconnect（接続を温める） ／ preload → preinit（取る→使う）</text>\n</svg><figcaption>図1：react-dom リソースヒント4種の強度の階段</figcaption></figure>\n<p>覚え方は「弱い→強い」の階段。<strong>prefetchDNS</strong>（DNS解決だけ・最安）⊂ <strong>preconnect</strong>（TCP＋TLSまで接続を温める）、そして <strong>preload</strong>（取るだけ・<code>as</code> 必須）→ <strong>preinit</strong>（取って即実行／適用、<code>precedence</code> で挿入位置）。使う資産の確度に応じて選ぶ。</p>\n\n<h4>仕組みと落とし穴</h4>\n<p><strong>dedupe</strong>：同一 <code>href</code> なら何回呼んでも1回扱い——深いコンポーネントで気軽に呼べる設計。<strong>呼ぶ場所</strong>：クライアントはどこでもOK、SSR / Server Components は「レンダリング中（起点の非同期含む）」で呼んだときだけ効き、モジュールのトップレベル等は無視される。最大の落とし穴は <strong><code>as:\"font\"</code> / <code>as:\"fetch\"</code> での <code>crossOrigin</code> 必須</strong>——付けないとプリロードが二重DLになって丸ごと無駄になる。</p>\n<pre><code>import { preconnect, prefetchDNS } from 'react-dom';\n\nexport default async function Page() {\n  preconnect('https://images.example-cdn.com'); // 使うのは確実、URLは未定\n  prefetchDNS('https://analytics.example.com'); // 使うかも → DNSだけ\n  const data = await getData();                 // サスペンドしてもヒントは先に head へ\n  return &lt;Content data={data} /&gt;;\n}</code></pre>\n\n<h4>Next.js 既存最適化と二重化しない</h4>\n<p><code>next/font</code> は使用フォントへ <code>preload</code>＋<code>preconnect</code> を自動付与、<code>next/image</code> の priority / preload はLCP画像へ <code>preload</code> を自動付与する。<strong>同じ資産を手で温め直さない</strong>のが鉄則。手動 <code>preload</code> は背景画像・外部埋め込みなど <code>next/image</code> を使えない特殊ケースに限定し、残りは <code>preconnect</code> / <code>prefetchDNS</code> の弱いヒントに留める。LCPに無関係な資産を大量に <code>preload</code> すると本命の帯域を奪って<strong>かえって遅くなる</strong>。なお「Server Component から呼んでも <code>&lt;head&gt;</code> に出ない」実挙動に当たったら、ヒントを <code>'use client'</code> の小コンポーネントのレンダー中（<code>useEffect</code> でなく）に移すと確実に出る。</p>\n\n<p><strong>ひとこと：</strong>App Router で「<code>&lt;head&gt;</code> にヒントを入れたい」唯一のReact公式経路。まずは外部APIドメインへの <code>preconnect</code> と、next/font・next/image が拾わないクリティカル資産1〜2個の <code>preload</code> から。font には必ず <code>crossOrigin</code>。</p>",
+    "sources": [
+      {
+        "title": "React 公式: preload",
+        "url": "https://react.dev/reference/react-dom/preload"
+      },
+      {
+        "title": "React 公式: preinit",
+        "url": "https://react.dev/reference/react-dom/preinit"
+      },
+      {
+        "title": "React 公式: preconnect",
+        "url": "https://react.dev/reference/react-dom/preconnect"
+      },
+      {
+        "title": "React v19 リリースノート（Resource Preloading）",
+        "url": "https://react.dev/blog/2024/12/05/react-19"
+      },
+      {
+        "title": "vercel/next.js Discussion #57877",
+        "url": "https://github.com/vercel/next.js/discussions/57877"
+      },
+      {
+        "title": "Next.js: optimizing prefetching",
+        "url": "https://nextjs.org/docs/app/guides/optimizing-prefetching"
+      }
+    ],
+    "id": "2026-12-29-nextjs"
+  },
+  {
+    "date": "2026-12-29",
+    "topic": "Flutter",
+    "title": "Dart 3.15 の「this の型プロモーション」を先取り — あわせて flutter_animate・signals・DevTools Rebuild Stats",
+    "lede": "Flutter は年末もバージョン据え置き（stable 3.50.4 / Dart 3.14.4、beta 3.52.0-0.2.pre / Dart 3.15.0）。新リリースが止まる今日は、次の stable で来る Dart 3.15 の目玉「this の型プロモーション」を先取り整理（sealed class の状態分岐で self 退避が不要に）。あわせて宣言的アニメの flutter_animate、細粒度リアクティビティの signals、無駄 rebuild を現行犯で捕らえる DevTools Rebuild Stats を押さえる。",
+    "articleHtml": "<p>Flutter は年末もバージョン据え置きが続く——stable <code>3.50.4</code> / Dart 3.14.4（12/21 以降8日）、beta <code>3.52.0-0.2.pre</code> / Dart 3.15.0（12/19 以降10日）。新リリースが止まる今日は、次の stable で来る <strong>Dart 3.15 の目玉「<code>this</code> の型プロモーション」</strong>を先取りで押さえる。</p>\n\n<h4>Dart 3.15：this がサブタイプへ昇格する</h4>\n<p>メソッドやゲッター内で <code>if (this is SubType) { ... }</code> と型チェックすると、その分岐の中で <strong><code>this</code> 自体がそのサブタイプに昇格</strong>し、サブタイプのメンバーを <code>this.member</code> でも無印の <code>member</code> でも直接読める。従来は <code>final self = this;</code> と<strong>ローカル変数へ退避</strong>してから <code>self is SubType</code> を判定する必要があった。sealed class の状態分岐が素直に書けるようになる。</p>\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='monospace'>\n  <text x='20' y='26' font-size='13' font-weight='bold' fill='#1a1a1a' font-family='sans-serif'>Dart 3.15：this の型プロモーション</text>\n  <rect x='20' y='40' width='270' height='145' rx='6' fill='#fbe9eb' stroke='#cf222e'/>\n  <text x='32' y='60' font-size='11' font-weight='bold' fill='#cf222e' font-family='sans-serif'>従来（self へ退避が必要）</text>\n  <text x='32' y='86' font-size='11' fill='#24292f'>final self = this;</text>\n  <text x='32' y='108' font-size='11' fill='#24292f'>if (self is UploadFailed) {</text>\n  <text x='44' y='130' font-size='11' fill='#24292f'>return self.retryAfter;</text>\n  <text x='32' y='152' font-size='11' fill='#24292f'>}</text>\n  <rect x='310' y='40' width='270' height='145' rx='6' fill='#e6f4ea' stroke='#1a7f37'/>\n  <text x='322' y='60' font-size='11' font-weight='bold' fill='#1a7f37' font-family='sans-serif'>3.15（this を直接昇格）</text>\n  <text x='322' y='97' font-size='11' fill='#24292f'>if (this is UploadFailed) {</text>\n  <text x='334' y='119' font-size='11' fill='#24292f'>return retryAfter;</text>\n  <text x='322' y='141' font-size='11' fill='#24292f'>}</text>\n</svg><figcaption>図1：型チェックした分岐内で this がサブタイプへ昇格し、self 退避が不要に</figcaption></figure>\n<p>利用には language version 3.15（<code>pubspec.yaml</code> の <code>sdk: ^3.15.0</code>）が要り、現 stable の Dart 3.14.4 にはまだ無い（IDE 更新だけでは有効化されない）。SDK 下限を上げると <code>unnecessary_this_alias</code> lint が旧 <code>self</code> エイリアスを拾う。3.14 も併サポートするならエイリアスは残し、<strong>CI で新旧 constraint 両方を検証</strong>してから上げるのが安全。</p>\n\n<h4>宣言的アニメ：flutter_animate</h4>\n<p><code>AnimationController</code> も <code>StatefulWidget</code> も書かず、<code>Text('Hi').animate().fadeIn(duration: 600.ms).slide()</code> のように任意 widget に生えた <code>.animate()</code> で Effect をチェーンする（gskinner・4.5.2）。未指定値は直前 Effect から継承、既定は<strong>同時再生</strong>で、<code>.then(delay:)</code> で順送り（staggered）を宣言的に書ける。リストは children に <code>.animate(interval: 400.ms)</code> でずらす。細かい反復・反転・物理が要るなら素の controller が依然有利で、定型の入場・強調を最短で書くのが本領。</p>\n\n<h4>細粒度リアクティビティ：signals</h4>\n<p><code>signal()</code> / <code>computed()</code> / <code>effect()</code> で値を購読し、<strong>実際に読んだ <code>Watch</code> だけ</strong>を再構築する（Rody Davis・6.x）。provider 変化で広く rebuild しがちな構図との差はここ。ただし Riverpod の <code>autoDispose</code> に当たる自動破棄がなく、画面ごとの signal は <code>initState</code> で生成し <code>dispose</code> で後始末しないとリークする。<strong>サービス層は Riverpod、UI 状態は signals</strong> の併用も実戦的。</p>\n\n<h4>無駄な rebuild は DevTools で現行犯</h4>\n<p>Performance ビューの <strong>Rebuild Stats</strong>（Flutter 3.24+）は widget ごとの rebuild 回数をリアルタイム集計し、過剰な箇所からコードへジャンプできる（必ず profile build で計測）。直し方の定番は (1)<code>const</code> コンストラクタで rebuild を短絡 (2)<code>setState()</code> を最小 widget に局所化 (3)大きな <code>build()</code> を helper 関数でなく <code>StatelessWidget</code> クラスに分割 (4)アニメの静的部分は <code>AnimatedBuilder</code> の <code>child</code> に逃がす (5)頻繁に再描画する subtree は <code>RepaintBoundary</code>。</p>\n\n<p><strong>ひとこと：</strong>Dart 3.15 の <code>this</code> 昇格は sealed class と相性抜群だが stable 入りは次版。今は flutter_animate で定型アニメを削り、Rebuild Stats で無駄 rebuild を現行犯で潰すのが年末の実利。</p>",
+    "sources": [
+      {
+        "title": "releases_macos.json（公式リリース manifest）",
+        "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+      },
+      {
+        "title": "Dart 3.15 Beta: How Type Promotion of this Works — FlutterFever",
+        "url": "https://flutterfever.com/dart-3-15-beta-this-type-promotion/"
+      },
+      {
+        "title": "flutter_animate（pub.dev）",
+        "url": "https://pub.dev/packages/flutter_animate"
+      },
+      {
+        "title": "signals / signals_flutter（pub.dev）",
+        "url": "https://pub.dev/packages/signals"
+      },
+      {
+        "title": "DevTools の Rebuild Stats — Code with Andrea",
+        "url": "https://codewithandrea.com/tips/devtools-performance-rebuild-stats/"
+      }
+    ],
+    "id": "2026-12-29-flutter"
+  },
+  {
+    "date": "2026-12-29",
+    "topic": "GitHub Trending",
+    "title": "12/29の話題リポジトリ — 新言語製ヘッドレスブラウザ・Wine方式Android互換・$6衛星電波リスナー",
+    "lede": "本日の急上昇3本に共通するのは「重い定番を捨てて作り直す」——Chromium・Android エミュレータ・高価なSDR/GPSを外し、桁違いに軽く同じ仕事をこなす新顔（いずれも公開数日）が並んだ。",
+    "articleHtml": "<p>今日の非既出・急上昇から3本。貫く傾向は明快で、どれも<strong>「重い定番を捨てて一から作り直す」</strong>——スクレイピングの Chromium、Android 検証のエミュレータ、電波受信の高価な SDR/GPS を外し、桁違いに軽い構成で同じ仕事に挑む新顔ばかり（いずれも公開から数日）。各リポについて「解決したい課題」と「提供する機能」を押さえる。</p>\n<figure class='fig'><svg viewBox='0 0 600 240' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'>\n  <rect x='10' y='10' width='580' height='220' rx='8' fill='#f6fff9' stroke='#2da44e'/>\n  <line x1='10' y1='46' x2='590' y2='46' stroke='#2da44e'/>\n  <text x='24' y='34' font-size='11' font-weight='bold' fill='#1a7f37'>リポジトリ</text>\n  <text x='175' y='34' font-size='11' font-weight='bold' fill='#1a7f37'>解決したい課題</text>\n  <text x='400' y='34' font-size='11' font-weight='bold' fill='#1a7f37'>提供する機能</text>\n  <text x='24' y='80' font-size='10' font-weight='bold' fill='#24292f'>blood-browser</text>\n  <text x='175' y='80' font-size='10' fill='#333'>Chromium同梱で重い</text>\n  <text x='400' y='74' font-size='10' fill='#333'>26MB単一バイナリの</text>\n  <text x='400' y='88' font-size='10' fill='#333'>ヘッドレスブラウザ</text>\n  <line x1='10' y1='110' x2='590' y2='110' stroke='#d0e9d8'/>\n  <text x='24' y='146' font-size='10' font-weight='bold' fill='#24292f'>tinydroid</text>\n  <text x='175' y='146' font-size='10' fill='#333'>エミュが重い(約3GB)</text>\n  <text x='400' y='140' font-size='10' fill='#333'>Wine方式のAndroid</text>\n  <text x='400' y='154' font-size='10' fill='#333'>互換レイヤ(約6MB)</text>\n  <line x1='10' y1='176' x2='590' y2='176' stroke='#d0e9d8'/>\n  <text x='24' y='210' font-size='10' font-weight='bold' fill='#24292f'>esp32-space-obs.</text>\n  <text x='175' y='210' font-size='10' fill='#333'>高価なSDR/GPSが要る</text>\n  <text x='400' y='204' font-size='10' fill='#333'>$6 ESP32で電波受信</text>\n  <text x='400' y='218' font-size='10' fill='#333'>+ドップラー測位</text>\n</svg><figcaption>図1：今日の話題3本「重い定番を捨てて作り直す」対応表</figcaption></figure>\n\n<h4>context-dot-dev/blood-browser（JavaScript・⭐約4.2k）</h4>\n<p><strong>解決したい課題：</strong>スクレイピングやエージェントのブラウジングは、Chromium を同梱する従来ツール（Playwright / Puppeteer 等）が重く、大規模クロールやエージェント基盤には不利だった。<strong>提供する機能：</strong>急上昇中の新言語 Blood で一から書かれた、Chromium 非同梱の<strong>約26MB単一バイナリ</strong>のヘッドレスブラウザ。ページのJSを実行して html / markdown / links / extract / screenshot / pdf を返し、Playwright・Puppeteer(CDP)・Selenium の差し替え先や MCP サーバ（Claude Code / Codex / Cursor）としても使える。12/25公開から4日で★約4.2k（平均約1,060★/日）と本日の非既出最速級。音声・動画・Windows は未対応でセキュリティ監査前の初期段階（ベンチは要検証）。</p>\n\n<h4>zhinea/tinydroid（C〔実体は Rust/Java 中心〕・⭐約550）</h4>\n<p><strong>解決したい課題：</strong>Android 実機検証はエミュレータが重く（Android Studio エミュで RAM 約2,962MB／ディスク3.2GB）、CI や手元検証の足かせになる。<strong>提供する機能：</strong>著者いわく「Wine の Android 版」。端末イメージを起動せず Windows・Linux・ブラウザで Android 11 アプリを動かす<strong>互換レイヤ</strong>で、AOSP11 を1プロセスで動かし、ARM64 ネイティブlibを実行時に x86-64 へ変換、ゲストカーネル無しで syscall を自前処理する。Markor 実行で RAM 約6MB／ディスク約120MB と桁違いに軽い。APKドラッグ起動、adb/logcat、Flutter/React Native 対応、WASM のブラウザ版も。12/28公開当日に★約550（bot・量産・チートは明確に禁止・Apache-2.0・実験的）。</p>\n\n<h4>Keven-Crick/esp32-space-observatory（Python・⭐約540）</h4>\n<p><strong>解決したい課題：</strong>身近な電波の受信や測位には、高価な SDR 機材や GPS が必要で、個人のシチズンサイエンスには敷居が高かった。<strong>提供する機能：</strong>$6 の ESP32-C6 とシール型アンテナだけで、Starlink Direct to Cell(1992.5MHz) や LTE/5G を<strong>受信専用</strong>で拾い（ファームが送信を拒否・計数）、GPS を使わず<strong>ブラインド・ドップラー測位</strong>で受信地点を推定、3D WebGL2 の星空画面に可視化する。ハードを持たないデモモードも同梱。12/25公開から4日で★約540。$5 ESP32でLTEを実現した NoModem と同じ「安価なESP32×電波」の流れで、こちらは“聴く”切り口が新鮮（位置データはローカル保持・GPL-3.0・研究/教育用途）。</p>\n\n<p><strong>自分が試すなら：</strong>まず blood-browser を MCP サーバとして Claude Code につなぎ、クロール系タスクの Chromium 依存を外せるか試す。Android を触るなら tinydroid で CI の軽量検証を試す。esp32 系はハード無しのデモモードで UI だけ先に触れる。いずれも初期段階なので本番前提にはしない。</p>",
+    "sources": [
+      {
+        "title": "context-dot-dev/blood-browser",
+        "url": "https://github.com/context-dot-dev/blood-browser"
+      },
+      {
+        "title": "zhinea/tinydroid",
+        "url": "https://github.com/zhinea/tinydroid"
+      },
+      {
+        "title": "Keven-Crick/esp32-space-observatory",
+        "url": "https://github.com/Keven-Crick/esp32-space-observatory"
+      }
+    ],
+    "id": "2026-12-29-github-trending"
+  }
+]
