@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ホールド・トゥ・コンファーム（長押し確定ボタン）— 肝は見た目でなく「押し続けられない人への代替経路」。setPointerCapture と Server Action 連携 — デイリー技術深掘り 読み物</title><meta name="description" content="削除・退会・送金など不可逆な操作を、確認ダイアログの代わりに「ボタンを一定時間押し続ける」ことで確定するパターン。押す間プログレスが満ち、満ちた瞬間に発火、途中で離すとキャンセル。iOSの電源長押しやGitHubの hold to authorize で定着し、2026年はSaaS/ダッシュボードのUIキットに広く採用。だがこのパターンの本体は見た目でなく、運動機能・支援技術・キーボードの人向けの代替経路の設計にある。Pointer Events統一・setPointerCapture・キャンセル網羅・a11y代替・Next.js App Router での 'use client' 島＋Server Action＋useOptimistic を掘る。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="ホールド・トゥ・コンファーム（長押し確定ボタン）— 肝は見た目でなく「押し続けられない人への代替経路」。setPointerCapture と Server Action 連携 — デイリー技術深掘り 読み物"><meta property="og:description" content="削除・退会・送金など不可逆な操作を、確認ダイアログの代わりに「ボタンを一定時間押し続ける」ことで確定するパターン。押す間プログレスが満ち、満ちた瞬間に発火、途中で離すとキャンセル。iOSの電源長押しやGitHubの hold to authorize で定着し、2026年はSaaS/ダッシュボードのUIキットに広く採用。だがこのパターンの本体は見た目でなく、運動機能・支援技術・キーボードの人向けの代替経路の設計にある。Pointer Events統一・setPointerCapture・キャンセル網羅・a11y代替・Next.js App Router での 'use client' 島＋Server Action＋useOptimistic を掘る。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>ホールド・トゥ・コンファーム（長押し確定ボタン）— 肝は見た目でなく「押し続けられない人への代替経路」。setPointerCapture と Server Action 連携</h1> <p class="lede">削除・退会・送金など不可逆な操作を、確認ダイアログの代わりに「ボタンを一定時間押し続ける」ことで確定するパターン。押す間プログレスが満ち、満ちた瞬間に発火、途中で離すとキャンセル。iOSの電源長押しやGitHubの hold to authorize で定着し、2026年はSaaS/ダッシュボードのUIキットに広く採用。だがこのパターンの本体は見た目でなく、運動機能・支援技術・キーボードの人向けの代替経路の設計にある。Pointer Events統一・setPointerCapture・キャンセル網羅・a11y代替・Next.js App Router での &#39;use client&#39; 島＋Server Action＋useOptimistic を掘る。</p> <div class="meta"> <span>📅 2026年12月30日</span> <span>⏱ 約5分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="1"><p>破壊的・不可逆なアクション（削除・退会・支払い確定・送金など）を、<strong>“Are you sure?” ダイアログの代わりにボタンを一定時間押し続けて確定</strong>させるパターン。押している間はプログレス（塗り・リング）が満ち、満ちた瞬間にアクションが発火、途中で離すとキャンセルになる。iOS の電源長押し、GitHub の “hold to authorize”、各種ダッシュボードの削除で定着し、2026年は SaaS の UI キットに広く採用されている。なぜ効くか——モーダルは脊髄反射で OK され誤操作が減らないが、長押しは<strong>「押し続ける連続した時間」そのものが熟慮の猶予</strong>になり、読むテキストがなく視線が留まらずフローを中断せず、キャンセルも離すだけで自然だ。</p>
+<h4 id="sec-1">保持時間の目安</h4>
+<p>あるチームの運用例では、<strong>不可逆（削除）＝約3秒</strong>、他者に波及する重大操作（請求キャンセル等）＝<strong>最大5秒</strong>、容易に戻せる操作（非公開化・一時停止）＝<strong>1〜1.5秒</strong>。頻繁で戻せる操作には使わない。長めの保持は「少し煩わしい」が、それが抑止の目的である。</p>
+<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#eef5ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>保持時間の目安：取り返しのつかなさで決める</text><text x='70' y='54' font-size='9' fill='#334155'>戻せる操作（非公開/一時停止）</text><rect x='300' y='44' width='70' height='16' rx='3' fill='#93c5fd'></rect><text x='378' y='56' font-size='8.4' fill='#1e40af'>1〜1.5秒</text><text x='70' y='88' font-size='9' fill='#334155'>不可逆（削除）</text><rect x='300' y='78' width='150' height='16' rx='3' fill='#6366f1'></rect><text x='458' y='90' font-size='8.4' fill='#3730a3'>約3秒</text><text x='70' y='122' font-size='9' fill='#334155'>重大・他者に波及（請求取消等）</text><rect x='300' y='112' width='250' height='16' rx='3' fill='#4338ca'></rect><text x='300' y='142' font-size='8' fill='#64748b'>※頻繁で戻せる操作には使わない。長さは抑止のためのわずかな摩擦。</text></svg><figcaption>図1：バーが長いほど「押し続ける猶予」が長い＝誤操作の抑止力。</figcaption></figure>
+<h4 id="sec-2">仕組みの肝 — setPointerCapture とキャンセルの網羅</h4>
+<p>(1) <strong>Pointer Events で mouse/touch/pen を一系統に</strong>扱い、開始時に <code>setPointerCapture(e.pointerId)</code> を呼ぶと、指やカーソルがボタン外・画面外へ出ても <code>move</code>/<code>up</code> が届き続ける（忘れると速い離脱でホールドが切れる最頻出バグ）。(2) マウスは <code>pointerleave</code> で離脱を検知できるが、<strong>タッチは指がボタン外へ滑っても leave が確実に出ない</strong>ので、<code>pointermove</code> で接触点をヒットテストして補う。(3) キャンセルの発火源は網羅的に——早すぎる離し・ボタン外へ出る・<code>lostpointercapture</code>・<code>pointercancel</code>（着信/システムジェスチャ）・<code>blur</code>・<code>visibilitychange</code>・<code>Escape</code>。</p>
+<figure class='fig'><pre class='mermaid'>flowchart LR
+  I["idle"] -->|"pointerdown / Space"| H["holding（プログレス上昇）"]
+  H -->|"満了（timer）"| C["confirmed＝発火"]
+  H -->|"離す / 外へ / cancel / Esc"| I</pre><figcaption>図2：状態は idle→holding→confirmed の3つ。満了前の離脱はすべて idle へ戻す。</figcaption></figure>
+<p>プログレス表現は3系統——<strong>純CSS塗り</strong>（<code>clip-path: inset</code> を <code>linear</code> で満たし「塗り位置＝経過時間」を一致、JS のタイマーと CSS の <code>--hold-duration</code> を<strong>同じ定数</strong>から出す）、<strong>conic-gradient リング</strong>（<code>@property --value</code> 登録で補間）、<strong>SVG/rAF</strong>（<code>setInterval</code> の固定増分はドリフトで「99%で止まる」ので実時刻ベース）。</p>
+<pre><code>btn.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || btn.disabled) return;
+  btn.setPointerCapture(e.pointerId);     // 画面外でも追従
+  startHold();                            // CSS --hold-duration と同一定数のtimer
+});
+['pointerup','pointerleave','lostpointercapture','pointercancel']
+  .forEach(ev => btn.addEventListener(ev, cancelHold));</code></pre>
+<h4 id="sec-3">アクセシビリティ（本パターンの本体）</h4>
+<p>本当の肝は見た目でなく<strong>「押し続けられない人への代替経路」</strong>だ。キーボードは <code>Space</code>/<code>Enter</code> で同じ時限ホールドを開始（<code>repeat</code> は無視、<code>keyup</code> でキャンセル）。結果は <code>role="status"</code> で通知（300ms 未満の軽タップは無言）。そして運動機能・支援技術向けに<strong>非時限の代替を必ず用意</strong>——ポインタ由来でない <code>click</code>（<code>e.detail===0</code>＝キーボード/AT の発火）を検出し、<code>&lt;dialog&gt;.showModal()</code> で承認フローを出す。WCAG 2.2.1（Timing Adjustable）の思想で、「長押しだけが唯一の確定手段」にしない。<code>prefers-reduced-motion</code> では進捗（＝情報）は残し、跳ねなどの装飾だけ外す。<code>touch-action:none</code>・<code>user-select:none</code> を敷き、必ず本物の <code>&lt;button&gt;</code> を使う。</p>
+<h4 id="sec-4">Next.js（App Router）での置き方</h4>
+<p>ポインタ・タイマー・<code>window</code> を触る<strong>ホールド制御の殻だけ <code>'use client'</code> の小島</strong>に隔離し、ページ・データ取得・一覧 map は RSC のまま <code>children</code> で流す。満了（<code>holdconfirm</code>）で <strong>Server Action</strong> を発火し、破壊的削除は <code>useOptimistic</code> で押し切った瞬間に UI から除去→失敗でロールバック、<code>useActionState</code> の <code>isPending</code> で二重発火を抑止、確定後は <code>revalidateTag</code>/<code>revalidatePath</code> で一覧を最新化する。さらにボタンを <code>&lt;form action={serverAction}&gt;</code> の本物の <code>&lt;button&gt;</code> にしておけば、<strong>JS 未ロードでも素の POST で確定が成立</strong>（プログレッシブエンハンスメント）。初期 state=idle・progress=0 で描けば SSR とクライアント初回が一致しハイドレーション mismatch も出ない。</p>
+<h4 id="sec-5">ひとことまとめ</h4>
+<p>「<strong>setPointerCapture 必須・タッチは pointermove で補完・時間と CSS を同一定数・AT 代替を必ず・progress は残す</strong>」。見た目のコストは低いのに誤操作を実質ゼロにできる。手軽に始めるなら依存ゼロ約4kB の <code>holdin</code>、凝るなら Motion で progress を motion value として回す。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://microinteractions.dev/hold-confirm/" target="_blank" rel="noopener noreferrer"> JavaScript hold-to-confirm button（Microinteractions） </a> </li><li> <a href="https://sinja.io/blog/hold-to-confirm-button-react-framer-motion" target="_blank" rel="noopener noreferrer"> Building a «hold to confirm» button with Framer Motion（sinja.io） </a> </li><li> <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/progress-ring" target="_blank" rel="noopener noreferrer"> Progress ring（Chrome for Developers） </a> </li><li> <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" target="_blank" rel="noopener noreferrer"> Understanding SC 2.5.7: Dragging Movements（W3C WAI / WCAG 2.2） </a> </li><li> <a href="https://github.com/Josmolmor/holdin" target="_blank" rel="noopener noreferrer"> holdin（依存ゼロ4kBライブラリ・GitHub） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 保持時間の目安 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 仕組みの肝 — setPointerCapture とキャンセルの網羅 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> アクセシビリティ（本パターンの本体） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> Next.js（App Router）での置き方 </a> </li><li> <a href="#sec-5" data-toc="sec-5"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-30</div> <div>⏱ 読了 約5分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

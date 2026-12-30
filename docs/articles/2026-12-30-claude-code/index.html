@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/30 — 公式は v2.1.358 据え置き（年末6日連続で更新停止）。実質の最新は5.6既定化、thinking常時オン＋Boris『12 Tips』で年末の棚卸し — デイリー技術深掘り 読み物</title><meta name="description" content="JST 12/30（水）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜30 の6日連続で新規リリースなし。年末休暇の更新停止が続くので、実質の最新機能は依然 v2.1.354（12/21）の Opus 5.6／Sonnet 5.6 既定化。料金は5.5据え置き（Opus $4/$20・Sonnet $2/$10）、両モデルとも thinking が常時オンで無効化はエラー、年末は対象有料プランの枠が実質2倍（〜1/3）。生みの親 Boris Cherny の『2026年の使い方』12 Tips と Opus 5.6 の実測（約12%速・コード約45%減）から、年末に効く棚卸しを読む。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/30 — 公式は v2.1.358 据え置き（年末6日連続で更新停止）。実質の最新は5.6既定化、thinking常時オン＋Boris『12 Tips』で年末の棚卸し — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 12/30（水）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜30 の6日連続で新規リリースなし。年末休暇の更新停止が続くので、実質の最新機能は依然 v2.1.354（12/21）の Opus 5.6／Sonnet 5.6 既定化。料金は5.5据え置き（Opus $4/$20・Sonnet $2/$10）、両モデルとも thinking が常時オンで無効化はエラー、年末は対象有料プランの枠が実質2倍（〜1/3）。生みの親 Boris Cherny の『2026年の使い方』12 Tips と Opus 5.6 の実測（約12%速・コード約45%減）から、年末に効く棚卸しを読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>12/30 — 公式は v2.1.358 据え置き（年末6日連続で更新停止）。実質の最新は5.6既定化、thinking常時オン＋Boris『12 Tips』で年末の棚卸し</h1> <p class="lede">JST 12/30（水）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜30 の6日連続で新規リリースなし。年末休暇の更新停止が続くので、実質の最新機能は依然 v2.1.354（12/21）の Opus 5.6／Sonnet 5.6 既定化。料金は5.5据え置き（Opus $4/$20・Sonnet $2/$10）、両モデルとも thinking が常時オンで無効化はエラー、年末は対象有料プランの枠が実質2倍（〜1/3）。生みの親 Boris Cherny の『2026年の使い方』12 Tips と Opus 5.6 の実測（約12%速・コード約45%減）から、年末に効く棚卸しを読む。</p> <div class="meta"> <span>📅 2026年12月30日</span> <span>⏱ 約5分</span> <span>🔗 出典 6 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>JST 12/30（水）時点の公式 CHANGELOG 最新は <code>v2.1.358</code>（米国12/24・Windows 向け）のままで、<strong>12/25〜30 の6日連続で新規リリースはなし</strong>（年末休暇による更新停止が継続）。<code>v2.1.358</code> 自体は Windows の auto モードが出力先を書かない <code>rm</code>（<code>cd out &amp;&amp; rm -rf *</code> 等）も確認する安全策のみで機能追加はなく、<strong>実質の最新機能ウェーブは依然 v2.1.354</strong>(12/21)＝Opus 5.6／Sonnet 5.6 の既定化（160エントリ・うちバグ修正99件）だ。新機能が止まる年末は、5.6 移行の点検と設定の棚卸しに向く時期である。</p>
+<h4 id="sec-1">何が重要か — 料金据え置き・ベンチ・thinking 常時オン</h4>
+<p>DataCamp の解説によれば、料金は 5.5 から<strong>据え置き</strong>で Opus 5.6＝入力$4/出力$20・Sonnet 5.6＝$2/$10（百万トークン、Google Cloud の高速 Opus は$8/$40）。ベンチは Opus 5.6 が多くで首位で、<strong>FrontierCode 2.0</strong> で 57.6% vs 52.1%、<strong>Terminal-Bench 4.1</strong> で 73.0% vs 67.9%。運用上の最大の変化は、<strong>両モデルとも thinking が常時オン</strong>で、無効化しようとするとエラーになる点——プロンプトは「考えさせるか」でなく「どれだけの effort で考えさせるか」に発想を切り替える。Claude Code 既定では Sonnet 5.6 は medium で約+10%コスト、low なら 42%・約$0.48/タスク。対象有料プラン（Pro/Max/Ultra/Team/シート制 Enterprise）は 12/21〜1/3 に<strong>利用枠が実質2倍</strong>になっている。</p>
+<figure class='fig'><svg viewBox='0 0 600 160' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='160' fill='#faf5ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>Opus 5.6 / Sonnet 5.6 早見（料金据え置き・thinking常時オン）</text><line x1='16' y1='36' x2='584' y2='36' stroke='#d6bcfa'></line><text x='22' y='51' font-size='9' font-weight='bold' fill='#5b21b6'>指標</text><text x='330' y='51' font-size='9' font-weight='bold' fill='#7c3aed'>Opus 5.6</text><text x='470' y='51' font-size='9' font-weight='bold' fill='#1e40af'>Sonnet 5.6</text><line x1='16' y1='59' x2='584' y2='59' stroke='#eaddfd'></line><text x='22' y='80' font-size='8.6' fill='#0f172a'>料金（入力/出力・百万tok）</text><text x='330' y='80' font-size='8.6' fill='#334155'>$4 / $20</text><text x='470' y='80' font-size='8.6' fill='#334155'>$2 / $10</text><line x1='16' y1='90' x2='584' y2='90' stroke='#f1e9fe'></line><text x='22' y='111' font-size='8.6' fill='#0f172a'>FrontierCode 2.0</text><text x='330' y='111' font-size='8.6' fill='#15803d'>57.6%</text><text x='470' y='111' font-size='8.6' fill='#334155'>52.1%</text><line x1='16' y1='121' x2='584' y2='121' stroke='#f1e9fe'></line><text x='22' y='142' font-size='8.6' fill='#0f172a'>Terminal-Bench 4.1 / thinking</text><text x='330' y='142' font-size='8.6' fill='#15803d'>73.0% / 常時オン</text><text x='470' y='142' font-size='8.6' fill='#334155'>67.9% / 常時オン</text></svg><figcaption>図1：料金は据え置き、thinking は無効化不可（しようとするとエラー）。</figcaption></figure>
+<h4 id="sec-2">実測 — 速く・短く、ただし単発＆過大申告に注意</h4>
+<p>agentsroom の同一タスク実測（JavaScript の cron 式パーサ実装、隠しテスト54件）では、Opus 5.6／5.5 とも <strong>54/54 合格で品質差は出ず</strong>。ただし 5.6 は <strong>157秒 vs 178秒（約12%速）</strong>・本体 <strong>149行 vs 273行（約45%短）</strong>とより速く簡潔で、コストはほぼ同（$0.72 vs $0.73）。注意点として、各1回実行かつ課題を Opus 5.6 エージェントが用意しており、Anthropic 公表値（FrontierCode 2.0 medium で 56% vs 31% 等）は未再現。自己申告（実バグ修正の過大申告傾向も報告）は検証前提で扱いたい。</p>
+<h4 id="sec-3">運用 — Boris Cherny『2026年の使い方』12 Tips</h4>
+<p>生みの親 Boris Cherny が 12/23 に公開した『今の使い方』の核は「委任」と「検証」だ。(1) 多数のターミナルタブより <strong>Projects で作業（本人は約95%）</strong>、大きめのタスクは丸ごと委ね、Claude がサブエージェントを使って進め詰まった時だけ報告させる。(2) <code>.claude/skills/</code> に <strong>“verify”スキル</strong>を置き、プロジェクトの試し方（iOS=シミュレータ／Web=Chrome 拡張／バックエンド=Docker）を明示して自己検証させる。(3) <strong>auto mode</strong> で承認を削減（別の Claude が各ツール呼び出しの可否を判定、誤停止は <code>/permissions</code> で許可）。さらに PRODUCT.md・DESIGN.md・SECURITY.md（脅威モデル含む）をリポジトリに置いて文脈を補強する。</p>
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["大きめタスク"] --> B["Projectsに委任（約95%）"]
+  B --> C["Claudeがサブエージェントで進行"]
+  C --> D[".claude/skills のverifyで自己検証"]
+  D --> E{"詰まった?"}
+  E -->|"はい"| F["人間に報告"]
+  E -->|"いいえ"| G["auto modeで承認削減し継続"]</pre><figcaption>図2：手順でなく目標・文脈・検証手段を渡し、詰まった時だけ人が介在する。</figcaption></figure>
+<h4 id="sec-4">注意点・自分が試すなら</h4>
+<p>5.6 は「選べないこと」がある——fyve の整理では、<code>v2.1.354</code> 未満だと <code>opus</code> エイリアスが<strong>無言で 5.5 のまま</strong>、モデル名はハイフンの <code>claude-opus-5-6</code>（ドット不可）、Free は不可、<strong>Enterprise は既定オフ</strong>で管理者が Organization settings &gt; Models で有効化する必要があり、Bedrock・一部リージョン・fast モードは 5.5 にルーティングされ得る。まず <code>claude --version</code> で確認し最新へ更新、<code>/model claude-opus-5-6</code> で明示、<code>/effort</code> を再設定（アップグレードで medium に戻るため）するのが入り口だ。</p>
+<h4 id="sec-5">ひとことまとめ</h4>
+<p>新リリースのない年末だが宿題は明確——<strong>既定を Opus 5.6 に上げて <code>/effort</code> を再設定し、thinking 常時オンを前提に長さ・計画の要否を明示、Projects＋verify スキルで自己検証を回す</strong>。枠が実質2倍（〜1/3）の今のうちに重い検証やリファクタを回しておこう。Windows 勢は <code>claude update</code> で v2.1.358 を確認。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://www.datacamp.com/ja/blog/opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener noreferrer"> Opus 5.6 / Sonnet 5.6 解説（DataCamp 日本語版） </a> </li><li> <a href="https://technews.tw/2026/12/24/boris-cherny-s-tips-for-using-claude-code-in-2026/" target="_blank" rel="noopener noreferrer"> Boris Cherny の Claude Code 活用 12 Tips（TechNews） </a> </li><li> <a href="https://agentsroom.dev/ja/blog/opus-5-6-vs-opus-5-5-in-claude-code" target="_blank" rel="noopener noreferrer"> Opus 5.6 vs 5.5 を Claude Code で実測（agentsroom） </a> </li><li> <a href="https://fyve.co.jp/claude-code/articles/claude-opus-5-6-not-available" target="_blank" rel="noopener noreferrer"> Claude Code で Opus 5.6 が選べない時の対処（fyve） </a> </li><li> <a href="https://claude.com/blog/the-path-to-an-ai-native-sdlc-where-and-how-to-start" target="_blank" rel="noopener noreferrer"> AI ネイティブ SDLC への道（Anthropic 公式） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が重要か — 料金据え置き・ベンチ・thinking 常時オン </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 実測 — 速く・短く、ただし単発＆過大申告に注意 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 運用 — Boris Cherny『2026年の使い方』12 Tips </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 注意点・自分が試すなら </a> </li><li> <a href="#sec-5" data-toc="sec-5"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-30</div> <div>⏱ 読了 約5分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

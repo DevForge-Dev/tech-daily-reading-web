@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/30の話題リポジトリ — 重い基盤を『丸ごと作り直す/1つに畳む』3本：Android上のHarmonyOS・音声＋映像1パス生成・純アセンブリのブラウザ — デイリー技術深掘り 読み物</title><meta name="description" content="12/30 に GitHub で勢いがあった3本（NarYuki/Droidmony・SandAI-org/MAGI-2・abedelez/assemblium）は、OS互換ランタイム・動画生成モデル・Webブラウザとジャンルはバラバラだが、いずれも『既成の重い土台（別OS・多段パイプライン・巨大依存）を前提にせず、丸ごと作り直す/1つに畳む』という極端な野心で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/30の話題リポジトリ — 重い基盤を『丸ごと作り直す/1つに畳む』3本：Android上のHarmonyOS・音声＋映像1パス生成・純アセンブリのブラウザ — デイリー技術深掘り 読み物"><meta property="og:description" content="12/30 に GitHub で勢いがあった3本（NarYuki/Droidmony・SandAI-org/MAGI-2・abedelez/assemblium）は、OS互換ランタイム・動画生成モデル・Webブラウザとジャンルはバラバラだが、いずれも『既成の重い土台（別OS・多段パイプライン・巨大依存）を前提にせず、丸ごと作り直す/1つに畳む』という極端な野心で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/30の話題リポジトリ — 重い基盤を『丸ごと作り直す/1つに畳む』3本：Android上のHarmonyOS・音声＋映像1パス生成・純アセンブリのブラウザ</h1> <p class="lede">12/30 に GitHub で勢いがあった3本（NarYuki/Droidmony・SandAI-org/MAGI-2・abedelez/assemblium）は、OS互換ランタイム・動画生成モデル・Webブラウザとジャンルはバラバラだが、いずれも『既成の重い土台（別OS・多段パイプライン・巨大依存）を前提にせず、丸ごと作り直す/1つに畳む』という極端な野心で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。</p> <div class="meta"> <span>📅 2026年12月30日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>12/30（水）に GitHub で勢い（増加率）があった注目3本は、顔ぶれこそ「OS 互換ランタイム・動画生成モデル・Web ブラウザ」とバラバラだが、いずれも<strong>既成の重い土台（別 OS・多段パイプライン・巨大依存）を前提にせず、丸ごと作り直す／1つに畳む</strong>という極端な野心で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。※総スター・言語は GitHub Search API 実測、当日増加は公開日数からの平均の概算で、新規公開ゆえ主張値は要検証。</p>
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='200' fill='#f0fdf4' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'></line><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='214' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='412' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'></line><text x='20' y='83' font-size='8.6' fill='#0f172a'>NarYuki/Droidmony</text><text x='20' y='95' font-size='7.6' fill='#64748b'>Kotlin ⭐約1.4k</text><text x='214' y='83' font-size='8' fill='#334155'>.hap を試すのに HarmonyOS</text><text x='214' y='94' font-size='8' fill='#334155'>実機/VM が要る</text><text x='412' y='83' font-size='8' fill='#334155'>root/VMなしで HarmonyOS 7 を</text><text x='412' y='94' font-size='8' fill='#334155'>Android 上にネイティブ起動</text><line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'></line><text x='20' y='131' font-size='8.6' fill='#0f172a'>SandAI-org/MAGI-2</text><text x='20' y='143' font-size='7.6' fill='#64748b'>Python ⭐約660</text><text x='214' y='131' font-size='8' fill='#334155'>映像と音声を別モデル・別段で</text><text x='214' y='142' font-size='8' fill='#334155'>作り後から合成＝重い</text><text x='412' y='131' font-size='8' fill='#334155'>音声＋映像を1パス生成する</text><text x='412' y='142' font-size='8' fill='#334155'>482B動画基盤モデルの推論コード</text><line x1='16' y1='158' x2='584' y2='158' stroke='#dcfce7'></line><text x='20' y='179' font-size='8.6' fill='#0f172a'>abedelez/assemblium</text><text x='20' y='191' font-size='7.6' fill='#64748b'>Assembly ⭐約400</text><text x='214' y='179' font-size='8' fill='#334155'>近代ブラウザは巨大依存の</text><text x='214' y='190' font-size='8' fill='#334155'>塊で軽量化/自前制御が難しい</text><text x='412' y='179' font-size='8' fill='#334155'>純x86-64アセンブリのみ・約897KB</text><text x='412' y='190' font-size='8' fill='#334155'>単一バイナリの実動ブラウザ</text></svg><figcaption>図1：3本の「課題→機能」対応。いずれも“土台から作り直す/畳む”が起点。</figcaption></figure>
+<h4 id="sec-1">NarYuki/Droidmony（Kotlin・⭐約1.4k）</h4>
+<p><strong>解決したい課題：</strong>HUAWEI の HarmonyOS アプリ（.hap）を試す・動かすには HarmonyOS 実機や仮想マシンが要り、手持ちの Android 端末では動かせない。<strong>提供する機能：</strong>root・VM なしで <strong>HarmonyOS 7（モバイル／デスクトップ）を Android 端末上に起動</strong>し、.hap を端末 CPU 上でネイティブ実行する互換ランタイム（カーネルの役割をランタイムが肩代わり）。未署名 .hap も端末側で署名して導入でき、複数コンテナ並走＋GPU 描画（120Hz/WebGL）・音声/カメラ・SIM 状態/電池/時刻が Android に追従する。<strong>なぜ今：</strong>12/28 公開から2日で★約1.4k（平均約720★/日）と本日最速級。Snapdragon 対応・Mali 系 GPU は試験中、AppGallery/SMS/Bluetooth は未対応の WIP（AGPL-3.0・実験的）。</p>
+<h4 id="sec-2">SandAI-org/MAGI-2（Python・⭐約660）</h4>
+<p><strong>解決したい課題：</strong>テキストからの動画生成は、映像と音声を別モデル・別段で作って後から合成するのが常で、パイプラインが重く破綻しやすい。<strong>提供する機能：</strong>Sand.ai 製の、<strong>音声と映像を一度（1パス）に生成</strong>する動画基盤モデル（総482B・アクティブ約27B）の推論コード。T2V（テキスト）／I2V（＋先頭画像）／R2V（参照画像・映像・音声）に対応し、540p/720p・25 または 12.5fps を 16 ステップ・CFG なしで直接生成（別途アップスケール／補間なし）。重みは Hugging Face で公開。<strong>なぜ今：</strong>12/28 公開から2日で★約660（平均約330★/日）。オープンな音声付き動画生成という旬テーマの実モデルだが、推論に8GPU×約240GBメモリ級を要する点は要確認（独自の MAGI Community License）。</p>
+<h4 id="sec-3">abedelez/assemblium（Assembly・⭐約400）</h4>
+<p><strong>解決したい課題：</strong>近代 Web ブラウザは Chromium/WebKit/FreeType/OpenSSL/FFmpeg/libc といった巨大依存の塊で、軽量化や自前での完全な制御が難しい。<strong>提供する機能：</strong>libc・C/C++/Rust・外部ライブラリをゼロにし、<strong>純 x86-64 NASM アセンブリ“だけ”で書かれた1MB未満（ELF 約897KB）の実動する近代 Web ブラウザ</strong>兼 AI エージェント/スクレイピング用ブラウザ。HTTP/3＋PQ TLS 1.3・CSS Grid/Flexbox・SVG・WASM（仕様99.87%）・H.264/AAC までをアセンブリ単体で実装し、Linux/Windows（署名済）/macOS でネイティブ動作する。<strong>なぜ今：</strong>12/27 公開から3日で★約400（平均約135★/日）。極端な技術デモが拡散（MIT・v0.10.1 で fuzz 18.5万入力0不具合を主張、ベンチ/堅牢性は要検証）。</p>
+<h4 id="sec-4">自分が試すなら</h4>
+<p>3本は「重い基盤を作り直す/畳む」の3方向だ。読み物として面白いのは <strong>assemblium</strong>——“依存ゼロ”でどこまでブラウザが書けるかの極北として、実装の勘所を眺めるだけでも学びがある。<strong>MAGI-2</strong> は音声付き動画生成を1パスで扱う実モデルの構成として（ただし8GPU級で手元実行は重い）、<strong>Droidmony</strong> は OS 互換レイヤ（カーネル肩代わり）の実装例として押さえたい。いずれも公開数日の勢い・主張値が多いので、規模・ライセンス・数値は実際に触って確かめてから。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/NarYuki/Droidmony" target="_blank" rel="noopener noreferrer"> NarYuki/Droidmony </a> </li><li> <a href="https://github.com/SandAI-org/MAGI-2" target="_blank" rel="noopener noreferrer"> SandAI-org/MAGI-2 </a> </li><li> <a href="https://github.com/abedelez/assemblium" target="_blank" rel="noopener noreferrer"> abedelez/assemblium </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> NarYuki/Droidmony（Kotlin・⭐約1.4k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> SandAI-org/MAGI-2（Python・⭐約660） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> abedelez/assemblium（Assembly・⭐約400） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-30</div> <div>⏱ 読了 約4分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FVM でプロジェクトごとに Flutter SDK を固定する — stable が年末9日据え置きの今こそ .fvmrc で巻き込み更新を防ぐ — デイリー技術深掘り 読み物</title><meta name="description" content="版は年末 standstill 継続（stable 3.50.4／Dart 3.14.4 ＝12/21以降9日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0 ＝11日据え置き）。stable が動かない局面こそ「どの版に pin するか」が実務の論点になり、それを実際に縛るツールが FVM（Flutter Version Management・最新4.4.1）。システムに1本だけ入れた flutter だと flutter upgrade で全プロジェクトが巻き込まれるのに対し、FVM はバージョンごとに SDK をキャッシュしプロジェクト単位で切り替える。主要コマンド・.fvmrc・CI 固定・.gitignore・使い分けを掘る。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="FVM でプロジェクトごとに Flutter SDK を固定する — stable が年末9日据え置きの今こそ .fvmrc で巻き込み更新を防ぐ — デイリー技術深掘り 読み物"><meta property="og:description" content="版は年末 standstill 継続（stable 3.50.4／Dart 3.14.4 ＝12/21以降9日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0 ＝11日据え置き）。stable が動かない局面こそ「どの版に pin するか」が実務の論点になり、それを実際に縛るツールが FVM（Flutter Version Management・最新4.4.1）。システムに1本だけ入れた flutter だと flutter upgrade で全プロジェクトが巻き込まれるのに対し、FVM はバージョンごとに SDK をキャッシュしプロジェクト単位で切り替える。主要コマンド・.fvmrc・CI 固定・.gitignore・使い分けを掘る。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-30-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>FVM でプロジェクトごとに Flutter SDK を固定する — stable が年末9日据え置きの今こそ .fvmrc で巻き込み更新を防ぐ</h1> <p class="lede">版は年末 standstill 継続（stable 3.50.4／Dart 3.14.4 ＝12/21以降9日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0 ＝11日据え置き）。stable が動かない局面こそ「どの版に pin するか」が実務の論点になり、それを実際に縛るツールが FVM（Flutter Version Management・最新4.4.1）。システムに1本だけ入れた flutter だと flutter upgrade で全プロジェクトが巻き込まれるのに対し、FVM はバージョンごとに SDK をキャッシュしプロジェクト単位で切り替える。主要コマンド・.fvmrc・CI 固定・.gitignore・使い分けを掘る。</p> <div class="meta"> <span>📅 2026年12月30日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>Flutter の版は年末 standstill が続く——stable <strong>3.50.4</strong>/Dart 3.14.4（12/21 以降9日据え置き）、beta <strong>3.52.0-0.2.pre</strong>/Dart 3.15.0（12/19 以降11日据え置き）。stable が動かない局面こそ「<strong>どのリポジトリをどの版に pin するか</strong>」が実務の論点になる。それを実際に縛るツールが <strong>FVM</strong>（Flutter Version Management・最新 <strong>4.4.1</strong>）だ。</p>
+<h4 id="sec-1">何が効くか — 「全PJ巻き込み」を断ち切る</h4>
+<p>システムに <code>flutter</code> を1本だけ入れている状態だと、<code>flutter upgrade</code> が<strong>全プロジェクトを一斉に巻き込む</strong>。FVM は<strong>バージョンごとに SDK をキャッシュ</strong>し、プロジェクト単位で使う版を切り替える——「このリポジトリは 3.50.4、別のは 3.47.9」を共存できる。公式の位置づけは “manage Flutter SDK versions per project”。日常は <code>flutter</code>/<code>dart</code> の代わりに <strong><code>fvm flutter run</code>・<code>fvm dart ...</code></strong> で固定版を呼ぶ。</p>
+<figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='180' fill='#eefcff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>素の flutter（1本）と FVM（PJごとに固定）</text><rect x='24' y='40' width='262' height='122' rx='10' fill='#fff' stroke='#fca5a5'></rect><text x='155' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#b91c1c'>素の flutter（system に1本）</text><text x='40' y='88' font-size='8.6' fill='#334155'>flutter upgrade で…</text><text x='40' y='108' font-size='8.6' fill='#b91c1c'>PJ-A / PJ-B / PJ-C すべて同じ版へ</text><text x='40' y='132' font-size='8' fill='#64748b'>意図しない巻き込み更新が起こる</text><rect x='314' y='40' width='262' height='122' rx='10' fill='#fff' stroke='#86efac'></rect><text x='445' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#15803d'>FVM（版ごとキャッシュ）</text><text x='330' y='88' font-size='8.6' fill='#334155'>PJ-A → 3.50.4（.fvmrc）</text><text x='330' y='108' font-size='8.6' fill='#334155'>PJ-B → 3.47.9（.fvmrc）</text><text x='330' y='132' font-size='8' fill='#15803d'>プロジェクト単位で独立・共存</text></svg><figcaption>図1：巻き込みを断ち切り、リポジトリごとに版を固定できる。</figcaption></figure>
+<h4 id="sec-2">主要コマンド</h4>
+<p><code>fvm install 3.50.4</code>（キャッシュへ取得）・<code>fvm use 3.50.4</code>（カレントPJに固定）・<code>fvm list</code>（キャッシュ一覧）・<code>fvm releases</code>（取得可能版）・<code>fvm global 3.50.4</code>（システム既定を切替）・<code>fvm spawn 3.47.9 test</code>（一度だけ別版で実行）。</p>
+<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#f0f9ff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>FVM 主要コマンド早見</text><line x1='16' y1='36' x2='584' y2='36' stroke='#7dd3fc'></line><text x='22' y='51' font-size='9' font-weight='bold' fill='#0369a1'>コマンド</text><text x='250' y='51' font-size='9' font-weight='bold' fill='#334155'>役割</text><line x1='16' y1='59' x2='584' y2='59' stroke='#cbeefd'></line><text x='22' y='77' font-size='8.4' fill='#0f172a'>fvm install 3.50.4</text><text x='250' y='77' font-size='8.4' fill='#334155'>版をキャッシュへ取得</text><line x1='16' y1='86' x2='584' y2='86' stroke='#e0f6fe'></line><text x='22' y='104' font-size='8.4' fill='#0f172a'>fvm use 3.50.4</text><text x='250' y='104' font-size='8.4' fill='#334155'>カレントPJに固定（.fvmrc を書く）</text><line x1='16' y1='113' x2='584' y2='113' stroke='#e0f6fe'></line><text x='22' y='131' font-size='8.4' fill='#0f172a'>fvm spawn 3.47.9 test</text><text x='250' y='131' font-size='8.4' fill='#334155'>一度だけ別版で実行</text><line x1='16' y1='140' x2='584' y2='140' stroke='#e0f6fe'></line><text x='22' y='149' font-size='8' fill='#64748b'>日常は fvm flutter run / fvm dart ... で固定版を呼ぶ</text></svg><figcaption>図2：use が設定を書き、spawn は書かずに単発実行。</figcaption></figure>
+<h4 id="sec-3">チーム/CI 固定</h4>
+<p><code>fvm use</code> は <strong><code>.fvmrc</code></strong>（固定版と flavor を記録する 4.x の正式設定ファイル・旧 <code>.fvm/fvm_config.json</code> を置換）を書き、<code>.fvm/</code> 配下にキャッシュ SDK への symlink <code>flutter_sdk</code> を張る。<code>.fvmrc</code> をコミットすれば<strong>全員・CI が同じ版に揃い</strong>、CI は <code>fvm install</code> → <code>fvm flutter build ...</code> で pin 版ビルドになる。IDE は SDK パスを <code>.fvm/flutter_sdk</code> に向け、<code>.gitignore</code> には <strong><code>.fvm/versions</code></strong>（キャッシュ実体）を入れて除外する。</p>
+<h4 id="sec-4">使い分け・ひとことまとめ</h4>
+<p>単一版運用なら素の <code>flutter upgrade</code>／公式アーカイブ DL で足り、<strong>複数プロジェクトで別版を要する・CI と開発機で版を厳密一致させたい</strong>時に FVM が効く。年末のように stable が9日据え置きの今こそ、<code>.fvmrc</code> で <strong>3.50.4</strong> を明示 pin しておけば、年明けの 3.51 昇格時に意図しない巻き込み更新を避けられる。版の選択は通常 <strong>3.50.4</strong>、安定最優先は旧マイナー最新 <strong>3.47.9</strong>、先取りは beta <strong>3.52.0-0.2.pre</strong>。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（公式リリース manifest） </a> </li><li> <a href="https://pub.dev/packages/fvm" target="_blank" rel="noopener noreferrer"> fvm（pub.dev） </a> </li><li> <a href="https://fvm.app/" target="_blank" rel="noopener noreferrer"> FVM 公式ドキュメント </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 何が効くか — 「全PJ巻き込み」を断ち切る </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 主要コマンド </a> </li><li> <a href="#sec-3" data-toc="sec-3"> チーム/CI 固定 </a> </li><li> <a href="#sec-4" data-toc="sec-4"> 使い分け・ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-30</div> <div>⏱ 読了 約3分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
