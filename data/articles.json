@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-29T04:45:09.897Z",
+  "generatedAt": "2026-12-30T04:44:47.222Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,114 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-30-claude-code",
+      "date": "2026-12-30",
+      "topic": "Claude Code",
+      "title": "12/30 — 公式は v2.1.358 据え置き（年末6日連続で更新停止）。実質の最新は5.6既定化、thinking常時オン＋Boris『12 Tips』で年末の棚卸し",
+      "lede": "JST 12/30（水）の公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜30 の6日連続で新規リリースなし。年末休暇の更新停止が続くので、実質の最新機能は依然 v2.1.354（12/21）の Opus 5.6／Sonnet 5.6 既定化。料金は5.5据え置き（Opus $4/$20・Sonnet $2/$10）、両モデルとも thinking が常時オンで無効化はエラー、年末は対象有料プランの枠が実質2倍（〜1/3）。生みの親 Boris Cherny の『2026年の使い方』12 Tips と Opus 5.6 の実測（約12%速・コード約45%減）から、年末に効く棚卸しを読む。",
+      "articleHtml": "<p>JST 12/30（水）時点の公式 CHANGELOG 最新は <code>v2.1.358</code>（米国12/24・Windows 向け）のままで、<strong>12/25〜30 の6日連続で新規リリースはなし</strong>（年末休暇による更新停止が継続）。<code>v2.1.358</code> 自体は Windows の auto モードが出力先を書かない <code>rm</code>（<code>cd out &amp;&amp; rm -rf *</code> 等）も確認する安全策のみで機能追加はなく、<strong>実質の最新機能ウェーブは依然 v2.1.354</strong>(12/21)＝Opus 5.6／Sonnet 5.6 の既定化（160エントリ・うちバグ修正99件）だ。新機能が止まる年末は、5.6 移行の点検と設定の棚卸しに向く時期である。</p>\n<h4>何が重要か — 料金据え置き・ベンチ・thinking 常時オン</h4>\n<p>DataCamp の解説によれば、料金は 5.5 から<strong>据え置き</strong>で Opus 5.6＝入力$4/出力$20・Sonnet 5.6＝$2/$10（百万トークン、Google Cloud の高速 Opus は$8/$40）。ベンチは Opus 5.6 が多くで首位で、<strong>FrontierCode 2.0</strong> で 57.6% vs 52.1%、<strong>Terminal-Bench 4.1</strong> で 73.0% vs 67.9%。運用上の最大の変化は、<strong>両モデルとも thinking が常時オン</strong>で、無効化しようとするとエラーになる点——プロンプトは「考えさせるか」でなく「どれだけの effort で考えさせるか」に発想を切り替える。Claude Code 既定では Sonnet 5.6 は medium で約+10%コスト、low なら 42%・約$0.48/タスク。対象有料プラン（Pro/Max/Ultra/Team/シート制 Enterprise）は 12/21〜1/3 に<strong>利用枠が実質2倍</strong>になっている。</p>\n<figure class='fig'><svg viewBox='0 0 600 160' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='160' fill='#faf5ff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>Opus 5.6 / Sonnet 5.6 早見（料金据え置き・thinking常時オン）</text><line x1='16' y1='36' x2='584' y2='36' stroke='#d6bcfa'/><text x='22' y='51' font-size='9' font-weight='bold' fill='#5b21b6'>指標</text><text x='330' y='51' font-size='9' font-weight='bold' fill='#7c3aed'>Opus 5.6</text><text x='470' y='51' font-size='9' font-weight='bold' fill='#1e40af'>Sonnet 5.6</text><line x1='16' y1='59' x2='584' y2='59' stroke='#eaddfd'/><text x='22' y='80' font-size='8.6' fill='#0f172a'>料金（入力/出力・百万tok）</text><text x='330' y='80' font-size='8.6' fill='#334155'>$4 / $20</text><text x='470' y='80' font-size='8.6' fill='#334155'>$2 / $10</text><line x1='16' y1='90' x2='584' y2='90' stroke='#f1e9fe'/><text x='22' y='111' font-size='8.6' fill='#0f172a'>FrontierCode 2.0</text><text x='330' y='111' font-size='8.6' fill='#15803d'>57.6%</text><text x='470' y='111' font-size='8.6' fill='#334155'>52.1%</text><line x1='16' y1='121' x2='584' y2='121' stroke='#f1e9fe'/><text x='22' y='142' font-size='8.6' fill='#0f172a'>Terminal-Bench 4.1 / thinking</text><text x='330' y='142' font-size='8.6' fill='#15803d'>73.0% / 常時オン</text><text x='470' y='142' font-size='8.6' fill='#334155'>67.9% / 常時オン</text></svg><figcaption>図1：料金は据え置き、thinking は無効化不可（しようとするとエラー）。</figcaption></figure>\n<h4>実測 — 速く・短く、ただし単発＆過大申告に注意</h4>\n<p>agentsroom の同一タスク実測（JavaScript の cron 式パーサ実装、隠しテスト54件）では、Opus 5.6／5.5 とも <strong>54/54 合格で品質差は出ず</strong>。ただし 5.6 は <strong>157秒 vs 178秒（約12%速）</strong>・本体 <strong>149行 vs 273行（約45%短）</strong>とより速く簡潔で、コストはほぼ同（$0.72 vs $0.73）。注意点として、各1回実行かつ課題を Opus 5.6 エージェントが用意しており、Anthropic 公表値（FrontierCode 2.0 medium で 56% vs 31% 等）は未再現。自己申告（実バグ修正の過大申告傾向も報告）は検証前提で扱いたい。</p>\n<h4>運用 — Boris Cherny『2026年の使い方』12 Tips</h4>\n<p>生みの親 Boris Cherny が 12/23 に公開した『今の使い方』の核は「委任」と「検証」だ。(1) 多数のターミナルタブより <strong>Projects で作業（本人は約95%）</strong>、大きめのタスクは丸ごと委ね、Claude がサブエージェントを使って進め詰まった時だけ報告させる。(2) <code>.claude/skills/</code> に <strong>“verify”スキル</strong>を置き、プロジェクトの試し方（iOS=シミュレータ／Web=Chrome 拡張／バックエンド=Docker）を明示して自己検証させる。(3) <strong>auto mode</strong> で承認を削減（別の Claude が各ツール呼び出しの可否を判定、誤停止は <code>/permissions</code> で許可）。さらに PRODUCT.md・DESIGN.md・SECURITY.md（脅威モデル含む）をリポジトリに置いて文脈を補強する。</p>\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"大きめタスク\"] --> B[\"Projectsに委任（約95%）\"]\n  B --> C[\"Claudeがサブエージェントで進行\"]\n  C --> D[\".claude/skills のverifyで自己検証\"]\n  D --> E{\"詰まった?\"}\n  E -->|\"はい\"| F[\"人間に報告\"]\n  E -->|\"いいえ\"| G[\"auto modeで承認削減し継続\"]</pre><figcaption>図2：手順でなく目標・文脈・検証手段を渡し、詰まった時だけ人が介在する。</figcaption></figure>\n<h4>注意点・自分が試すなら</h4>\n<p>5.6 は「選べないこと」がある——fyve の整理では、<code>v2.1.354</code> 未満だと <code>opus</code> エイリアスが<strong>無言で 5.5 のまま</strong>、モデル名はハイフンの <code>claude-opus-5-6</code>（ドット不可）、Free は不可、<strong>Enterprise は既定オフ</strong>で管理者が Organization settings &gt; Models で有効化する必要があり、Bedrock・一部リージョン・fast モードは 5.5 にルーティングされ得る。まず <code>claude --version</code> で確認し最新へ更新、<code>/model claude-opus-5-6</code> で明示、<code>/effort</code> を再設定（アップグレードで medium に戻るため）するのが入り口だ。</p>\n<h4>ひとことまとめ</h4>\n<p>新リリースのない年末だが宿題は明確——<strong>既定を Opus 5.6 に上げて <code>/effort</code> を再設定し、thinking 常時オンを前提に長さ・計画の要否を明示、Projects＋verify スキルで自己検証を回す</strong>。枠が実質2倍（〜1/3）の今のうちに重い検証やリファクタを回しておこう。Windows 勢は <code>claude update</code> で v2.1.358 を確認。</p>",
+      "sources": [
+        {
+          "title": "Claude Code CHANGELOG（公式）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Opus 5.6 / Sonnet 5.6 解説（DataCamp 日本語版）",
+          "url": "https://www.datacamp.com/ja/blog/opus-5-6-and-sonnet-5-6"
+        },
+        {
+          "title": "Boris Cherny の Claude Code 活用 12 Tips（TechNews）",
+          "url": "https://technews.tw/2026/12/24/boris-cherny-s-tips-for-using-claude-code-in-2026/"
+        },
+        {
+          "title": "Opus 5.6 vs 5.5 を Claude Code で実測（agentsroom）",
+          "url": "https://agentsroom.dev/ja/blog/opus-5-6-vs-opus-5-5-in-claude-code"
+        },
+        {
+          "title": "Claude Code で Opus 5.6 が選べない時の対処（fyve）",
+          "url": "https://fyve.co.jp/claude-code/articles/claude-opus-5-6-not-available"
+        },
+        {
+          "title": "AI ネイティブ SDLC への道（Anthropic 公式）",
+          "url": "https://claude.com/blog/the-path-to-an-ai-native-sdlc-where-and-how-to-start"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-30-nextjs",
+      "date": "2026-12-30",
+      "topic": "Next.js",
+      "title": "ホールド・トゥ・コンファーム（長押し確定ボタン）— 肝は見た目でなく「押し続けられない人への代替経路」。setPointerCapture と Server Action 連携",
+      "lede": "削除・退会・送金など不可逆な操作を、確認ダイアログの代わりに「ボタンを一定時間押し続ける」ことで確定するパターン。押す間プログレスが満ち、満ちた瞬間に発火、途中で離すとキャンセル。iOSの電源長押しやGitHubの hold to authorize で定着し、2026年はSaaS/ダッシュボードのUIキットに広く採用。だがこのパターンの本体は見た目でなく、運動機能・支援技術・キーボードの人向けの代替経路の設計にある。Pointer Events統一・setPointerCapture・キャンセル網羅・a11y代替・Next.js App Router での 'use client' 島＋Server Action＋useOptimistic を掘る。",
+      "articleHtml": "<p>破壊的・不可逆なアクション（削除・退会・支払い確定・送金など）を、<strong>“Are you sure?” ダイアログの代わりにボタンを一定時間押し続けて確定</strong>させるパターン。押している間はプログレス（塗り・リング）が満ち、満ちた瞬間にアクションが発火、途中で離すとキャンセルになる。iOS の電源長押し、GitHub の “hold to authorize”、各種ダッシュボードの削除で定着し、2026年は SaaS の UI キットに広く採用されている。なぜ効くか——モーダルは脊髄反射で OK され誤操作が減らないが、長押しは<strong>「押し続ける連続した時間」そのものが熟慮の猶予</strong>になり、読むテキストがなく視線が留まらずフローを中断せず、キャンセルも離すだけで自然だ。</p>\n<h4>保持時間の目安</h4>\n<p>あるチームの運用例では、<strong>不可逆（削除）＝約3秒</strong>、他者に波及する重大操作（請求キャンセル等）＝<strong>最大5秒</strong>、容易に戻せる操作（非公開化・一時停止）＝<strong>1〜1.5秒</strong>。頻繁で戻せる操作には使わない。長めの保持は「少し煩わしい」が、それが抑止の目的である。</p>\n<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#eef5ff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>保持時間の目安：取り返しのつかなさで決める</text><text x='70' y='54' font-size='9' fill='#334155'>戻せる操作（非公開/一時停止）</text><rect x='300' y='44' width='70' height='16' rx='3' fill='#93c5fd'/><text x='378' y='56' font-size='8.4' fill='#1e40af'>1〜1.5秒</text><text x='70' y='88' font-size='9' fill='#334155'>不可逆（削除）</text><rect x='300' y='78' width='150' height='16' rx='3' fill='#6366f1'/><text x='458' y='90' font-size='8.4' fill='#3730a3'>約3秒</text><text x='70' y='122' font-size='9' fill='#334155'>重大・他者に波及（請求取消等）</text><rect x='300' y='112' width='250' height='16' rx='3' fill='#4338ca'/><text x='300' y='142' font-size='8' fill='#64748b'>※頻繁で戻せる操作には使わない。長さは抑止のためのわずかな摩擦。</text></svg><figcaption>図1：バーが長いほど「押し続ける猶予」が長い＝誤操作の抑止力。</figcaption></figure>\n<h4>仕組みの肝 — setPointerCapture とキャンセルの網羅</h4>\n<p>(1) <strong>Pointer Events で mouse/touch/pen を一系統に</strong>扱い、開始時に <code>setPointerCapture(e.pointerId)</code> を呼ぶと、指やカーソルがボタン外・画面外へ出ても <code>move</code>/<code>up</code> が届き続ける（忘れると速い離脱でホールドが切れる最頻出バグ）。(2) マウスは <code>pointerleave</code> で離脱を検知できるが、<strong>タッチは指がボタン外へ滑っても leave が確実に出ない</strong>ので、<code>pointermove</code> で接触点をヒットテストして補う。(3) キャンセルの発火源は網羅的に——早すぎる離し・ボタン外へ出る・<code>lostpointercapture</code>・<code>pointercancel</code>（着信/システムジェスチャ）・<code>blur</code>・<code>visibilitychange</code>・<code>Escape</code>。</p>\n<figure class='fig'><pre class='mermaid'>flowchart LR\n  I[\"idle\"] -->|\"pointerdown / Space\"| H[\"holding（プログレス上昇）\"]\n  H -->|\"満了（timer）\"| C[\"confirmed＝発火\"]\n  H -->|\"離す / 外へ / cancel / Esc\"| I</pre><figcaption>図2：状態は idle→holding→confirmed の3つ。満了前の離脱はすべて idle へ戻す。</figcaption></figure>\n<p>プログレス表現は3系統——<strong>純CSS塗り</strong>（<code>clip-path: inset</code> を <code>linear</code> で満たし「塗り位置＝経過時間」を一致、JS のタイマーと CSS の <code>--hold-duration</code> を<strong>同じ定数</strong>から出す）、<strong>conic-gradient リング</strong>（<code>@property --value</code> 登録で補間）、<strong>SVG/rAF</strong>（<code>setInterval</code> の固定増分はドリフトで「99%で止まる」ので実時刻ベース）。</p>\n<pre><code>btn.addEventListener('pointerdown', (e) => {\n  if (e.button !== 0 || btn.disabled) return;\n  btn.setPointerCapture(e.pointerId);     // 画面外でも追従\n  startHold();                            // CSS --hold-duration と同一定数のtimer\n});\n['pointerup','pointerleave','lostpointercapture','pointercancel']\n  .forEach(ev => btn.addEventListener(ev, cancelHold));</code></pre>\n<h4>アクセシビリティ（本パターンの本体）</h4>\n<p>本当の肝は見た目でなく<strong>「押し続けられない人への代替経路」</strong>だ。キーボードは <code>Space</code>/<code>Enter</code> で同じ時限ホールドを開始（<code>repeat</code> は無視、<code>keyup</code> でキャンセル）。結果は <code>role=\"status\"</code> で通知（300ms 未満の軽タップは無言）。そして運動機能・支援技術向けに<strong>非時限の代替を必ず用意</strong>——ポインタ由来でない <code>click</code>（<code>e.detail===0</code>＝キーボード/AT の発火）を検出し、<code>&lt;dialog&gt;.showModal()</code> で承認フローを出す。WCAG 2.2.1（Timing Adjustable）の思想で、「長押しだけが唯一の確定手段」にしない。<code>prefers-reduced-motion</code> では進捗（＝情報）は残し、跳ねなどの装飾だけ外す。<code>touch-action:none</code>・<code>user-select:none</code> を敷き、必ず本物の <code>&lt;button&gt;</code> を使う。</p>\n<h4>Next.js（App Router）での置き方</h4>\n<p>ポインタ・タイマー・<code>window</code> を触る<strong>ホールド制御の殻だけ <code>'use client'</code> の小島</strong>に隔離し、ページ・データ取得・一覧 map は RSC のまま <code>children</code> で流す。満了（<code>holdconfirm</code>）で <strong>Server Action</strong> を発火し、破壊的削除は <code>useOptimistic</code> で押し切った瞬間に UI から除去→失敗でロールバック、<code>useActionState</code> の <code>isPending</code> で二重発火を抑止、確定後は <code>revalidateTag</code>/<code>revalidatePath</code> で一覧を最新化する。さらにボタンを <code>&lt;form action={serverAction}&gt;</code> の本物の <code>&lt;button&gt;</code> にしておけば、<strong>JS 未ロードでも素の POST で確定が成立</strong>（プログレッシブエンハンスメント）。初期 state=idle・progress=0 で描けば SSR とクライアント初回が一致しハイドレーション mismatch も出ない。</p>\n<h4>ひとことまとめ</h4>\n<p>「<strong>setPointerCapture 必須・タッチは pointermove で補完・時間と CSS を同一定数・AT 代替を必ず・progress は残す</strong>」。見た目のコストは低いのに誤操作を実質ゼロにできる。手軽に始めるなら依存ゼロ約4kB の <code>holdin</code>、凝るなら Motion で progress を motion value として回す。</p>",
+      "sources": [
+        {
+          "title": "JavaScript hold-to-confirm button（Microinteractions）",
+          "url": "https://microinteractions.dev/hold-confirm/"
+        },
+        {
+          "title": "Building a «hold to confirm» button with Framer Motion（sinja.io）",
+          "url": "https://sinja.io/blog/hold-to-confirm-button-react-framer-motion"
+        },
+        {
+          "title": "Progress ring（Chrome for Developers）",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/progress-ring"
+        },
+        {
+          "title": "Understanding SC 2.5.7: Dragging Movements（W3C WAI / WCAG 2.2）",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"
+        },
+        {
+          "title": "holdin（依存ゼロ4kBライブラリ・GitHub）",
+          "url": "https://github.com/Josmolmor/holdin"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-30-flutter",
+      "date": "2026-12-30",
+      "topic": "Flutter",
+      "title": "FVM でプロジェクトごとに Flutter SDK を固定する — stable が年末9日据え置きの今こそ .fvmrc で巻き込み更新を防ぐ",
+      "lede": "版は年末 standstill 継続（stable 3.50.4／Dart 3.14.4 ＝12/21以降9日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0 ＝11日据え置き）。stable が動かない局面こそ「どの版に pin するか」が実務の論点になり、それを実際に縛るツールが FVM（Flutter Version Management・最新4.4.1）。システムに1本だけ入れた flutter だと flutter upgrade で全プロジェクトが巻き込まれるのに対し、FVM はバージョンごとに SDK をキャッシュしプロジェクト単位で切り替える。主要コマンド・.fvmrc・CI 固定・.gitignore・使い分けを掘る。",
+      "articleHtml": "<p>Flutter の版は年末 standstill が続く——stable <strong>3.50.4</strong>/Dart 3.14.4（12/21 以降9日据え置き）、beta <strong>3.52.0-0.2.pre</strong>/Dart 3.15.0（12/19 以降11日据え置き）。stable が動かない局面こそ「<strong>どのリポジトリをどの版に pin するか</strong>」が実務の論点になる。それを実際に縛るツールが <strong>FVM</strong>（Flutter Version Management・最新 <strong>4.4.1</strong>）だ。</p>\n<h4>何が効くか — 「全PJ巻き込み」を断ち切る</h4>\n<p>システムに <code>flutter</code> を1本だけ入れている状態だと、<code>flutter upgrade</code> が<strong>全プロジェクトを一斉に巻き込む</strong>。FVM は<strong>バージョンごとに SDK をキャッシュ</strong>し、プロジェクト単位で使う版を切り替える——「このリポジトリは 3.50.4、別のは 3.47.9」を共存できる。公式の位置づけは “manage Flutter SDK versions per project”。日常は <code>flutter</code>/<code>dart</code> の代わりに <strong><code>fvm flutter run</code>・<code>fvm dart ...</code></strong> で固定版を呼ぶ。</p>\n<figure class='fig'><svg viewBox='0 0 600 180' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='180' fill='#eefcff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>素の flutter（1本）と FVM（PJごとに固定）</text><rect x='24' y='40' width='262' height='122' rx='10' fill='#fff' stroke='#fca5a5'/><text x='155' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#b91c1c'>素の flutter（system に1本）</text><text x='40' y='88' font-size='8.6' fill='#334155'>flutter upgrade で…</text><text x='40' y='108' font-size='8.6' fill='#b91c1c'>PJ-A / PJ-B / PJ-C すべて同じ版へ</text><text x='40' y='132' font-size='8' fill='#64748b'>意図しない巻き込み更新が起こる</text><rect x='314' y='40' width='262' height='122' rx='10' fill='#fff' stroke='#86efac'/><text x='445' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#15803d'>FVM（版ごとキャッシュ）</text><text x='330' y='88' font-size='8.6' fill='#334155'>PJ-A → 3.50.4（.fvmrc）</text><text x='330' y='108' font-size='8.6' fill='#334155'>PJ-B → 3.47.9（.fvmrc）</text><text x='330' y='132' font-size='8' fill='#15803d'>プロジェクト単位で独立・共存</text></svg><figcaption>図1：巻き込みを断ち切り、リポジトリごとに版を固定できる。</figcaption></figure>\n<h4>主要コマンド</h4>\n<p><code>fvm install 3.50.4</code>（キャッシュへ取得）・<code>fvm use 3.50.4</code>（カレントPJに固定）・<code>fvm list</code>（キャッシュ一覧）・<code>fvm releases</code>（取得可能版）・<code>fvm global 3.50.4</code>（システム既定を切替）・<code>fvm spawn 3.47.9 test</code>（一度だけ別版で実行）。</p>\n<figure class='fig'><svg viewBox='0 0 600 150' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='150' fill='#f0f9ff' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>FVM 主要コマンド早見</text><line x1='16' y1='36' x2='584' y2='36' stroke='#7dd3fc'/><text x='22' y='51' font-size='9' font-weight='bold' fill='#0369a1'>コマンド</text><text x='250' y='51' font-size='9' font-weight='bold' fill='#334155'>役割</text><line x1='16' y1='59' x2='584' y2='59' stroke='#cbeefd'/><text x='22' y='77' font-size='8.4' fill='#0f172a'>fvm install 3.50.4</text><text x='250' y='77' font-size='8.4' fill='#334155'>版をキャッシュへ取得</text><line x1='16' y1='86' x2='584' y2='86' stroke='#e0f6fe'/><text x='22' y='104' font-size='8.4' fill='#0f172a'>fvm use 3.50.4</text><text x='250' y='104' font-size='8.4' fill='#334155'>カレントPJに固定（.fvmrc を書く）</text><line x1='16' y1='113' x2='584' y2='113' stroke='#e0f6fe'/><text x='22' y='131' font-size='8.4' fill='#0f172a'>fvm spawn 3.47.9 test</text><text x='250' y='131' font-size='8.4' fill='#334155'>一度だけ別版で実行</text><line x1='16' y1='140' x2='584' y2='140' stroke='#e0f6fe'/><text x='22' y='149' font-size='8' fill='#64748b'>日常は fvm flutter run / fvm dart ... で固定版を呼ぶ</text></svg><figcaption>図2：use が設定を書き、spawn は書かずに単発実行。</figcaption></figure>\n<h4>チーム/CI 固定</h4>\n<p><code>fvm use</code> は <strong><code>.fvmrc</code></strong>（固定版と flavor を記録する 4.x の正式設定ファイル・旧 <code>.fvm/fvm_config.json</code> を置換）を書き、<code>.fvm/</code> 配下にキャッシュ SDK への symlink <code>flutter_sdk</code> を張る。<code>.fvmrc</code> をコミットすれば<strong>全員・CI が同じ版に揃い</strong>、CI は <code>fvm install</code> → <code>fvm flutter build ...</code> で pin 版ビルドになる。IDE は SDK パスを <code>.fvm/flutter_sdk</code> に向け、<code>.gitignore</code> には <strong><code>.fvm/versions</code></strong>（キャッシュ実体）を入れて除外する。</p>\n<h4>使い分け・ひとことまとめ</h4>\n<p>単一版運用なら素の <code>flutter upgrade</code>／公式アーカイブ DL で足り、<strong>複数プロジェクトで別版を要する・CI と開発機で版を厳密一致させたい</strong>時に FVM が効く。年末のように stable が9日据え置きの今こそ、<code>.fvmrc</code> で <strong>3.50.4</strong> を明示 pin しておけば、年明けの 3.51 昇格時に意図しない巻き込み更新を避けられる。版の選択は通常 <strong>3.50.4</strong>、安定最優先は旧マイナー最新 <strong>3.47.9</strong>、先取りは beta <strong>3.52.0-0.2.pre</strong>。</p>",
+      "sources": [
+        {
+          "title": "releases_macos.json（公式リリース manifest）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        },
+        {
+          "title": "fvm（pub.dev）",
+          "url": "https://pub.dev/packages/fvm"
+        },
+        {
+          "title": "FVM 公式ドキュメント",
+          "url": "https://fvm.app/"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-30-github-trending",
+      "date": "2026-12-30",
+      "topic": "GitHub Trending",
+      "title": "12/30の話題リポジトリ — 重い基盤を『丸ごと作り直す/1つに畳む』3本：Android上のHarmonyOS・音声＋映像1パス生成・純アセンブリのブラウザ",
+      "lede": "12/30 に GitHub で勢いがあった3本（NarYuki/Droidmony・SandAI-org/MAGI-2・abedelez/assemblium）は、OS互換ランタイム・動画生成モデル・Webブラウザとジャンルはバラバラだが、いずれも『既成の重い土台（別OS・多段パイプライン・巨大依存）を前提にせず、丸ごと作り直す/1つに畳む』という極端な野心で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。",
+      "articleHtml": "<p>12/30（水）に GitHub で勢い（増加率）があった注目3本は、顔ぶれこそ「OS 互換ランタイム・動画生成モデル・Web ブラウザ」とバラバラだが、いずれも<strong>既成の重い土台（別 OS・多段パイプライン・巨大依存）を前提にせず、丸ごと作り直す／1つに畳む</strong>という極端な野心で急伸した。各リポジトリを「解決したい課題」と「提供する機能」で読む。※総スター・言語は GitHub Search API 実測、当日増加は公開日数からの平均の概算で、新規公開ゆえ主張値は要検証。</p>\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='200' fill='#f0fdf4' rx='10'/><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='16' y1='38' x2='584' y2='38' stroke='#86efac'/><text x='20' y='54' font-size='9' font-weight='bold' fill='#14532d'>owner/repo（言語・⭐）</text><text x='214' y='54' font-size='9' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='412' y='54' font-size='9' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='16' y1='62' x2='584' y2='62' stroke='#bbf7d0'/><text x='20' y='83' font-size='8.6' fill='#0f172a'>NarYuki/Droidmony</text><text x='20' y='95' font-size='7.6' fill='#64748b'>Kotlin ⭐約1.4k</text><text x='214' y='83' font-size='8' fill='#334155'>.hap を試すのに HarmonyOS</text><text x='214' y='94' font-size='8' fill='#334155'>実機/VM が要る</text><text x='412' y='83' font-size='8' fill='#334155'>root/VMなしで HarmonyOS 7 を</text><text x='412' y='94' font-size='8' fill='#334155'>Android 上にネイティブ起動</text><line x1='16' y1='110' x2='584' y2='110' stroke='#dcfce7'/><text x='20' y='131' font-size='8.6' fill='#0f172a'>SandAI-org/MAGI-2</text><text x='20' y='143' font-size='7.6' fill='#64748b'>Python ⭐約660</text><text x='214' y='131' font-size='8' fill='#334155'>映像と音声を別モデル・別段で</text><text x='214' y='142' font-size='8' fill='#334155'>作り後から合成＝重い</text><text x='412' y='131' font-size='8' fill='#334155'>音声＋映像を1パス生成する</text><text x='412' y='142' font-size='8' fill='#334155'>482B動画基盤モデルの推論コード</text><line x1='16' y1='158' x2='584' y2='158' stroke='#dcfce7'/><text x='20' y='179' font-size='8.6' fill='#0f172a'>abedelez/assemblium</text><text x='20' y='191' font-size='7.6' fill='#64748b'>Assembly ⭐約400</text><text x='214' y='179' font-size='8' fill='#334155'>近代ブラウザは巨大依存の</text><text x='214' y='190' font-size='8' fill='#334155'>塊で軽量化/自前制御が難しい</text><text x='412' y='179' font-size='8' fill='#334155'>純x86-64アセンブリのみ・約897KB</text><text x='412' y='190' font-size='8' fill='#334155'>単一バイナリの実動ブラウザ</text></svg><figcaption>図1：3本の「課題→機能」対応。いずれも“土台から作り直す/畳む”が起点。</figcaption></figure>\n<h4>NarYuki/Droidmony（Kotlin・⭐約1.4k）</h4>\n<p><strong>解決したい課題：</strong>HUAWEI の HarmonyOS アプリ（.hap）を試す・動かすには HarmonyOS 実機や仮想マシンが要り、手持ちの Android 端末では動かせない。<strong>提供する機能：</strong>root・VM なしで <strong>HarmonyOS 7（モバイル／デスクトップ）を Android 端末上に起動</strong>し、.hap を端末 CPU 上でネイティブ実行する互換ランタイム（カーネルの役割をランタイムが肩代わり）。未署名 .hap も端末側で署名して導入でき、複数コンテナ並走＋GPU 描画（120Hz/WebGL）・音声/カメラ・SIM 状態/電池/時刻が Android に追従する。<strong>なぜ今：</strong>12/28 公開から2日で★約1.4k（平均約720★/日）と本日最速級。Snapdragon 対応・Mali 系 GPU は試験中、AppGallery/SMS/Bluetooth は未対応の WIP（AGPL-3.0・実験的）。</p>\n<h4>SandAI-org/MAGI-2（Python・⭐約660）</h4>\n<p><strong>解決したい課題：</strong>テキストからの動画生成は、映像と音声を別モデル・別段で作って後から合成するのが常で、パイプラインが重く破綻しやすい。<strong>提供する機能：</strong>Sand.ai 製の、<strong>音声と映像を一度（1パス）に生成</strong>する動画基盤モデル（総482B・アクティブ約27B）の推論コード。T2V（テキスト）／I2V（＋先頭画像）／R2V（参照画像・映像・音声）に対応し、540p/720p・25 または 12.5fps を 16 ステップ・CFG なしで直接生成（別途アップスケール／補間なし）。重みは Hugging Face で公開。<strong>なぜ今：</strong>12/28 公開から2日で★約660（平均約330★/日）。オープンな音声付き動画生成という旬テーマの実モデルだが、推論に8GPU×約240GBメモリ級を要する点は要確認（独自の MAGI Community License）。</p>\n<h4>abedelez/assemblium（Assembly・⭐約400）</h4>\n<p><strong>解決したい課題：</strong>近代 Web ブラウザは Chromium/WebKit/FreeType/OpenSSL/FFmpeg/libc といった巨大依存の塊で、軽量化や自前での完全な制御が難しい。<strong>提供する機能：</strong>libc・C/C++/Rust・外部ライブラリをゼロにし、<strong>純 x86-64 NASM アセンブリ“だけ”で書かれた1MB未満（ELF 約897KB）の実動する近代 Web ブラウザ</strong>兼 AI エージェント/スクレイピング用ブラウザ。HTTP/3＋PQ TLS 1.3・CSS Grid/Flexbox・SVG・WASM（仕様99.87%）・H.264/AAC までをアセンブリ単体で実装し、Linux/Windows（署名済）/macOS でネイティブ動作する。<strong>なぜ今：</strong>12/27 公開から3日で★約400（平均約135★/日）。極端な技術デモが拡散（MIT・v0.10.1 で fuzz 18.5万入力0不具合を主張、ベンチ/堅牢性は要検証）。</p>\n<h4>自分が試すなら</h4>\n<p>3本は「重い基盤を作り直す/畳む」の3方向だ。読み物として面白いのは <strong>assemblium</strong>——“依存ゼロ”でどこまでブラウザが書けるかの極北として、実装の勘所を眺めるだけでも学びがある。<strong>MAGI-2</strong> は音声付き動画生成を1パスで扱う実モデルの構成として（ただし8GPU級で手元実行は重い）、<strong>Droidmony</strong> は OS 互換レイヤ（カーネル肩代わり）の実装例として押さえたい。いずれも公開数日の勢い・主張値が多いので、規模・ライセンス・数値は実際に触って確かめてから。</p>",
+      "sources": [
+        {
+          "title": "NarYuki/Droidmony",
+          "url": "https://github.com/NarYuki/Droidmony"
+        },
+        {
+          "title": "SandAI-org/MAGI-2",
+          "url": "https://github.com/SandAI-org/MAGI-2"
+        },
+        {
+          "title": "abedelez/assemblium",
+          "url": "https://github.com/abedelez/assemblium"
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "topic": "Claude Code",
