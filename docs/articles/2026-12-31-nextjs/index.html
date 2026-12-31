@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>next.config の redirects / rewrites / headers 完全ガイド — 評価順と case-insensitive の罠、proxy.ts との使い分け（Next.js 16） — デイリー技術深掘り 読み物</title><meta name="description" content="App Router では app/ 側のルーティングに目が行くが、next.config の redirects()／rewrites()／headers() はその一段手前の“宣言的ルーティング層”で、SEO 用の恒久リダイレクト・URLマスキング・セキュリティ/キャッシュヘッダ付与と、ほぼ毎回必要になる。Next.js 16 では middleware が proxy に改名され『単純なリダイレクトはまず next.config、動的なときだけ proxy』が公式指針に。評価順・path-to-regexp の case-insensitive 自己ループ・config vs proxy.ts を裏取りして整理する。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-31-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="next.config の redirects / rewrites / headers 完全ガイド — 評価順と case-insensitive の罠、proxy.ts との使い分け（Next.js 16） — デイリー技術深掘り 読み物"><meta property="og:description" content="App Router では app/ 側のルーティングに目が行くが、next.config の redirects()／rewrites()／headers() はその一段手前の“宣言的ルーティング層”で、SEO 用の恒久リダイレクト・URLマスキング・セキュリティ/キャッシュヘッダ付与と、ほぼ毎回必要になる。Next.js 16 では middleware が proxy に改名され『単純なリダイレクトはまず next.config、動的なときだけ proxy』が公式指針に。評価順・path-to-regexp の case-insensitive 自己ループ・config vs proxy.ts を裏取りして整理する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-31-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>next.config の redirects / rewrites / headers 完全ガイド — 評価順と case-insensitive の罠、proxy.ts との使い分け（Next.js 16）</h1> <p class="lede">App Router では app/ 側のルーティングに目が行くが、next.config の redirects()／rewrites()／headers() はその一段手前の“宣言的ルーティング層”で、SEO 用の恒久リダイレクト・URLマスキング・セキュリティ/キャッシュヘッダ付与と、ほぼ毎回必要になる。Next.js 16 では middleware が proxy に改名され『単純なリダイレクトはまず next.config、動的なときだけ proxy』が公式指針に。評価順・path-to-regexp の case-insensitive 自己ループ・config vs proxy.ts を裏取りして整理する。</p> <div class="meta"> <span>📅 2026年12月31日</span> <span>⏱ 約4分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="1"><p>App Router では画面側のルーティング（<code>app/</code>・<code>Link</code>・<code>redirect()</code>）に目が行きがちだが、<strong>next.config の <code>redirects()</code>／<code>rewrites()</code>／<code>headers()</code></strong> はその一段手前、<strong>リクエストがファイル/ルートに届く前に適用される「宣言的ルーティング層」</strong>だ。SEO 用の恒久リダイレクト・URLマスキング（プロキシ）・セキュリティ/キャッシュヘッダ付与と、ほぼ全プロジェクトで毎回要る。Next.js 16 では <strong>middleware が proxy に改名</strong>され、公式は「単純なリダイレクトはまず <code>next.config</code> の <code>redirects</code> を使い、リクエストデータや複雑なロジックが要るときだけ Proxy」と明言している。</p>
+<h4 id="sec-1">3つの役割の違い</h4>
+<p><strong>redirects()</strong>＝別パスへ<strong>ブラウザを飛ばす</strong>（URL が変わる）。<code>permanent:true</code>→<strong>308</strong>（恒久・キャッシュ）、<code>false</code>→<strong>307</strong>（一時）。307/308 は<strong>メソッドを保持</strong>する（301/302 は多くのブラウザが POST→GET に変える）。<strong>rewrites()</strong>＝<strong>URL はそのまま</strong>で内部的に別パス/外部URLの内容を返す（URLマスキング＝プロキシ）、<code>Link</code> 遷移にも適用。<strong>headers()</strong>＝マッチしたパスに CSP・HSTS・CORS・独自 <code>Cache-Control</code> などを付ける。</p>
+<figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='232' fill='#eef5ff' rx='10'></rect><text x='300' y='23' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>ルート評価順（上から順に適用・暗記推奨）</text><g font-size='9'><rect x='40' y='34' width='520' height='22' rx='4' fill='#dbeafe'></rect><text x='52' y='49' fill='#1e40af' font-weight='bold'>1. headers</text><text x='560' y='49' text-anchor='end' fill='#64748b'>レスポンスヘッダ付与</text><rect x='40' y='58' width='520' height='22' rx='4' fill='#e0ecff'></rect><text x='52' y='73' fill='#1e40af' font-weight='bold'>2. redirects</text><text x='560' y='73' text-anchor='end' fill='#64748b'>※ファイル/public より前</text><rect x='40' y='82' width='520' height='22' rx='4' fill='#dbeafe'></rect><text x='52' y='97' fill='#1e40af' font-weight='bold'>3. proxy（proxy.ts）</text><text x='560' y='97' text-anchor='end' fill='#64748b'>動的な分岐だけ</text><rect x='40' y='106' width='520' height='22' rx='4' fill='#e0ecff'></rect><text x='52' y='121' fill='#1e40af' font-weight='bold'>4. beforeFiles rewrites</text><text x='560' y='121' text-anchor='end' fill='#64748b'>ページファイルを上書き可</text><rect x='40' y='130' width='520' height='22' rx='4' fill='#dbeafe'></rect><text x='52' y='145' fill='#1e40af' font-weight='bold'>5. public・_next/static・静的ページ</text><rect x='40' y='154' width='520' height='22' rx='4' fill='#e0ecff'></rect><text x='52' y='169' fill='#1e40af' font-weight='bold'>6. afterFiles rewrites</text><text x='560' y='169' text-anchor='end' fill='#64748b'>配列を返すと既定でここ</text><rect x='40' y='178' width='520' height='22' rx='4' fill='#dbeafe'></rect><text x='52' y='193' fill='#1e40af' font-weight='bold'>7. 動的ルート（app/blog/[slug]）</text><rect x='40' y='202' width='520' height='22' rx='4' fill='#c7ddff'></rect><text x='52' y='217' fill='#1e40af' font-weight='bold'>8. fallback rewrites</text><text x='560' y='217' text-anchor='end' fill='#64748b'>既存サイトへの段階移行に最適</text></g></svg><figcaption>図1：redirects はファイルシステムより前。rewrites は beforeFiles/afterFiles/fallback の3段で位置を制御。</figcaption></figure>
+<h4 id="sec-2">path-to-regexp の罠（最頻出）</h4>
+<p><code>source</code> は path-to-regexp でマッチし<strong>大文字小文字を区別しない</strong>（安定した case-sensitive オプションは無い）。だから <code>/About</code>→<code>/about</code> のような<strong>大小変換リダイレクトは自己ループ</strong>になる。1スペルだけ厳密に当てたいときは <code>next.config</code> でなく <code>proxy.ts</code> で <code>request.nextUrl.pathname === '/About'</code> を判定して <code>redirect</code> する。<code>/:slug</code> は1階層・<strong>先頭アンカー</strong>、全階層は <code>/:slug*</code>。<strong>先頭スラッシュ必須</strong>（忘れるとリテラル扱い＝無限リダイレクトの危険）。<code>has</code>/<code>missing</code> でヘッダ・クッキー・ホスト・クエリを条件化できる。</p>
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["リダイレクト/書き換え/ヘッダが必要"] --> B{"リクエストデータに依存?（認証Cookie・地域・A/B・大小区別）"}
+  B -->|"いいえ（固定）"| C["next.config の redirects / rewrites / headers"]
+  B -->|"はい（動的）"| D["proxy.ts（旧 middleware）"]</pre><figcaption>図2：設定で済むものを proxy.ts に書くのはアンチパターン。動的分岐だけ proxy へ。</figcaption></figure>
+<h4 id="sec-3">headers の落とし穴と config vs proxy.ts</h4>
+<p>headers は同一パス・同一キーで<strong>後勝ち</strong>、ハッシュ付き不変アセットの <code>immutable</code> は<strong>上書き不可</strong>、<code>X-Frame-Options</code> は CSP の <code>frame-ancestors</code> に置換推奨、CORS は <code>/api/:path*</code> に <code>Access-Control-Allow-*</code> が定番。使い分けは「<strong>まず next.config</strong>（宣言的・速い・エッジ関数のコールドスタートや実行コストが無い）、<strong>動的（認証Cookie・地域・A/B・大小区別）だけ proxy.ts</strong>」。ただし proxy は<strong>重いデータ取得は禁止</strong>（楽観チェック止まり）で、<code>use cache</code>／<code>use server</code> は無効、<code>fetch</code> の <code>cache</code>/<code>revalidate</code> も効かない。</p>
+<pre><code>// next.config.ts
+async redirects() {
+  return [
+    // 恒久リダイレクト（308・メソッド保持・キャッシュされる）
+    { source: '/old-blog/:slug*', destination: '/blog/:slug*', permanent: true },
+  ]
+}</code></pre>
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>肝は「<strong>308(恒久)/307(一時)でメソッド保持・評価順は headers→redirects→…→fallback・source は case-insensitive で大小変換は自己ループ・先頭スラッシュ必須・動的分岐だけ proxy.ts</strong>」。設定で足りるものを proxy に書かないのが Next.js 16 の指針だ。検証は <code>curl -I</code> で <code>308</code> と <code>location</code> を確認し、rewrite は URL が変わらないことをブラウザで見る。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects" target="_blank" rel="noopener noreferrer"> redirects（Next.js 公式） </a> </li><li> <a href="https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites" target="_blank" rel="noopener noreferrer"> rewrites（Next.js 公式） </a> </li><li> <a href="https://nextjs.org/docs/app/api-reference/config/next-config-js/headers" target="_blank" rel="noopener noreferrer"> headers（Next.js 公式） </a> </li><li> <a href="https://nextjs.org/docs/app/getting-started/proxy" target="_blank" rel="noopener noreferrer"> Proxy（旧 Middleware・Next.js 16 改名） </a> </li><li> <a href="https://github.com/pillarjs/path-to-regexp" target="_blank" rel="noopener noreferrer"> path-to-regexp </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 3つの役割の違い </a> </li><li> <a href="#sec-2" data-toc="sec-2"> path-to-regexp の罠（最頻出） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> headers の落とし穴と config vs proxy.ts </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-31</div> <div>⏱ 読了 約4分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

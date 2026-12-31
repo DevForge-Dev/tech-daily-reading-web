@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12/31の話題リポジトリ — ドット絵に動的ライティング(wet-pixels)・Leanで数論を形式化(gln)・iPhoneでフィルム風現像(SOLBE) — デイリー技術深掘り 読み物</title><meta name="description" content="本日急上昇した3本は、生成AI×ゲームアート、形式数学×AI証明、オンデバイス写真と畑はバラバラだが、いずれも“公開1〜2日で星が集まった”純粋なモメンタム枠。各リポジトリが解こうとしている課題と、提供する機能を対で整理する。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-31-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="12/31の話題リポジトリ — ドット絵に動的ライティング(wet-pixels)・Leanで数論を形式化(gln)・iPhoneでフィルム風現像(SOLBE) — デイリー技術深掘り 読み物"><meta property="og:description" content="本日急上昇した3本は、生成AI×ゲームアート、形式数学×AI証明、オンデバイス写真と畑はバラバラだが、いずれも“公開1〜2日で星が集まった”純粋なモメンタム枠。各リポジトリが解こうとしている課題と、提供する機能を対で整理する。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2026-12-31-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>12/31の話題リポジトリ — ドット絵に動的ライティング(wet-pixels)・Leanで数論を形式化(gln)・iPhoneでフィルム風現像(SOLBE)</h1> <p class="lede">本日急上昇した3本は、生成AI×ゲームアート、形式数学×AI証明、オンデバイス写真と畑はバラバラだが、いずれも“公開1〜2日で星が集まった”純粋なモメンタム枠。各リポジトリが解こうとしている課題と、提供する機能を対で整理する。</p> <div class="meta"> <span>📅 2026年12月31日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>本日の増加率（当日増加÷総スター）で選んだモメンタム枠の3本は、<strong>生成AI×ゲームアート・形式数学×AI証明・オンデバイス写真</strong>と畑はばらばらだが、共通点は「<strong>公開1〜2日で星が集まった新星</strong>」であること。言語も Python／Lean／Swift と多様だ。各リポジトリについて「<strong>解決したい課題</strong>」と「<strong>提供する機能</strong>」を対で見ていく。</p>
+<figure class='fig'><svg viewBox='0 0 600 184' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='184' fill='#f0fdf4' rx='10'></rect><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='14' y1='32' x2='586' y2='32' stroke='#86efac'></line><text x='20' y='46' font-size='8.6' font-weight='bold' fill='#15803d'>repo</text><text x='120' y='46' font-size='8.6' font-weight='bold' fill='#334155'>解決したい課題</text><text x='360' y='46' font-size='8.6' font-weight='bold' fill='#334155'>提供する機能</text><line x1='14' y1='52' x2='586' y2='52' stroke='#bbf7d0'></line><text x='20' y='72' font-size='8' fill='#0f172a' font-weight='bold'>wet-pixels</text><text x='120' y='72' font-size='7.6' fill='#334155'>ドット絵に動的ライティング/天候を足せない</text><text x='360' y='72' font-size='7.6' fill='#334155'>法線マップ×実時間3D照明＋天候を付与(agent-skill)</text><line x1='14' y1='82' x2='586' y2='82' stroke='#dcfce7'></line><text x='20' y='108' font-size='8' fill='#0f172a' font-weight='bold'>gln</text><text x='120' y='108' font-size='7.6' fill='#334155'>GL_n Langlands 主張に機械検証手段が無い</text><text x='360' y='108' font-size='7.6' fill='#334155'>Lean 4 で形式証明する参加型チャレンジ</text><line x1='14' y1='118' x2='586' y2='118' stroke='#dcfce7'></line><text x='20' y='144' font-size='8' fill='#0f172a' font-weight='bold'>SOLBE</text><text x='120' y='144' font-size='7.6' fill='#334155'>スマホ写真にフィルム色/浅いボケを自然に足しにくい</text><text x='360' y='144' font-size='7.6' fill='#334155'>iPhoneでフィルムSim＋1枚からレンズボケを後処理生成</text><line x1='14' y1='154' x2='586' y2='154' stroke='#dcfce7'></line><text x='300' y='172' text-anchor='middle' font-size='7.6' fill='#64748b'>※スター/言語は GitHub Search API 実測、勢いは公開日数からの平均。中身・精度は要検証。</text></svg><figcaption>図1：3本とも「既存の不便」を一点突破する割り切りが拡散要因。</figcaption></figure>
+<h4 id="sec-1">DeadInternetStudios/wet-pixels（Python・⭐約1.7k）</h4>
+<p><strong>解決したい課題</strong>＝ドット絵（ピクセルアート）は陰影が描き込みで固定され、動的ライティングや天候をリアルタイムに反映しにくく、エンジンごとのスプライト対応も手作業になりがち。<strong>提供する機能</strong>＝法線マップ由来の<strong>実時間3Dライティング＋天候エフェクト</strong>をドット絵に付与し、任意エンジン向けにスプライト/スプライトシートを出力、Godot 4 では動的ライティングと天候をそのまま動かせる。Claude Code/Codex から呼べる <strong>agent-skill として同梱</strong>され、自動ゲームアート生成パイプラインに組み込める。<strong>なぜ今</strong>＝12/30公開のわずか1日で★約1.7k＝本日最速級（MIT・Python/Pillow＋Godot4）。</p>
+<h4 id="sec-2">constantterm/gln（Lean・⭐約2.4k）</h4>
+<p><strong>解決したい課題</strong>＝<code>GL_n</code> に関する Langlands 型の主張（ラマヌジャン/セルバーグ/Fontaine–Mazur 等）は証明が巨大で人手検証が難しく、機械検証できる形が存在しない。<strong>提供する機能</strong>＝それらを <strong>Lean 4 で形式的に証明する公開チャレンジ</strong>。トピック別フォルダと起点 <code>Challenge.lean</code> を持ち、<strong>fork して解答を提出する参加型コンペ構造</strong>（fork 約500＝★の約2割）。<strong>なぜ今</strong>＝12/29公開から2日で★約2.4k＝本日屈指の増加率で、数学・形式検証・AI証明コミュニティで拡散。ただし作者は匿名・コミット少で、主張の裏取り/進捗は要検証（Apache-2.0）。</p>
+<h4 id="sec-3">shibten/SOLBE（Swift・⭐約289）</h4>
+<p><strong>解決したい課題</strong>＝スマホ写真はフィルム特有の色・粒状感や、浅い被写界のレンズボケを後から自然に足しにくい。<strong>提供する機能</strong>＝iPhone 向けに<strong>フィルムシミュレーション＋1枚の写真からのレンズボケを後処理生成</strong>するカメラ/写真アプリ。富士フイルム系で人気のフィルム表現と計算的ボケをオンデバイスの Swift アプリにまとめた“手触り”が受けた。<strong>なぜ今</strong>＝12/30公開の1日で★約289＝本日のモメンタム一角（GPL-3.0・iOS）。被写体推定の精度や対応端末は作例ベースで要確認。</p>
+<h4 id="sec-4">まとめ — 自分が試すなら</h4>
+<p>Godot 4 でゲームを触っているなら、<strong>wet-pixels の agent-skill を Claude Code から回す</strong>のが最も手軽に効果を体感できる（動的ライティング付きスプライトが出る）。<code>gln</code> は数論/形式検証の興味枠、SOLBE は実機必須のコンシューマ枠。いずれも公開直後の新星で、本体の安定性・精度は要検証という前提で触るのが安全だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/DeadInternetStudios/wet-pixels" target="_blank" rel="noopener noreferrer"> DeadInternetStudios/wet-pixels </a> </li><li> <a href="https://github.com/constantterm/gln" target="_blank" rel="noopener noreferrer"> constantterm/gln </a> </li><li> <a href="https://github.com/shibten/SOLBE" target="_blank" rel="noopener noreferrer"> shibten/SOLBE </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> DeadInternetStudios/wet-pixels（Python・⭐約1.7k） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> constantterm/gln（Lean・⭐約2.4k） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> shibten/SOLBE（Swift・⭐約289） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> まとめ — 自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2026-12-31</div> <div>⏱ 読了 約3分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
