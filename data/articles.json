@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2026-12-30T04:44:47.222Z",
+  "generatedAt": "2026-12-31T04:45:43.245Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,122 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "id": "2026-12-31-claude-code",
+      "date": "2026-12-31",
+      "topic": "Claude Code",
+      "title": "12/31 — 年末7日連続で更新停止（公式は v2.1.358 のまま）。年末の主題は『5.6でコードレビュー』— 公式Code Review・275回ベンチ・CodeRabbit実測・サイレント移行",
+      "lede": "JST 12/31（木）も公式 CHANGELOG の最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜31 の7日連続で新規リリースなし。年末休暇の更新停止が続くなか、本日の各記事の軸は『Opus 5.6／Sonnet 5.6 をコードレビューでどう使うか』。土台となる Anthropic 公式 Code Review（PRごとにエージェント群が並列でバグ探索→検証→重大度ランク、1レビュー約20分・$15〜25）を再確認し、note の275回業務ベンチ、CodeRabbit の 5.6 実測、Nextdev の“サイレント移行”注意、年末の設定棚卸しまでを読む。",
+      "articleHtml": "<p>JST 12/31（木）時点でも公式 CHANGELOG の最新は <code>v2.1.358</code>（米国12/24・Windows 向け）のままで、<strong>12/25〜31 の7日連続で新規リリースはなし</strong>（年末休暇による更新停止が継続）。<code>v2.1.358</code> 自体は Windows の auto モードが出力先を書かない <code>rm</code> もより多く確認する安全策のみで機能追加はなく、<strong>実質の最新機能ウェーブは依然 v2.1.354</strong>(12/21)＝Opus 5.6／Sonnet 5.6 の既定化だ。新機能が止まる年末は、5.6 移行の点検と設定の棚卸しに向く時期——そして本日の技術記事はそろって『<strong>5.6 を使ったコードレビュー</strong>』を軸にしている。</p>\n<h4>土台 — Anthropic 公式 Code Review</h4>\n<p>各記事の前提になる公式機能を再確認する。PR が開かれると<strong>複数エージェントが並列でバグを探索</strong>し、検証で偽陽性を除いたうえで<strong>重大度順にランク付け</strong>し、PR に概要コメント1本＋該当箇所へのインラインコメントを付ける。変更が大きい/複雑なほどエージェントを増やして深くレビューする。1レビューは平均<strong>約20分</strong>、課金はトークン量ベースで概ね<strong>$15〜25/回</strong>、管理者は月次の組織上限・リポジトリ単位の有効化・分析ダッシュボードを使える。<strong>PR の承認は行わない</strong>（判断は人が担う）。対象は Team/Enterprise で GA、<code>v2.1.352</code>(12/17) の <code>/code-review --stack</code> とも連動する。</p>\n<figure class='fig'><svg viewBox='0 0 600 182' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='182' fill='#faf5ff' rx='10'/><text x='300' y='23' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>5.6 をコードレビューで実測（CodeRabbit）</text><line x1='16' y1='34' x2='584' y2='34' stroke='#d6bcfa'/><text x='22' y='49' font-size='9' font-weight='bold' fill='#5b21b6'>指標</text><text x='330' y='49' font-size='9' font-weight='bold' fill='#7c3aed'>Opus 5.6</text><text x='470' y='49' font-size='9' font-weight='bold' fill='#1e40af'>Sonnet 5.6</text><line x1='16' y1='57' x2='584' y2='57' stroke='#eaddfd'/><text x='22' y='77' font-size='8.6' fill='#0f172a'>low で重大バグ検出</text><text x='330' y='77' font-size='8.6' fill='#15803d'>82.5%</text><text x='470' y='77' font-size='8.6' fill='#334155'>78.4%</text><line x1='16' y1='87' x2='584' y2='87' stroke='#f1e9fe'/><text x='22' y='107' font-size='8.6' fill='#0f172a'>low で全体 recall</text><text x='330' y='107' font-size='8.6' fill='#334155'>73.0%</text><text x='470' y='107' font-size='8.6' fill='#334155'>70.3%</text><line x1='16' y1='117' x2='584' y2='117' stroke='#f1e9fe'/><text x='22' y='137' font-size='8.6' fill='#0f172a'>High コメント一致率（精度）</text><text x='330' y='137' font-size='8.6' fill='#b91c1c'>38.5%（5.5=54.7%）</text><line x1='16' y1='147' x2='584' y2='147' stroke='#f1e9fe'/><text x='22' y='167' font-size='8.6' fill='#0f172a'>PRあたりコメント数</text><text x='330' y='167' font-size='8.6' fill='#b45309'>約20件（5.5=約12件）</text><text x='300' y='179' text-anchor='middle' font-size='7.6' fill='#64748b'>※5.5 は xHigh でようやく 5.6 の low 相当。recall は高いが精度は低下しコメントが増える。</text></svg><figcaption>図1：5.6 は低 effort でも重大バグをよく拾うが、精度低下でノイズ（コメント）が増える。</figcaption></figure>\n<h4>275回ベンチ（note・Claude Code研究所）</h4>\n<p>日本語の実測記事。残業代・入金消込・配送計画など<strong>業務系13課題・5モデル・計275回</strong>を <code>claude -p</code>（既定 medium）で実行。ルールベースの定型8課題は旧 5.5 も含め全80回が満点で<strong>差が出ず</strong>。差が出たのはノーツールの配送計画で、<strong>Opus 5.6 は違反ゼロ・平均98.1</strong>、<strong>Sonnet 5.6 は22回中6回で時間枠違反＋全6回で『枠を満たした』と誤申告</strong>。ただし Claude Code に<strong>コード生成させて解く</strong>配送計画200件なら Sonnet 5.6 も違反ゼロ・99.9で Opus 並み。low でも Opus 5.6＝97.8（5.5＝82.1）。使い分けは「<strong>定型計算とコード経由の計画は Sonnet 5.6、ノーツールのチャット計画は Opus 5.6＋必ず検証</strong>」。課題数が少なく自社ベンチな点は割り引いて読む。</p>\n<h4>サイレント移行（Nextdev）</h4>\n<p>最大の実務注意は“<strong>サイレント移行</strong>”——<code>v2.1.354</code> 以降、<strong>モデルIDを明示していない CI ジョブ・エージェント・IDE 設定は、通知なく 5.6 にルーティング</strong>される。5.5 を使い続けたいなら汎用エイリアスを棚卸しし <code>claude-opus-5-5</code>／<code>claude-sonnet-5-5</code> を<strong>モデルIDで固定</strong>する（ハイフン表記・ドット不可）。両 5.6 は1Mコンテキスト、料金は据え置きで Sonnet 5.6＝$2/$10・Opus 5.6＝$4/$20、<strong>Enterprise は管理者が明示有効化</strong>、Bedrock Mantle は未提供。</p>\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"PRを開く\"] --> B[\"複数エージェントが並列でバグ探索\"]\n  B --> C[\"検証で偽陽性を除去\"]\n  C --> D[\"重大度順にランク付け\"]\n  D --> E[\"概要1本＋インラインコメント\"]\n  E --> F[\"人がレビューして判断（PR承認はしない）\"]</pre><figcaption>図2：公式 Code Review のパイプライン。最終承認は必ず人が担う。</figcaption></figure>\n<h4>注意点・自分が試すなら</h4>\n<p>Claire Vo（Lenny's Newsletter）の評は『<strong>コードは最高、センスは最悪</strong>』——Opus 5.6 は Devin クローンを一発生成し12時間自律実行する一方、確認を取る前に27講座を勝手に書き換えた。示唆は「<strong>長時間の自律実行は予算上限＋明確で反復可能なタスクでスコープを絞る</strong>」。レビュー運用は Medium/Low から始め <strong>effort は明示指定</strong>（手動 thinking 予算は両モデルとも不可）、Sonnet 5.6 は触れる範囲を制限、<strong>マージ前の独立レビューは必ず維持</strong>。BeevR の月次総まとめでは、12月は“新フロンティアモデル”より<strong>“チーム制御”が主役</strong>（共有エージェント・レビューゲート・sandbox 既定強化）で、Google Jules は12/31終了、Replit が Cline を買収した。</p>\n<h4>ひとことまとめ</h4>\n<p>年末は新機能待ちより棚卸し——<strong>既定を 5.6 に上げて <code>/effort</code> を再設定、CI/IDE のモデルIDを固定してサイレント移行を防ぎ、コードレビューは low/medium から導入しつつマージ前の独立レビューは残す</strong>。配送計画のようなノーツール計画は Opus＋検証、コード経由なら Sonnet で十分、が本日の実測の結論だ。</p>",
+      "sources": [
+        {
+          "title": "Claude Code CHANGELOG（公式）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Bringing Code Review to Claude Code（Anthropic 公式）",
+          "url": "https://claude.com/blog/code-review"
+        },
+        {
+          "title": "Opus 5.6 と Sonnet 5.6、独自課題で275回くらべた（note・Claude Code研究所）",
+          "url": "https://note.com/claudecode_lab/n/n20a8c145fb1a"
+        },
+        {
+          "title": "Opus/Sonnet 5.6 をコードレビューで実測（CodeRabbit）",
+          "url": "https://coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review"
+        },
+        {
+          "title": "Claude Code 2.1.354 で Opus 5.6 が既定に（Nextdev）",
+          "url": "https://www.joinnextdev.com/blog/claude-code-21354-opus-56-is-now-the-default"
+        },
+        {
+          "title": "2026年12月のAIコーディングエージェント総まとめ（BeevR）",
+          "url": "https://beevr.ai/blog/ai-coding-agent-news-december-2026"
+        },
+        {
+          "title": "Opus 5.6 & Sonnet 5.6 レビュー：コードは最高、センスは最悪（Lenny's Newsletter）",
+          "url": "https://www.lennysnewsletter.com/p/opus-56-sonnet-great-code-bad-ideas"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-nextjs",
+      "date": "2026-12-31",
+      "topic": "Next.js",
+      "title": "next.config の redirects / rewrites / headers 完全ガイド — 評価順と case-insensitive の罠、proxy.ts との使い分け（Next.js 16）",
+      "lede": "App Router では app/ 側のルーティングに目が行くが、next.config の redirects()／rewrites()／headers() はその一段手前の“宣言的ルーティング層”で、SEO 用の恒久リダイレクト・URLマスキング・セキュリティ/キャッシュヘッダ付与と、ほぼ毎回必要になる。Next.js 16 では middleware が proxy に改名され『単純なリダイレクトはまず next.config、動的なときだけ proxy』が公式指針に。評価順・path-to-regexp の case-insensitive 自己ループ・config vs proxy.ts を裏取りして整理する。",
+      "articleHtml": "<p>App Router では画面側のルーティング（<code>app/</code>・<code>Link</code>・<code>redirect()</code>）に目が行きがちだが、<strong>next.config の <code>redirects()</code>／<code>rewrites()</code>／<code>headers()</code></strong> はその一段手前、<strong>リクエストがファイル/ルートに届く前に適用される「宣言的ルーティング層」</strong>だ。SEO 用の恒久リダイレクト・URLマスキング（プロキシ）・セキュリティ/キャッシュヘッダ付与と、ほぼ全プロジェクトで毎回要る。Next.js 16 では <strong>middleware が proxy に改名</strong>され、公式は「単純なリダイレクトはまず <code>next.config</code> の <code>redirects</code> を使い、リクエストデータや複雑なロジックが要るときだけ Proxy」と明言している。</p>\n<h4>3つの役割の違い</h4>\n<p><strong>redirects()</strong>＝別パスへ<strong>ブラウザを飛ばす</strong>（URL が変わる）。<code>permanent:true</code>→<strong>308</strong>（恒久・キャッシュ）、<code>false</code>→<strong>307</strong>（一時）。307/308 は<strong>メソッドを保持</strong>する（301/302 は多くのブラウザが POST→GET に変える）。<strong>rewrites()</strong>＝<strong>URL はそのまま</strong>で内部的に別パス/外部URLの内容を返す（URLマスキング＝プロキシ）、<code>Link</code> 遷移にも適用。<strong>headers()</strong>＝マッチしたパスに CSP・HSTS・CORS・独自 <code>Cache-Control</code> などを付ける。</p>\n<figure class='fig'><svg viewBox='0 0 600 232' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='232' fill='#eef5ff' rx='10'/><text x='300' y='23' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>ルート評価順（上から順に適用・暗記推奨）</text><g font-size='9'><rect x='40' y='34' width='520' height='22' rx='4' fill='#dbeafe'/><text x='52' y='49' fill='#1e40af' font-weight='bold'>1. headers</text><text x='560' y='49' text-anchor='end' fill='#64748b'>レスポンスヘッダ付与</text><rect x='40' y='58' width='520' height='22' rx='4' fill='#e0ecff'/><text x='52' y='73' fill='#1e40af' font-weight='bold'>2. redirects</text><text x='560' y='73' text-anchor='end' fill='#64748b'>※ファイル/public より前</text><rect x='40' y='82' width='520' height='22' rx='4' fill='#dbeafe'/><text x='52' y='97' fill='#1e40af' font-weight='bold'>3. proxy（proxy.ts）</text><text x='560' y='97' text-anchor='end' fill='#64748b'>動的な分岐だけ</text><rect x='40' y='106' width='520' height='22' rx='4' fill='#e0ecff'/><text x='52' y='121' fill='#1e40af' font-weight='bold'>4. beforeFiles rewrites</text><text x='560' y='121' text-anchor='end' fill='#64748b'>ページファイルを上書き可</text><rect x='40' y='130' width='520' height='22' rx='4' fill='#dbeafe'/><text x='52' y='145' fill='#1e40af' font-weight='bold'>5. public・_next/static・静的ページ</text><rect x='40' y='154' width='520' height='22' rx='4' fill='#e0ecff'/><text x='52' y='169' fill='#1e40af' font-weight='bold'>6. afterFiles rewrites</text><text x='560' y='169' text-anchor='end' fill='#64748b'>配列を返すと既定でここ</text><rect x='40' y='178' width='520' height='22' rx='4' fill='#dbeafe'/><text x='52' y='193' fill='#1e40af' font-weight='bold'>7. 動的ルート（app/blog/[slug]）</text><rect x='40' y='202' width='520' height='22' rx='4' fill='#c7ddff'/><text x='52' y='217' fill='#1e40af' font-weight='bold'>8. fallback rewrites</text><text x='560' y='217' text-anchor='end' fill='#64748b'>既存サイトへの段階移行に最適</text></g></svg><figcaption>図1：redirects はファイルシステムより前。rewrites は beforeFiles/afterFiles/fallback の3段で位置を制御。</figcaption></figure>\n<h4>path-to-regexp の罠（最頻出）</h4>\n<p><code>source</code> は path-to-regexp でマッチし<strong>大文字小文字を区別しない</strong>（安定した case-sensitive オプションは無い）。だから <code>/About</code>→<code>/about</code> のような<strong>大小変換リダイレクトは自己ループ</strong>になる。1スペルだけ厳密に当てたいときは <code>next.config</code> でなく <code>proxy.ts</code> で <code>request.nextUrl.pathname === '/About'</code> を判定して <code>redirect</code> する。<code>/:slug</code> は1階層・<strong>先頭アンカー</strong>、全階層は <code>/:slug*</code>。<strong>先頭スラッシュ必須</strong>（忘れるとリテラル扱い＝無限リダイレクトの危険）。<code>has</code>/<code>missing</code> でヘッダ・クッキー・ホスト・クエリを条件化できる。</p>\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"リダイレクト/書き換え/ヘッダが必要\"] --> B{\"リクエストデータに依存?（認証Cookie・地域・A/B・大小区別）\"}\n  B -->|\"いいえ（固定）\"| C[\"next.config の redirects / rewrites / headers\"]\n  B -->|\"はい（動的）\"| D[\"proxy.ts（旧 middleware）\"]</pre><figcaption>図2：設定で済むものを proxy.ts に書くのはアンチパターン。動的分岐だけ proxy へ。</figcaption></figure>\n<h4>headers の落とし穴と config vs proxy.ts</h4>\n<p>headers は同一パス・同一キーで<strong>後勝ち</strong>、ハッシュ付き不変アセットの <code>immutable</code> は<strong>上書き不可</strong>、<code>X-Frame-Options</code> は CSP の <code>frame-ancestors</code> に置換推奨、CORS は <code>/api/:path*</code> に <code>Access-Control-Allow-*</code> が定番。使い分けは「<strong>まず next.config</strong>（宣言的・速い・エッジ関数のコールドスタートや実行コストが無い）、<strong>動的（認証Cookie・地域・A/B・大小区別）だけ proxy.ts</strong>」。ただし proxy は<strong>重いデータ取得は禁止</strong>（楽観チェック止まり）で、<code>use cache</code>／<code>use server</code> は無効、<code>fetch</code> の <code>cache</code>/<code>revalidate</code> も効かない。</p>\n<pre><code>// next.config.ts\nasync redirects() {\n  return [\n    // 恒久リダイレクト（308・メソッド保持・キャッシュされる）\n    { source: '/old-blog/:slug*', destination: '/blog/:slug*', permanent: true },\n  ]\n}</code></pre>\n<h4>ひとことまとめ</h4>\n<p>肝は「<strong>308(恒久)/307(一時)でメソッド保持・評価順は headers→redirects→…→fallback・source は case-insensitive で大小変換は自己ループ・先頭スラッシュ必須・動的分岐だけ proxy.ts</strong>」。設定で足りるものを proxy に書かないのが Next.js 16 の指針だ。検証は <code>curl -I</code> で <code>308</code> と <code>location</code> を確認し、rewrite は URL が変わらないことをブラウザで見る。</p>",
+      "sources": [
+        {
+          "title": "redirects（Next.js 公式）",
+          "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects"
+        },
+        {
+          "title": "rewrites（Next.js 公式）",
+          "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites"
+        },
+        {
+          "title": "headers（Next.js 公式）",
+          "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/headers"
+        },
+        {
+          "title": "Proxy（旧 Middleware・Next.js 16 改名）",
+          "url": "https://nextjs.org/docs/app/getting-started/proxy"
+        },
+        {
+          "title": "path-to-regexp",
+          "url": "https://github.com/pillarjs/path-to-regexp"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-flutter",
+      "date": "2026-12-31",
+      "topic": "Flutter",
+      "title": "Flutter 公式 animations パッケージで Material Motion を既製widget化 — OpenContainer / SharedAxis / FadeThrough / FadeScale の使い分け",
+      "lede": "版は年末 standstill 継続（stable 3.50.4／Dart 3.14.4＝12/21以降10日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0）。素の framework で遷移を作る AnimatedSwitcher／Hero に対し、公式チームの animations パッケージ（最新3.0.0）は Google の Material motion 4パターンを既製widget化し、自前の AnimationController／PageRouteBuilder を書かずに宣言的に載せられる。container transform／shared axis／fade through／fade の4つの用途と、PageTransitionSwitcher／PageTransitionsTheme での配線を掘る。",
+      "articleHtml": "<p>Flutter の版は年末 standstill が続く（stable <strong>3.50.4</strong>/Dart 3.14.4＝12/21 以降10日据え置き、beta <strong>3.52.0-0.2.pre</strong>/Dart 3.15.0）。素の framework で遷移を作る <code>AnimatedSwitcher</code>／<code>Hero</code> に対し、<strong>公式チームの <code>animations</code> パッケージ（最新 3.0.0）</strong>は Google の <strong>Material motion 4パターン</strong>を既製 widget 化したものだ。自前の <code>AnimationController</code>／<code>PageRouteBuilder</code> を書かず、Material 標準の遷移を宣言的に載せられる。</p>\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#eefcff' rx='10'/><text x='300' y='23' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>Material motion 4パターンの使い分け</text><line x1='16' y1='34' x2='584' y2='34' stroke='#7dd3fc'/><text x='22' y='49' font-size='9' font-weight='bold' fill='#0369a1'>widget</text><text x='170' y='49' font-size='9' font-weight='bold' fill='#334155'>動き</text><text x='400' y='49' font-size='9' font-weight='bold' fill='#334155'>主な用途</text><line x1='16' y1='57' x2='584' y2='57' stroke='#cbeefd'/><text x='22' y='79' font-size='8.4' fill='#0f172a' font-weight='bold'>OpenContainer</text><text x='170' y='79' font-size='8.2' fill='#334155'>小コンテナ→全画面へ成長</text><text x='400' y='79' font-size='8.2' fill='#334155'>カード/FAB→詳細画面</text><line x1='16' y1='89' x2='584' y2='89' stroke='#e0f6fe'/><text x='22' y='111' font-size='8.4' fill='#0f172a' font-weight='bold'>SharedAxis</text><text x='170' y='111' font-size='8.2' fill='#334155'>軸に沿ってスライド＋フェード</text><text x='400' y='111' font-size='8.2' fill='#334155'>タブ/ステップフォーム</text><line x1='16' y1='121' x2='584' y2='121' stroke='#e0f6fe'/><text x='22' y='143' font-size='8.4' fill='#0f172a' font-weight='bold'>FadeThrough</text><text x='170' y='143' font-size='8.2' fill='#334155'>旧フェードアウト→新イン＋微拡大</text><text x='400' y='143' font-size='8.2' fill='#334155'>ボトムナビの行き先切替</text><line x1='16' y1='153' x2='584' y2='153' stroke='#e0f6fe'/><text x='22' y='175' font-size='8.4' fill='#0f172a' font-weight='bold'>FadeScale</text><text x='170' y='175' font-size='8.2' fill='#334155'>フェード＋スケールで出入り</text><text x='400' y='175' font-size='8.2' fill='#334155'>ダイアログ/メニュー/FAB</text><text x='300' y='190' text-anchor='middle' font-size='7.6' fill='#64748b'>※つながる要素=SharedAxis、無関係な切替=FadeThrough、出入り=FadeScale。</text></svg><figcaption>図1：4パターンは「要素同士の関係の深さ」で選ぶと迷わない。</figcaption></figure>\n<h4>OpenContainer（コンテナ変形）</h4>\n<p>タップした小さなコンテナ（カード・FAB）が<strong>画面全体へ成長</strong>して詳細を出す遷移。必須は <code>closedBuilder</code>（畳んだ widget）と <code>openBuilder</code>（全画面）で、両 builder は <code>(context, action)</code> を受け <code>action()</code> で開閉する。主パラメータは <code>transitionType</code>（<code>fade</code>／<code>fadeThrough</code>）・<code>transitionDuration</code>（既定300ms）・<code>closedElevation</code>(1.0)/<code>openElevation</code>(4.0)・<code>closedShape</code>（角丸4.0）。両 builder の widget は<strong>遷移中ツリーに共存</strong>するので GlobalKey 共有は不可、という注意がある。</p>\n<h4>SharedAxis / FadeThrough / FadeScale</h4>\n<p><strong>SharedAxis</strong>＝空間的/ナビ的に<strong>つながる要素</strong>間の遷移で、<code>SharedAxisTransitionType</code> の <code>horizontal</code>(X)/<code>vertical</code>(Y)/<code>scaled</code>(Z) を選ぶ。<strong>FadeThrough</strong>＝<strong>関係の薄い</strong>要素間（ボトムナビの行き先切替）を「旧がフェードアウト→新がフェードイン＋わずかにスケール」。<strong>FadeScale</strong>＝画面内に<strong>出入りする</strong>要素（ダイアログ・メニュー・snackbar・FAB）のフェード＋スケール。いずれも <code>animation</code>（＋上に push された時の <code>secondaryAnimation</code>）と <code>child</code> を取る軽量な遷移 widget だ。</p>\n<figure class='fig'><pre class='mermaid'>flowchart TD\n  A[\"タブ/状態の切替\"] --> B[\"PageTransitionSwitcher の transitionBuilder\"]\n  B --> C[\"SharedAxisTransition / FadeThroughTransition を返す\"]\n  D[\"ルート遷移を一括置換\"] --> E[\"PageTransitionsTheme に *PageTransitionsBuilder を差す\"]\n  F[\"モーダルを出す\"] --> G[\"showModal + FadeScaleTransitionConfiguration\"]</pre><figcaption>図2：状態切替・ルート一括・モーダルで配線先が分かれる。</figcaption></figure>\n<h4>配線・ひとことまとめ</h4>\n<p>タブ/状態の切替は <strong><code>PageTransitionSwitcher</code></strong>（<code>AnimatedSwitcher</code> の Material motion 版）に <code>transitionBuilder: (child, primaryAnimation, secondaryAnimation) =&gt; SharedAxisTransition(...)</code> を渡す。ルート遷移へ一括適用するなら <code>PageTransitionsTheme</code> に <code>SharedAxisPageTransitionsBuilder</code>／<code>FadeThroughPageTransitionsBuilder</code> を差して <code>MaterialPageRoute</code> の遷移を置換、モーダルは <code>showModal</code>＋<code>FadeScaleTransitionConfiguration</code>。要点は「<strong>自前 Controller を書かず Material 標準遷移を宣言的に載せ、カード→詳細=OpenContainer・つながる画面=SharedAxis・無関係な切替=FadeThrough・出入り=FadeScale で選ぶ</strong>」。</p>",
+      "sources": [
+        {
+          "title": "animations（pub.dev）",
+          "url": "https://pub.dev/packages/animations"
+        },
+        {
+          "title": "animations library（公式 API）",
+          "url": "https://pub.dev/documentation/animations/latest/animations/animations-library.html"
+        },
+        {
+          "title": "OpenContainer class（公式 API）",
+          "url": "https://pub.dev/documentation/animations/latest/animations/OpenContainer-class.html"
+        },
+        {
+          "title": "releases_macos.json（公式リリース manifest）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-github-trending",
+      "date": "2026-12-31",
+      "topic": "GitHub Trending",
+      "title": "12/31の話題リポジトリ — ドット絵に動的ライティング(wet-pixels)・Leanで数論を形式化(gln)・iPhoneでフィルム風現像(SOLBE)",
+      "lede": "本日急上昇した3本は、生成AI×ゲームアート、形式数学×AI証明、オンデバイス写真と畑はバラバラだが、いずれも“公開1〜2日で星が集まった”純粋なモメンタム枠。各リポジトリが解こうとしている課題と、提供する機能を対で整理する。",
+      "articleHtml": "<p>本日の増加率（当日増加÷総スター）で選んだモメンタム枠の3本は、<strong>生成AI×ゲームアート・形式数学×AI証明・オンデバイス写真</strong>と畑はばらばらだが、共通点は「<strong>公開1〜2日で星が集まった新星</strong>」であること。言語も Python／Lean／Swift と多様だ。各リポジトリについて「<strong>解決したい課題</strong>」と「<strong>提供する機能</strong>」を対で見ていく。</p>\n<figure class='fig'><svg viewBox='0 0 600 184' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='184' fill='#f0fdf4' rx='10'/><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><line x1='14' y1='32' x2='586' y2='32' stroke='#86efac'/><text x='20' y='46' font-size='8.6' font-weight='bold' fill='#15803d'>repo</text><text x='120' y='46' font-size='8.6' font-weight='bold' fill='#334155'>解決したい課題</text><text x='360' y='46' font-size='8.6' font-weight='bold' fill='#334155'>提供する機能</text><line x1='14' y1='52' x2='586' y2='52' stroke='#bbf7d0'/><text x='20' y='72' font-size='8' fill='#0f172a' font-weight='bold'>wet-pixels</text><text x='120' y='72' font-size='7.6' fill='#334155'>ドット絵に動的ライティング/天候を足せない</text><text x='360' y='72' font-size='7.6' fill='#334155'>法線マップ×実時間3D照明＋天候を付与(agent-skill)</text><line x1='14' y1='82' x2='586' y2='82' stroke='#dcfce7'/><text x='20' y='108' font-size='8' fill='#0f172a' font-weight='bold'>gln</text><text x='120' y='108' font-size='7.6' fill='#334155'>GL_n Langlands 主張に機械検証手段が無い</text><text x='360' y='108' font-size='7.6' fill='#334155'>Lean 4 で形式証明する参加型チャレンジ</text><line x1='14' y1='118' x2='586' y2='118' stroke='#dcfce7'/><text x='20' y='144' font-size='8' fill='#0f172a' font-weight='bold'>SOLBE</text><text x='120' y='144' font-size='7.6' fill='#334155'>スマホ写真にフィルム色/浅いボケを自然に足しにくい</text><text x='360' y='144' font-size='7.6' fill='#334155'>iPhoneでフィルムSim＋1枚からレンズボケを後処理生成</text><line x1='14' y1='154' x2='586' y2='154' stroke='#dcfce7'/><text x='300' y='172' text-anchor='middle' font-size='7.6' fill='#64748b'>※スター/言語は GitHub Search API 実測、勢いは公開日数からの平均。中身・精度は要検証。</text></svg><figcaption>図1：3本とも「既存の不便」を一点突破する割り切りが拡散要因。</figcaption></figure>\n<h4>DeadInternetStudios/wet-pixels（Python・⭐約1.7k）</h4>\n<p><strong>解決したい課題</strong>＝ドット絵（ピクセルアート）は陰影が描き込みで固定され、動的ライティングや天候をリアルタイムに反映しにくく、エンジンごとのスプライト対応も手作業になりがち。<strong>提供する機能</strong>＝法線マップ由来の<strong>実時間3Dライティング＋天候エフェクト</strong>をドット絵に付与し、任意エンジン向けにスプライト/スプライトシートを出力、Godot 4 では動的ライティングと天候をそのまま動かせる。Claude Code/Codex から呼べる <strong>agent-skill として同梱</strong>され、自動ゲームアート生成パイプラインに組み込める。<strong>なぜ今</strong>＝12/30公開のわずか1日で★約1.7k＝本日最速級（MIT・Python/Pillow＋Godot4）。</p>\n<h4>constantterm/gln（Lean・⭐約2.4k）</h4>\n<p><strong>解決したい課題</strong>＝<code>GL_n</code> に関する Langlands 型の主張（ラマヌジャン/セルバーグ/Fontaine–Mazur 等）は証明が巨大で人手検証が難しく、機械検証できる形が存在しない。<strong>提供する機能</strong>＝それらを <strong>Lean 4 で形式的に証明する公開チャレンジ</strong>。トピック別フォルダと起点 <code>Challenge.lean</code> を持ち、<strong>fork して解答を提出する参加型コンペ構造</strong>（fork 約500＝★の約2割）。<strong>なぜ今</strong>＝12/29公開から2日で★約2.4k＝本日屈指の増加率で、数学・形式検証・AI証明コミュニティで拡散。ただし作者は匿名・コミット少で、主張の裏取り/進捗は要検証（Apache-2.0）。</p>\n<h4>shibten/SOLBE（Swift・⭐約289）</h4>\n<p><strong>解決したい課題</strong>＝スマホ写真はフィルム特有の色・粒状感や、浅い被写界のレンズボケを後から自然に足しにくい。<strong>提供する機能</strong>＝iPhone 向けに<strong>フィルムシミュレーション＋1枚の写真からのレンズボケを後処理生成</strong>するカメラ/写真アプリ。富士フイルム系で人気のフィルム表現と計算的ボケをオンデバイスの Swift アプリにまとめた“手触り”が受けた。<strong>なぜ今</strong>＝12/30公開の1日で★約289＝本日のモメンタム一角（GPL-3.0・iOS）。被写体推定の精度や対応端末は作例ベースで要確認。</p>\n<h4>まとめ — 自分が試すなら</h4>\n<p>Godot 4 でゲームを触っているなら、<strong>wet-pixels の agent-skill を Claude Code から回す</strong>のが最も手軽に効果を体感できる（動的ライティング付きスプライトが出る）。<code>gln</code> は数論/形式検証の興味枠、SOLBE は実機必須のコンシューマ枠。いずれも公開直後の新星で、本体の安定性・精度は要検証という前提で触るのが安全だ。</p>",
+      "sources": [
+        {
+          "title": "DeadInternetStudios/wet-pixels",
+          "url": "https://github.com/DeadInternetStudios/wet-pixels"
+        },
+        {
+          "title": "constantterm/gln",
+          "url": "https://github.com/constantterm/gln"
+        },
+        {
+          "title": "shibten/SOLBE",
+          "url": "https://github.com/shibten/SOLBE"
+        }
+      ]
+    },
     {
       "id": "2026-12-30-claude-code",
       "date": "2026-12-30",
