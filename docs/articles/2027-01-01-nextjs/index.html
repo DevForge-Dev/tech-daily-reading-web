@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>iOS風スクロールホイール・ピッカー（3Dシリンダー）— 物理はネイティブ scroll-snap 任せ、確定値は scrollsnapchange → scrollend → timer の3段フォールバック — デイリー技術深掘り 読み物</title><meta name="description" content="iOSの時刻・日付選択でおなじみの回る3Dドラムから1つ選ぶ入力。土台はネイティブ scroll-snap に丸投げし、曲面だけ rAF で rotateX/opacity を重ねる。2025〜2026 に scrollsnapchange（Chrome 129+）など確定イベントが揃い依存ゼロで組める。肝は ROW 定数の一致・clientHeight/2 の実測・初期化時の誤発火を ready で無視する点と、3段フォールバックでの確定値取得。Next.js では殻だけ use client、選択肢は RSC から props、確定値は hidden input で Server Action に乗せる。"><meta name="theme-color" content="#1f6feb"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-01-nextjs/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="iOS風スクロールホイール・ピッカー（3Dシリンダー）— 物理はネイティブ scroll-snap 任せ、確定値は scrollsnapchange → scrollend → timer の3段フォールバック — デイリー技術深掘り 読み物"><meta property="og:description" content="iOSの時刻・日付選択でおなじみの回る3Dドラムから1つ選ぶ入力。土台はネイティブ scroll-snap に丸投げし、曲面だけ rAF で rotateX/opacity を重ねる。2025〜2026 に scrollsnapchange（Chrome 129+）など確定イベントが揃い依存ゼロで組める。肝は ROW 定数の一致・clientHeight/2 の実測・初期化時の誤発火を ready で無視する点と、3段フォールバックでの確定値取得。Next.js では殻だけ use client、選択肢は RSC から props、確定値は hidden input で Server Action に乗せる。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-01-nextjs/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3b82f6, #0b3d91)"> <span class="glyph" aria-hidden="true">▲</span> <div class="kicker">Next.js</div> <h1>iOS風スクロールホイール・ピッカー（3Dシリンダー）— 物理はネイティブ scroll-snap 任せ、確定値は scrollsnapchange → scrollend → timer の3段フォールバック</h1> <p class="lede">iOSの時刻・日付選択でおなじみの回る3Dドラムから1つ選ぶ入力。土台はネイティブ scroll-snap に丸投げし、曲面だけ rAF で rotateX/opacity を重ねる。2025〜2026 に scrollsnapchange（Chrome 129+）など確定イベントが揃い依存ゼロで組める。肝は ROW 定数の一致・clientHeight/2 の実測・初期化時の誤発火を ready で無視する点と、3段フォールバックでの確定値取得。Next.js では殻だけ use client、選択肢は RSC から props、確定値は hidden input で Server Action に乗せる。</p> <div class="meta"> <span>📅 2027年1月1日</span> <span>⏱ 約4分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#1f6feb"> <div> <article class="prose" data-has-mermaid="1"><p>iOS の時刻・日付選択でおなじみの、回る<strong>3Dシリンダー（ドラム）から値を選ぶ</strong>ホイール・ピッカー。時刻/日付/数量/単位など「<strong>連続した有限の選択肢から1つ</strong>」を選ばせる場面に効く、触り心地のよい入力だ。注目点は、2025〜2026 で <code>scrollsnapchange</code>（Chrome 129+）など<strong>スナップ確定を拾う標準イベントが揃い</strong>、依存ゼロ・ネイティブ慣性のまま実装できるようになったこと。既存の「スクロールスナップ・イベント」紹介に対し、本稿は<strong>スナップ＋3D演出＋確定値取得＋a11y を一体化した作法</strong>に特化する。</p>
+<h4 id="sec-1">土台はネイティブ scroll-snap（JS物理を自作しない）</h4>
+<p>各列を縦スクロールコンテナにし <code>scroll-snap-type: y mandatory</code> で行ごとにスナップ、指の慣性・ラバーバンド・ホイールを<strong>ブラウザ/OS に丸投げ</strong>するのが最も堅い土台だ（自作の慣性物理はエッジケースで必ず破綻する）。曲面の演出だけ <code>requestAnimationFrame</code> で <code>scrollTop</code> を読み、中央からの距離に応じて各行へ <code>perspective()rotateX()</code> と <code>opacity</code>/<code>scale</code> を重ね書きする“ネイティブスクロール＋rAF で各行 transform”のハイブリッドが扱いやすい。先頭/末尾も中央へ来させるため、リストの上下に<strong>スペーサー（各側の可視行数 × 行高）</strong>を置くのを忘れない。</p>
+<h4 id="sec-2">確定値は3段フォールバック＋落とし穴</h4>
+<figure class='fig'><svg viewBox='0 0 600 172' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='172' fill='#eef5ff' rx='10'></rect><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>中央に来た項目の確定：3段フォールバック</text><line x1='16' y1='32' x2='584' y2='32' stroke='#93c5fd'></line><text x='22' y='46' font-size='9' font-weight='bold' fill='#1d4ed8'>手段</text><text x='250' y='46' font-size='9' font-weight='bold' fill='#334155'>発火</text><text x='440' y='46' font-size='9' font-weight='bold' fill='#334155'>対応状況</text><line x1='16' y1='54' x2='584' y2='54' stroke='#dbeafe'></line><text x='22' y='76' font-size='8.4' fill='#0f172a'>scrollsnapchange</text><text x='250' y='76' font-size='8' fill='#334155'>スナップ先が変わった時</text><text x='440' y='76' font-size='8' fill='#b91c1c'>Chrome 129+（未Baseline）</text><line x1='16' y1='86' x2='584' y2='86' stroke='#eff6ff'></line><text x='22' y='108' font-size='8.4' fill='#0f172a'>scrollend</text><text x='250' y='108' font-size='8' fill='#334155'>慣性が完全に止まった時</text><text x='440' y='108' font-size='8' fill='#334155'>Chrome114+/FF109+/Safari26.2+</text><line x1='16' y1='118' x2='584' y2='118' stroke='#eff6ff'></line><text x='22' y='140' font-size='8.4' fill='#0f172a'>scroll + アイドルtimer</text><text x='250' y='140' font-size='8' fill='#334155'>最後のscrollから約120ms</text><text x='440' y='140' font-size='8' fill='#15803d'>全環境フォールバック</text><line x1='16' y1='150' x2='584' y2='150' stroke='#eff6ff'></line><text x='300' y='166' text-anchor='middle' font-size='7.6' fill='#64748b'>※supportsSnap で分岐し、無ければ scrollend か scroll+timer で Math.round(scrollTop/ROW)。</text></svg><figcaption>図1：環境で取得手段が変わるので3段で拾う。index は data-index か丸めで確定。</figcaption></figure>
+<p>落とし穴も多い。<strong>CSS の行高と JS の <code>ROW</code> 定数は必ず同一値から出す</strong>（ズレると演出も確定計算 <code>Math.round(scrollTop/ROW)</code> も崩れる）。中央オフセットは定数でなく実測 <code>clientHeight/2</code> を使う（box-sizing のボーダーぶん縮むため）。最も厄介なのが<strong>初期スクロール設定直後の誤発火</strong>——<code>scrollTop</code> を初期値へ入れた直後に <code>mandatory</code> スナップが<strong>意図しない中間値で <code>scrollsnapchange</code> を発火</strong>し 0 等に確定してしまう。<code>ready</code> フラグで初期化中の確定を無視し、2フレーム後に実スクロール位置から採り直す。ページ巻き込みは <code>overscroll-behavior: contain</code> で基本足りる。</p>
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["列をスクロール"] --> B["rAFで各行に rotateX/opacity（演出のみ）"]
+  A --> C{"scrollsnapchange 対応?"}
+  C -->|"はい"| D["snapTargetBlock.dataset.index を確定"]
+  C -->|"いいえ"| E["scrollend か scroll+timer で round(scrollTop/ROW)"]
+</pre><figcaption>図2：スクロール位置はレイアウトで動かし、曲面は transform で重ねる。確定は別経路。</figcaption></figure>
+<h4 id="sec-3">Next.js（App Router）での置き方・まとめ</h4>
+<p>ブラウザ専用イベント依存なので<strong>ホイール本体は <code>'use client'</code></strong>、選択肢の配列生成やデータ取得は <strong>RSC のまま props で注入</strong>し、ページ全体をクライアント化しない。<strong>SSR 一致</strong>のため初期 <code>selectedIndex</code> はサーバー値で決め打ちし、<code>scrollTop = index*ROW</code> の初期スクロールは <code>useEffect</code> 内で（cleanup で <code>cancelAnimationFrame</code>＋リスナ解除＝Strict Mode 二重マウント対策）。確定値を隠し <code>&lt;input type="hidden" name="time"&gt;</code> に反映すれば <code>&lt;form action={serverAction}&gt;</code> の <code>FormData</code> にそのまま乗る。<code>prefers-reduced-motion</code> では 3D 傾斜を外し、平坦リスト＋中央ハイライトで<strong>情報（選択位置）は保持</strong>する（WCAG 2.3.3）。要点は「<strong>物理はネイティブ任せ・確定は3段フォールバック・ROW は単一定数・初期化の誤発火を ready で無視・殻だけ use client</strong>」。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollsnapchange_event" target="_blank" rel="noopener noreferrer"> Element: scrollsnapchange event（MDN） </a> </li><li> <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll_snap/Using_scroll_snap_events" target="_blank" rel="noopener noreferrer"> Using scroll snap events（MDN） </a> </li><li> <a href="https://developer.chrome.com/blog/scroll-snap-events" target="_blank" rel="noopener noreferrer"> Scroll Snap Events（Chrome for Developers） </a> </li><li> <a href="https://dev.to/wingo-ui/react-wheel-picker-ios-wheels-for-times-and-dates-2e0a" target="_blank" rel="noopener noreferrer"> React Wheel Picker: iOS Wheels for Times and Dates（DEV / wingo-ui） </a> </li><li> <a href="https://github.com/jordankmars/tambour" target="_blank" rel="noopener noreferrer"> tambour — iOS scroll-wheel picker for the web（GitHub） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 土台はネイティブ scroll-snap（JS物理を自作しない） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 確定値は3段フォールバック＋落とし穴 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> Next.js（App Router）での置き方・まとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2027-01-01</div> <div>⏱ 読了 約4分</div> <div>🏷 Next.js</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

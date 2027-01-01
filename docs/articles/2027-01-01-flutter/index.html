@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pub workspaces でモノレポの依存解決を1回に束ねる — ルートに workspace:、メンバーに resolution: workspace（版が止まる正月の整備に） — デイリー技術深掘り 読み物</title><meta name="description" content="版は年明けも standstill（stable 3.50.4／Dart 3.14.4＝11日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0）。版が動かない今こそ、現 stable でそのまま使える pub workspaces（Dart 3.6.0 導入）の整理に向く。app＋複数 package を1リポジトリに置くとき、従来バラバラだった依存解決をワークスペース全体で1回に束ねる公式機構。ルートに workspace: でメンバー列挙、各メンバーに resolution: workspace の1行。単一 pubspec.lock に集約され版が一貫、2バージョン併存は不可、アナライザ文脈も1つに集約。FVM の SDK pin と組み合わせるのが年明けの定番。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-01-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="pub workspaces でモノレポの依存解決を1回に束ねる — ルートに workspace:、メンバーに resolution: workspace（版が止まる正月の整備に） — デイリー技術深掘り 読み物"><meta property="og:description" content="版は年明けも standstill（stable 3.50.4／Dart 3.14.4＝11日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0）。版が動かない今こそ、現 stable でそのまま使える pub workspaces（Dart 3.6.0 導入）の整理に向く。app＋複数 package を1リポジトリに置くとき、従来バラバラだった依存解決をワークスペース全体で1回に束ねる公式機構。ルートに workspace: でメンバー列挙、各メンバーに resolution: workspace の1行。単一 pubspec.lock に集約され版が一貫、2バージョン併存は不可、アナライザ文脈も1つに集約。FVM の SDK pin と組み合わせるのが年明けの定番。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-01-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>pub workspaces でモノレポの依存解決を1回に束ねる — ルートに workspace:、メンバーに resolution: workspace（版が止まる正月の整備に）</h1> <p class="lede">版は年明けも standstill（stable 3.50.4／Dart 3.14.4＝11日据え置き、beta 3.52.0-0.2.pre／Dart 3.15.0）。版が動かない今こそ、現 stable でそのまま使える pub workspaces（Dart 3.6.0 導入）の整理に向く。app＋複数 package を1リポジトリに置くとき、従来バラバラだった依存解決をワークスペース全体で1回に束ねる公式機構。ルートに workspace: でメンバー列挙、各メンバーに resolution: workspace の1行。単一 pubspec.lock に集約され版が一貫、2バージョン併存は不可、アナライザ文脈も1つに集約。FVM の SDK pin と組み合わせるのが年明けの定番。</p> <div class="meta"> <span>📅 2027年1月1日</span> <span>⏱ 約3分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="1"><p>Flutter の版は年明けも standstill が続く（stable <strong>3.50.4</strong>/Dart 3.14.4＝12/21以降11日、beta <strong>3.52.0-0.2.pre</strong>/Dart 3.15.0＝12/19以降13日）。版が動かない正月こそ、現 stable でそのまま使える<strong>モノレポ機構 <code>pub workspaces</code></strong>（Dart 3.6.0 で導入・現 Dart 3.14.4 で当然利用可）の整理に向く。複数パッケージ（app＋複数 package）を1リポジトリに置くとき、従来は各パッケージで個別に <code>dart pub get</code> が走り依存解決もバラバラだったのを、<strong>ワークスペース全体を1回で解決</strong>する公式機構だ（melos のような外部ツール不要で pub 本体が束ねる）。</p>
+<figure class='fig'><svg viewBox='0 0 600 176' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='176' fill='#eefcff' rx='10'></rect><text x='300' y='24' text-anchor='middle' font-size='13' font-weight='bold' fill='#075985'>従来の個別解決 と pub workspaces</text><rect x='24' y='40' width='262' height='120' rx='10' fill='#fff' stroke='#fca5a5'></rect><text x='155' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#b91c1c'>従来（各pkgで個別 pub get）</text><text x='40' y='88' font-size='8.6' fill='#334155'>pkg毎に pubspec.lock がバラバラ</text><text x='40' y='108' font-size='8.6' fill='#b91c1c'>同じ依存でも版がズレ得る</text><text x='40' y='132' font-size='8' fill='#64748b'>解決もアナライザ文脈も分断</text><rect x='314' y='40' width='262' height='120' rx='10' fill='#fff' stroke='#86efac'></rect><text x='445' y='62' text-anchor='middle' font-size='10.5' font-weight='bold' fill='#15803d'>pub workspaces</text><text x='330' y='88' font-size='8.6' fill='#334155'>ルートに単一 pubspec.lock</text><text x='330' y='108' font-size='8.6' fill='#334155'>単一 package_config.json</text><text x='330' y='132' font-size='8' fill='#15803d'>全pkgで版が一貫・文脈1つに集約</text></svg><figcaption>図1：解決を1回に束ね、依存バージョンを全パッケージで一貫させる。</figcaption></figure>
+<h4 id="sec-1">設定はルート1枚＋メンバー1行</h4>
+<p>リポジトリ最上位に <code>pubspec.yaml</code> を1枚置き、<code>publish_to: none</code>・<code>environment: sdk: ^3.6.0</code> に加え <strong><code>workspace:</code></strong> にメンバーのパスを列挙する（<code>packages/shared</code> など／glob <code>packages/*</code> は Dart 3.11 以上）。各メンバーの <code>pubspec.yaml</code> には SDK 制約 <code>sdk: ^3.6.0</code> と <strong><code>resolution: workspace</code></strong> の1行を足すだけ＝「このパッケージは共有解決に属する」宣言になる。ワークスペース内で相互依存するパッケージは<strong>ローカルのコピーに解決</strong>される（外部では hosted 版）。</p>
+<h4 id="sec-2">効果と注意</h4>
+<p><code>dart pub get</code> をどこで実行してもルートに<strong>単一の <code>pubspec.lock</code> と単一の <code>.dart_tool/package_config.json</code></strong> を作り、メンバー側の個別ロックは削除される＝依存バージョンが全パッケージで一貫する。裏返しに<strong>同じパッケージの2バージョン併存は不可</strong>で、競合は使用時でなく<strong>セットアップ時に顕在化</strong>する（公式いわく機能）。アナライザも<strong>コンテキストが1つに集約</strong>され大規模リポジトリのメモリ削減に効く。コマンドは <code>dart pub workspace list</code>・<code>dart pub -C packages/x publish</code>（移動なしで個別実行）、1メンバーだけ単独解決したい時は <code>pubspec_overrides.yaml</code> に空の <code>resolution:</code> を書く。</p>
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  R["ルート pubspec.yaml（workspace: にメンバー列挙）"] --> A["packages/app（resolution: workspace）"]
+  R --> S["packages/shared（resolution: workspace）"]
+  R --> V["packages/server（resolution: workspace）"]
+  R --> L["単一 pubspec.lock / package_config.json"]
+</pre><figcaption>図2：ルートが workspace を宣言し、各メンバーが resolution: workspace で参加する。</figcaption></figure>
+<h4 id="sec-3">ひとことまとめ</h4>
+<p>年明けの整備候補は「<strong>FVM で SDK を pin（12/30）しつつ pub workspaces で依存解決を束ねる</strong>」。app＋feature package＋shared を切る feature-first（12/19）や、client/server 共有の full-stack で効く。要点は「<strong>ルートに <code>workspace:</code>、メンバーに <code>resolution: workspace</code>、ロックは単一・2バージョン併存は不可・文脈は1つに集約</strong>」。現 stable Dart 3.14.4 でそのまま使えるので、版が止まっている今こそ整えておきたい。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://dart.dev/tools/pub/workspaces" target="_blank" rel="noopener noreferrer"> Pub workspaces（公式 Dart） </a> </li><li> <a href="https://dart.cn/blog/announcing-dart-3-6" target="_blank" rel="noopener noreferrer"> Announcing Dart 3.6（公式ブログ） </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（公式リリース manifest） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 設定はルート1枚＋メンバー1行 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 効果と注意 </a> </li><li> <a href="#sec-3" data-toc="sec-3"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2027-01-01</div> <div>⏱ 読了 約3分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1/1 — 年末年始8日連続で更新停止（v2.1.358 据え置き）。年始は5.6移行点検＋『Steering』指示設計、そして“利用は増えたが成果は横ばい”の効果検証 — デイリー技術深掘り 読み物</title><meta name="description" content="JST 1/1（金）も公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜1/1 の8日連続で新規リリースなし。実質の最新は v2.1.354（12/21）の Opus 5.6／Sonnet 5.6 既定化で、1月は既存告知（米1/5 プロキシ経路変更・米1/6 ネイティブ版固定）の発効が控える。年始は新機能待ちより 5.6 移行点検と設定棚卸しの好機。公式ガイド『Steering Claude Code』の指示設計7種（絶対規則は hooks へ）を土台に、年末に出た2本の効果検証（Anthropic×社会科学者のRCT＝利用は倍増も成果は横ばい／IDCの企業調査＝作業時間▲46.7%だが4社・対照群なし）を読む。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-01-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="1/1 — 年末年始8日連続で更新停止（v2.1.358 据え置き）。年始は5.6移行点検＋『Steering』指示設計、そして“利用は増えたが成果は横ばい”の効果検証 — デイリー技術深掘り 読み物"><meta property="og:description" content="JST 1/1（金）も公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜1/1 の8日連続で新規リリースなし。実質の最新は v2.1.354（12/21）の Opus 5.6／Sonnet 5.6 既定化で、1月は既存告知（米1/5 プロキシ経路変更・米1/6 ネイティブ版固定）の発効が控える。年始は新機能待ちより 5.6 移行点検と設定棚卸しの好機。公式ガイド『Steering Claude Code』の指示設計7種（絶対規則は hooks へ）を土台に、年末に出た2本の効果検証（Anthropic×社会科学者のRCT＝利用は倍増も成果は横ばい／IDCの企業調査＝作業時間▲46.7%だが4社・対照群なし）を読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-01-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>1/1 — 年末年始8日連続で更新停止（v2.1.358 据え置き）。年始は5.6移行点検＋『Steering』指示設計、そして“利用は増えたが成果は横ばい”の効果検証</h1> <p class="lede">JST 1/1（金）も公式 CHANGELOG 最新は v2.1.358（米国12/24・Windows向け）のままで、12/25〜1/1 の8日連続で新規リリースなし。実質の最新は v2.1.354（12/21）の Opus 5.6／Sonnet 5.6 既定化で、1月は既存告知（米1/5 プロキシ経路変更・米1/6 ネイティブ版固定）の発効が控える。年始は新機能待ちより 5.6 移行点検と設定棚卸しの好機。公式ガイド『Steering Claude Code』の指示設計7種（絶対規則は hooks へ）を土台に、年末に出た2本の効果検証（Anthropic×社会科学者のRCT＝利用は倍増も成果は横ばい／IDCの企業調査＝作業時間▲46.7%だが4社・対照群なし）を読む。</p> <div class="meta"> <span>📅 2027年1月1日</span> <span>⏱ 約4分</span> <span>🔗 出典 7 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="1"><p>JST 2027/1/1（金）時点でも公式 CHANGELOG の最新は <code>v2.1.358</code>（米国12/24・Windows向け）のままで、<strong>12/25〜1/1 の8日連続で新規リリースはなし</strong>（年末年始の更新停止が継続）。実質の最新機能ウェーブは依然 <code>v2.1.354</code>(12/21)＝Opus 5.6／Sonnet 5.6 の既定化だ。ただし1月は<strong>既存告知の発効</strong>が控える——<code>/v1/messages</code> のプロキシ経路変更が米1/5発効、ネイティブインストールは米1/6以降バージョン固定。年始は新機能を待つより、<strong>5.6 移行の点検（effort・thinking・CLAUDE.md・CI のモデルID固定）と設定の棚卸し</strong>に向く時期である。</p>
+<h4 id="sec-1">設定棚卸しの土台 — 公式ガイド『Steering Claude Code』</h4>
+<p>Anthropic 公式ガイドは、Claude Code に指示を届ける手段が<strong>7種</strong>（ルート/サブ <code>CLAUDE.md</code>・rules・skills・subagents・hooks・output styles）あり、<strong>読込タイミング・文脈コスト・強制力・compaction 耐性</strong>で選ぶべきだと説く。肝は「<strong>絶対に破られたくない規則は、モデルが判断で飛ばしうる <code>CLAUDE.md</code> でなく hooks（PreToolUse で exit 2 でブロック）や managed settings に置く</strong>」こと。ルート CLAUDE.md は毎セッション課金ゆえ<strong>約200行以内</strong>・オーナーを置きコード同様にレビュー、手順は skills、横道の深掘り（ログ解析・依存監査）は隔離文脈の subagents、常時処理（整形・完了通知）は hooks、rules は該当パスにスコープする。</p>
+<figure class='fig'><pre class='mermaid'>flowchart TD
+  A["指示を届けたい"] --> B{"絶対に破られたくない規則?"}
+  B -->|"はい"| C["hooks / managed settings で強制"]
+  B -->|"いいえ"| D{"種類は?"}
+  D -->|"手順"| E["skills"]
+  D -->|"横道の深掘り"| F["subagents 隔離文脈"]
+  D -->|"常時処理"| G["hooks"]
+  D -->|"文脈・規約"| H["CLAUDE.md 約200行以内 / rules"]
+</pre><figcaption>図1：強制力と文脈コストで指示の届け方を選ぶ。絶対規則は CLAUDE.md に書かない。</figcaption></figure>
+<h4 id="sec-2">年末に出た『効果検証』— 利用は増えたが成果は横ばい</h4>
+<p>年末は2本の“効果検証”ニュースが出た。Anthropic×社会科学者の<strong>RCT</strong>（960人中400人に Claude Code を無償付与）では、常用率は<strong>付与群46% vs 対照27%</strong>と利用は明確に増え、31%が後に自費購入（対照14%）した一方、<strong>成果（論文産出）は+4%で信頼区間がゼロをまたぎ</strong>、AI採点の質差もゼロと区別不能だった。約60%が“データアクセス”を制約に挙げ、エージェントはそこを解消していない。IDC の企業調査（Anthropic後援）は作業時間<strong>▲46.7%</strong>・年間リリース<strong>+105%</strong>と派手だが、<strong>4社・対照群なし・聞き取り見積り・純ROI非開示</strong>で、別の Harvard ワーキングペーパーは PR+35.7% の裏でレビュー→マージが+56.1%とレビューのボトルネック化を指摘する。</p>
+<figure class='fig'><svg viewBox='0 0 600 188' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='188' fill='#faf5ff' rx='10'></rect><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#6b21a8'>年末の効果検証：利用は増えたが成果は横ばい</text><line x1='16' y1='32' x2='584' y2='32' stroke='#d6bcfa'></line><text x='22' y='46' font-size='9' font-weight='bold' fill='#5b21b6'>出所・指標</text><text x='300' y='46' font-size='9' font-weight='bold' fill='#334155'>値</text><text x='430' y='46' font-size='9' font-weight='bold' fill='#334155'>注意</text><line x1='16' y1='54' x2='584' y2='54' stroke='#eaddfd'></line><text x='22' y='73' font-size='8.4' fill='#0f172a'>RCT 常用率（付与群 vs 対照）</text><text x='300' y='73' font-size='8.4' fill='#15803d'>46% vs 27%</text><text x='430' y='73' font-size='8.4' fill='#334155'>利用は明確増</text><line x1='16' y1='83' x2='584' y2='83' stroke='#f1e9fe'></line><text x='22' y='102' font-size='8.4' fill='#0f172a'>RCT 論文産出</text><text x='300' y='102' font-size='8.4' fill='#b91c1c'>+4%</text><text x='430' y='102' font-size='8.4' fill='#334155'>信頼区間がゼロまたぎ</text><line x1='16' y1='112' x2='584' y2='112' stroke='#f1e9fe'></line><text x='22' y='131' font-size='8.4' fill='#0f172a'>IDC 作業時間 / 年間リリース</text><text x='300' y='131' font-size='8.4' fill='#15803d'>▲46.7% / +105%</text><text x='430' y='131' font-size='8.4' fill='#334155'>4社・対照群なし</text><line x1='16' y1='141' x2='584' y2='141' stroke='#f1e9fe'></line><text x='22' y='160' font-size='8.4' fill='#0f172a'>Harvard WP（PR / マージ時間）</text><text x='300' y='160' font-size='8.4' fill='#b45309'>+35.7% / +56.1%</text><text x='430' y='160' font-size='8.4' fill='#334155'>レビューが隘路に</text><text x='300' y='180' text-anchor='middle' font-size='7.6' fill='#64748b'>※純ROIは非開示。利用増だけでは成果は増えない、が年末の実証知見。</text></svg><figcaption>図2：利用指標は伸びるが、成果指標はほぼ横ばい。前後の詰まりを一緒に解く必要。</figcaption></figure>
+<h4 id="sec-3">自分が試すなら・ひとことまとめ</h4>
+<p>年始の宿題は明確だ——<strong>(1) 既定を 5.6 に上げ <code>/effort</code> を再設定</strong>（Sonnet は既定が黙って medium に）、<strong>(2) CI/IDE のモデルIDを <code>claude-opus-5-6</code>（ハイフン・ドット不可）で固定</strong>しサイレント移行を防ぐ、<strong>(3) 絶対規則を hooks/managed settings へ移す</strong>、<strong>(4) 算術系はコード・表計算に委ねる</strong>（ぽちょ研究所の請求書240行テストで Sonnet 5.6 は60/72と合計列で取りこぼした）。そして効果検証が示すのは「<strong>利用を増やすだけでは成果は増えない</strong>」——データアクセスやレビュー体制など“前後の詰まり”を一緒に解かないと ROI は出にくい、が今の実証知見だ。API 移行では thinking ブロックの再送が400・MCP名のコロン禁止・refusal は HTTP200＋stop_reason 判定、も併せて点検したい。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> Claude Code CHANGELOG（公式） </a> </li><li> <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more" target="_blank" rel="noopener noreferrer"> Steering Claude Code（Anthropic 公式ガイド） </a> </li><li> <a href="https://note.com/pochanglab/n/n824bd3f12745" target="_blank" rel="noopener noreferrer"> Opus 5.6 と 5.5 の違いを手元で実測（note・ぽちょ研究所） </a> </li><li> <a href="https://qiita.com/Tadataka_Takahashi/items/071c62d7bcacd119ad04" target="_blank" rel="noopener noreferrer"> Opus 5.6 / Sonnet 5.6：使い分けと API 移行の落とし穴（Qiita） </a> </li><li> <a href="https://godofprompt.ai/blog/claude-code-best-practices/" target="_blank" rel="noopener noreferrer"> Claude Code ベストプラクティス2026：Plan・Check・Enforce（God of Prompt） </a> </li><li> <a href="https://www.beri.net/article/anthropic-mit-randomized-trial-claude-code-400-social-scientists-adoption-doubled-no-output-gain-early-adopters-27-percent-seat-rollout-metrics" target="_blank" rel="noopener noreferrer"> Anthropic×社会科学者のRCT：利用は倍増も成果は横ばい（beri.net） </a> </li><li> <a href="https://www.atcyrus.com/stories/claude-code-idc-enterprise-value" target="_blank" rel="noopener noreferrer"> The Business Value of Claude Code（IDC・Anthropic後援／Cyrus 解説） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 設定棚卸しの土台 — 公式ガイド『Steering Claude Code』 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 年末に出た『効果検証』— 利用は増えたが成果は横ばい </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 自分が試すなら・ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2027-01-01</div> <div>⏱ 読了 約4分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
