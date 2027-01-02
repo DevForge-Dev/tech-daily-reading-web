@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>組み込み explicit *Transition ウィジェット総ざらい — controller で1プロパティを回す既製 AnimatedWidget 群と、任意行列の MatrixTransition — デイリー技術深掘り 読み物</title><meta name="description" content="stable 3.50.4／Dart 3.14.4 は据え置きで年越し。本日は controller を明示して回す explicit 版の *Transition ウィジェット一式を公式カタログで整理。1プロパティは専用 Transition、任意行列は MatrixTransition、複数は AnimatedBuilder という使い分け。"><meta name="theme-color" content="#0277bd"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-02-flutter/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="組み込み explicit *Transition ウィジェット総ざらい — controller で1プロパティを回す既製 AnimatedWidget 群と、任意行列の MatrixTransition — デイリー技術深掘り 読み物"><meta property="og:description" content="stable 3.50.4／Dart 3.14.4 は据え置きで年越し。本日は controller を明示して回す explicit 版の *Transition ウィジェット一式を公式カタログで整理。1プロパティは専用 Transition、任意行列は MatrixTransition、複数は AnimatedBuilder という使い分け。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-02-flutter/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #29b6f6, #01579b)"> <span class="glyph" aria-hidden="true">◆</span> <div class="kicker">Flutter</div> <h1>組み込み explicit *Transition ウィジェット総ざらい — controller で1プロパティを回す既製 AnimatedWidget 群と、任意行列の MatrixTransition</h1> <p class="lede">stable 3.50.4／Dart 3.14.4 は据え置きで年越し。本日は controller を明示して回す explicit 版の *Transition ウィジェット一式を公式カタログで整理。1プロパティは専用 Transition、任意行列は MatrixTransition、複数は AnimatedBuilder という使い分け。</p> <div class="meta"> <span>📅 2027年1月2日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#0277bd"> <div> <article class="prose" data-has-mermaid="0"><p>現況は公式 <code>releases_macos.json</code> で確認して stable <strong>3.50.4／Dart 3.14.4</strong>（12/21）、beta <strong>3.52.0-0.2.pre／Dart 3.15.0</strong>（12/19）ともに据え置きで年越し。版が止まっている間に効くのは、現 stable でそのまま使える標準機能の棚卸しだ。本日は 12/19 の implicit <code>Animated*</code> 群（controller 不要・<code>setState</code> で target 変更）に対する<strong>explicit 版＝controller／Animation を明示して回す既製ウィジェット</strong>を、公式ウィジェットカタログで総ざらいする。いずれも <code>AnimatedWidget</code> のサブクラスで、<code>Animation</code> を listenable として受け、tick 毎に該当プロパティだけを補間する。公式の指針は「まず組み込み Transition を探し、無ければ <code>AnimatedBuilder</code>／<code>AnimatedWidget</code> 自作」だ。</p>
+<h4 id="sec-1">値域で3グループに分かれる</h4>
+<p>第一に<strong>変形・不透明（値域 double）</strong>＝<code>FadeTransition</code>（opacity）・<code>ScaleTransition</code>・<code>RotationTransition</code>（turns）・<code>SlideTransition</code>（通常位置からの相対 Offset）・<code>SizeTransition</code>（自身のサイズを animate しつつ child を clip）。<code>AnimationController</code> は <code>Animation&lt;double&gt;</code> なので <code>FadeTransition(opacity: _controller, child: …)</code> のように controller をそのまま渡せる。第二に<strong>レイアウト系</strong>＝<code>AlignTransition</code>・<code>PositionedTransition</code>・<code>RelativePositionedTransition</code>（後2つは親 <code>Stack</code> 必須）。第三に<strong>装飾・テキスト</strong>＝<code>DecoratedBoxTransition</code>（背景色・枠線・角丸・影）・<code>DefaultTextStyleTransition</code>。後2グループは値域が <code>double</code> でないので、<code>DecorationTween</code>／<code>TextStyleTween</code>／<code>RelativeRectTween</code> を <code>tween.animate(controller)</code> して渡すのがコツ。</p>
+<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='200' fill='#eff6ff' rx='10'></rect><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>explicit *Transition を値域で選ぶ</text><rect x='16' y='36' width='184' height='150' fill='#dbeafe' rx='8' stroke='#60a5fa'></rect><rect x='208' y='36' width='184' height='150' fill='#e0e7ff' rx='8' stroke='#818cf8'></rect><rect x='400' y='36' width='184' height='150' fill='#ede9fe' rx='8' stroke='#a78bfa'></rect><text x='108' y='56' text-anchor='middle' font-size='10' font-weight='bold' fill='#1d4ed8'>double を動かす</text><text x='300' y='56' text-anchor='middle' font-size='10' font-weight='bold' fill='#4338ca'>レイアウト（Stack）</text><text x='492' y='56' text-anchor='middle' font-size='10' font-weight='bold' fill='#6d28d9'>装飾 / テキスト</text><g font-size='8.6' fill='#1e293b'><text x='108' y='78' text-anchor='middle'>FadeTransition</text><text x='108' y='94' text-anchor='middle'>ScaleTransition</text><text x='108' y='110' text-anchor='middle'>RotationTransition</text><text x='108' y='126' text-anchor='middle'>SlideTransition</text><text x='108' y='142' text-anchor='middle'>SizeTransition</text><text x='300' y='82' text-anchor='middle'>AlignTransition</text><text x='300' y='100' text-anchor='middle'>PositionedTransition</text><text x='300' y='118' text-anchor='middle'>RelativePositioned-</text><text x='300' y='130' text-anchor='middle'>Transition</text><text x='492' y='82' text-anchor='middle'>DecoratedBox-</text><text x='492' y='94' text-anchor='middle'>Transition</text><text x='492' y='114' text-anchor='middle'>DefaultTextStyle-</text><text x='492' y='126' text-anchor='middle'>Transition</text></g><text x='108' y='166' text-anchor='middle' font-size='7.6' fill='#2563eb'>controller をそのまま渡せる</text><text x='300' y='160' text-anchor='middle' font-size='7.6' fill='#4f46e5'>RelativeRectTween を</text><text x='300' y='171' text-anchor='middle' font-size='7.6' fill='#4f46e5'>animate して渡す</text><text x='492' y='150' text-anchor='middle' font-size='7.6' fill='#7c3aed'>Decoration/TextStyle-</text><text x='492' y='161' text-anchor='middle' font-size='7.6' fill='#7c3aed'>Tween を渡す</text></svg><figcaption>図1：animate したいプロパティの値域で専用 *Transition を選ぶ。double 以外は対応する Tween を噛ませる。</figcaption></figure>
+<h4 id="sec-2">最上位の MatrixTransition と使い分け</h4>
+<p>上の個別 Transition の総元締めが <code>MatrixTransition</code> だ。<code>onTransform</code>（<code>Matrix4 Function(double)</code>）で animation の値から毎フレーム任意の <code>Matrix4</code> を返せる——公式いわく <code>ScaleTransition</code>／<code>RotationTransition</code> はこの特殊形に過ぎない。<code>alignment</code> で変換原点、<code>filterQuality</code> でビットマップ化品質を指定する。01/01 に手組みした <code>Transform</code>＋<code>Matrix4</code> を「controller 駆動の既製ウィジェット」へ載せ替えた形で、3D フリップなら次のように書ける。</p>
+<pre><code>MatrixTransition(
+  animation: _c,
+  onTransform: (v) =&gt; Matrix4.identity()
+    ..setEntry(3, 2, 0.001)   // 遠近
+    ..rotateY(v * math.pi),   // Y軸フリップ
+  child: card,
+)</code></pre>
+<h4 id="sec-3">ひとことまとめ</h4>
+<p>使い分けは明快で、<strong>1プロパティは専用 *Transition・任意行列は MatrixTransition・複数プロパティまとめは AnimatedBuilder</strong>。まず組み込みを探し、double 以外の値域は対応 Tween を <code>animate(controller)</code> して渡す——これが公式カタログの読み方だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://docs.flutter.dev/ui/widgets/animation" target="_blank" rel="noopener noreferrer"> Animation and motion widgets（公式ウィジェットカタログ） </a> </li><li> <a href="https://api.flutter.dev/flutter/widgets/MatrixTransition-class.html" target="_blank" rel="noopener noreferrer"> MatrixTransition class（公式 API） </a> </li><li> <a href="https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json" target="_blank" rel="noopener noreferrer"> releases_macos.json（公式リリース manifest） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> 値域で3グループに分かれる </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 最上位の MatrixTransition と使い分け </a> </li><li> <a href="#sec-3" data-toc="sec-3"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2027-01-02</div> <div>⏱ 読了 約4分</div> <div>🏷 Flutter</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

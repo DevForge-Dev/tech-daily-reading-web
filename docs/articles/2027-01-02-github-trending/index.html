@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1/2の話題リポジトリ — コンパイラをまるごとGPUへ(gpucc)・89KBの音声合成(lvdou-tts)・即応するPC操作エージェント(SkyCUA) — デイリー技術深掘り 読み物</title><meta name="description" content="年始2日目に急上昇した3本は、コンパイラ・音声合成・エージェントとジャンルは別々だが、いずれも「常識の前提をずらす」新星。各リポジトリの『解決したい課題』と『提供する機能』を対で読む。"><meta name="theme-color" content="#238636"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-02-github-trending/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="1/2の話題リポジトリ — コンパイラをまるごとGPUへ(gpucc)・89KBの音声合成(lvdou-tts)・即応するPC操作エージェント(SkyCUA) — デイリー技術深掘り 読み物"><meta property="og:description" content="年始2日目に急上昇した3本は、コンパイラ・音声合成・エージェントとジャンルは別々だが、いずれも「常識の前提をずらす」新星。各リポジトリの『解決したい課題』と『提供する機能』を対で読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-02-github-trending/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #3fb950, #1a7f37)"> <span class="glyph" aria-hidden="true">★</span> <div class="kicker">GitHub Trending</div> <h1>1/2の話題リポジトリ — コンパイラをまるごとGPUへ(gpucc)・89KBの音声合成(lvdou-tts)・即応するPC操作エージェント(SkyCUA)</h1> <p class="lede">年始2日目に急上昇した3本は、コンパイラ・音声合成・エージェントとジャンルは別々だが、いずれも「常識の前提をずらす」新星。各リポジトリの『解決したい課題』と『提供する機能』を対で読む。</p> <div class="meta"> <span>📅 2027年1月2日</span> <span>⏱ 約4分</span> <span>🔗 出典 3 件</span> </div> </section> <div class="article-layout" style="--topic:#238636"> <div> <article class="prose" data-has-mermaid="0"><p>本日 GitHub で勢い（当日増加÷総スター）のあった注目3本は、<strong>コンパイラ・音声合成・PC操作エージェント</strong>と畑はばらばらだが、共通点は「<strong>常識の前提を一つずらした</strong>」こと——処理を丸ごと GPU へ、モデルを 89KB へ、エージェントを即応×熟考へ。言語も Cuda／Python と新規性が高い。各リポジトリを「<strong>解決したい課題</strong>」と「<strong>提供する機能</strong>」で読む。※スター・言語は GitHub Search API 実測、当日増加は公開日数からの平均の概算で、実験・研究段階ゆえ完成度・安定性は要検証。</p>
+<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#f0fdf4' rx='10'></rect><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><text x='20' y='44' font-size='8.6' font-weight='bold' fill='#15803d'>repo（言語・⭐）</text><text x='212' y='44' font-size='8.6' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='404' y='44' font-size='8.6' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='14' y1='50' x2='586' y2='50' stroke='#86efac'></line><text x='20' y='72' font-size='8.2' font-weight='bold' fill='#0f172a'>gpucc</text><text x='20' y='84' font-size='7.2' fill='#64748b'>Cuda ⭐約1.2k</text><text x='212' y='70' font-size='7.4' fill='#334155'>CPU前提のコンパイル処理を</text><text x='212' y='81' font-size='7.4' fill='#334155'>GPUで回せないか</text><text x='404' y='70' font-size='7.4' fill='#334155'>前処理〜x86-64生成・ELF出力を</text><text x='404' y='81' font-size='7.4' fill='#334155'>全部CUDAで実装しGPU実行</text><line x1='14' y1='96' x2='586' y2='96' stroke='#dcfce7'></line><text x='20' y='118' font-size='8.2' font-weight='bold' fill='#0f172a'>lvdou-tts</text><text x='20' y='130' font-size='7.2' fill='#64748b'>Python ⭐約458</text><text x='212' y='116' font-size='7.4' fill='#334155'>数百MB級のTTSは重く</text><text x='212' y='127' font-size='7.4' fill='#334155'>ブラウザ内オフラインに不向き</text><text x='404' y='116' font-size='7.4' fill='#334155'>89KBの中国語ニューラルTTSを</text><text x='404' y='127' font-size='7.4' fill='#334155'>拼音→24kHzでブラウザ合成</text><line x1='14' y1='142' x2='586' y2='142' stroke='#dcfce7'></line><text x='20' y='164' font-size='8.2' font-weight='bold' fill='#0f172a'>SkyCUA</text><text x='20' y='176' font-size='7.2' fill='#64748b'>Python ⭐約967</text><text x='212' y='162' font-size='7.4' fill='#334155'>PC操作エージェントの</text><text x='212' y='173' font-size='7.4' fill='#334155'>反応速度と判断の両立</text><text x='404' y='162' font-size='7.4' fill='#334155'>即応しつつ必要時だけ熟考する</text><text x='404' y='173' font-size='7.4' fill='#334155'>リアルタイムCUA（論文/重み付)</text></svg><figcaption>図1：3本とも「重い・遅い・大きい」前提を一段ずらした構図。課題と機能を対で見ると新規性が際立つ。</figcaption></figure>
+<h4 id="sec-1">kklemon/gpucc（Cuda・⭐約1.2k・MIT）</h4>
+<p><strong>解決したい課題</strong>：C のコンパイルは前処理・字句解析・構文解析・最適化・コード生成と、どの段も CPU で逐次に回すのが常識だった。これを並列計算機である GPU に載せられないか、という問いがこのプロジェクトの出発点だ。<strong>提供する機能</strong>：前処理から x86-64 コード生成・ELF 出力までコンパイルの全パイプラインを <strong>CUDA で実装し、まるごと NVIDIA GPU 上で実行</strong>する実験的な C99／GNU-C コンパイラ。ベンチマークや Linux カーネルのブート検証まで同梱する。12/25 公開から約8日で★約1.2k（平均約152★/日・fork約91）。「処理を GPU へ総移植する」という前例の少ない発想がコンパイラ／GPU 界隈で拡散した——ただし実験段階で実用性・対応範囲は要検証。</p>
+<h4 id="sec-2">di404/lvdou-tts（Python／C++・⭐約458・MIT）</h4>
+<p><strong>解決したい課題</strong>：ニューラル音声合成モデルは数百MB級が当たり前で、ブラウザ内で完結させたりオフラインで動かしたりするには重すぎた。<strong>提供する機能</strong>：わずか <strong>89KB</strong> の中国語ニューラル TTS を<strong>ブラウザ内でオフライン実行</strong>し、拼音入力から 24kHz 音声を生成する。CLI と C++ 実装も同梱し、漢字認識エラー率（CER）や UTMOS／NISQA の評価値も公開している。12/31 公開から約2日で★約458（平均約229★/日＝本日屈指の増加率）。「小さく速い」方向に振り切った極小モデルという切り口が注目を集めた。中国語特化で品質・汎用性は要検証。</p>
+<h4 id="sec-3">Accio-org/SkyCUA（Python・⭐約967・Apache-2.0）</h4>
+<p><strong>解決したい課題</strong>：画面を見て操作する computer-use エージェント（CUA）は、速く動かすと判断が雑になり、熟考させると反応が遅れる——<strong>反応速度と判断のバランス</strong>が実課題だった。<strong>提供する機能</strong>：画面を見て即座に操作しつつ、<strong>必要なときだけ熟考する「リアルタイム CUA」</strong>の研究実装。arXiv 論文・プロジェクトページ・Hugging Face 重みを伴う。12/30 公開から約3日で★約967（平均約322★/日＝本日最速級・fork約60）。DevForge 的には「1人開発×Claude Code×複数PJ＝エージェント運用効率」に直結し、各PJの自動化や tool-use ループを速い CUA で回す設計の比較・試験先になる。まず1PJの自動化で試すのが現実的（研究段階ゆえ実運用精度は要検証）。</p>
+<h4 id="sec-4">まとめ — 自分が試すなら</h4>
+<p>自分の運用にすぐ効くのは <strong>SkyCUA</strong>。computer-use の自動化は既に日々回しているので、即応×熟考の切り替えが実際どれだけ速度と精度を両立するかを1PJで実測する価値がある。gpucc と lvdou-tts は実務投入より「前提をずらす設計」の読み物として面白い枠——特に lvdou-tts の89KBは、端末内オフライン推論をどこまで削れるかの好例として、将来の軽量モデル選定時に思い出したい。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://github.com/kklemon/gpucc" target="_blank" rel="noopener noreferrer"> kklemon/gpucc </a> </li><li> <a href="https://github.com/di404/lvdou-tts" target="_blank" rel="noopener noreferrer"> di404/lvdou-tts </a> </li><li> <a href="https://github.com/Accio-org/SkyCUA" target="_blank" rel="noopener noreferrer"> Accio-org/SkyCUA </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> kklemon/gpucc（Cuda・⭐約1.2k・MIT） </a> </li><li> <a href="#sec-2" data-toc="sec-2"> di404/lvdou-tts（Python／C++・⭐約458・MIT） </a> </li><li> <a href="#sec-3" data-toc="sec-3"> Accio-org/SkyCUA（Python・⭐約967・Apache-2.0） </a> </li><li> <a href="#sec-4" data-toc="sec-4"> まとめ — 自分が試すなら </a> </li> </ul> <div class="reading-box"> <div>📅 2027-01-02</div> <div>⏱ 読了 約4分</div> <div>🏷 GitHub Trending</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>

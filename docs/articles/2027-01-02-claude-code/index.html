@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="ja"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>年始は設定点検の好機 — advisor 廃止1/5・利用上限2倍は1/4朝まで・「検証手段を渡す」運用論 — デイリー技術深掘り 読み物</title><meta name="description" content="公式は9日連続で更新停止だが、1月は既存告知の発効・廃止が日付順に集中する。新機能を待つより、5.6 移行の点検と1月の期限チェックに向く時期。Boris Cherny 氏が1年でやめた／続けたことも併せて読む。"><meta name="theme-color" content="#7b3fe4"><link rel="canonical" href="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-02-claude-code/"><link rel="alternate" type="application/rss+xml" title="デイリー技術深掘り 読み物" href="/tech-daily-reading-web/feed.xml"><link rel="manifest" href="/tech-daily-reading-web/manifest.webmanifest"><link rel="icon" href="/tech-daily-reading-web/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@400;500;600;700;800&display=swap"><meta property="og:type" content="website"><meta property="og:site_name" content="デイリー技術深掘り 読み物"><meta property="og:title" content="年始は設定点検の好機 — advisor 廃止1/5・利用上限2倍は1/4朝まで・「検証手段を渡す」運用論 — デイリー技術深掘り 読み物"><meta property="og:description" content="公式は9日連続で更新停止だが、1月は既存告知の発効・廃止が日付順に集中する。新機能を待つより、5.6 移行の点検と1月の期限チェックに向く時期。Boris Cherny 氏が1年でやめた／続けたことも併せて読む。"><meta property="og:url" content="https://devforge-dev.github.io/tech-daily-reading-web/articles/2027-01-02-claude-code/"><meta name="twitter:card" content="summary_large_image"><!-- FOUC を防ぐためテーマを最優先で適用 --><script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/tech-daily-reading-web/_astro/archive.Ceuvs2Mz.css"></head> <body> <header class="site-header"> <div class="container inner"> <a class="brand" href="/tech-daily-reading-web/"> <span class="logo">読</span> <span class="wordmark">
+デイリー技術深掘り
+<span class="sub">TECH DAILY READING</span> </span> </a> <nav class="nav"> <a href="/tech-daily-reading-web/"> ホーム </a><a href="/tech-daily-reading-web/archive"> アーカイブ </a><a href="/tech-daily-reading-web/trends"> 傾向 </a><a href="/tech-daily-reading-web/search"> 検索 </a> <button id="theme-toggle" class="icon-btn" type="button" aria-label="ダークモード切替" title="ダークモード切替"> <span aria-hidden="true" id="theme-icon">🌙</span> </button> </nav> </div> </header> <script>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    function current() {
+      return document.documentElement.getAttribute('data-theme') || 'light';
+    }
+    function paint() {
+      if (icon) icon.textContent = current() === 'dark' ? '☀️' : '🌙';
+    }
+    paint();
+    btn &&
+      btn.addEventListener('click', function () {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        paint();
+        document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      });
+  })();
+</script> <main class="container">  <a class="back-link" href="/tech-daily-reading-web/">← 一覧へ戻る</a> <section class="hero big rise" style="background:linear-gradient(135deg, #8b5cf6, #5b21b6)"> <span class="glyph" aria-hidden="true">✶</span> <div class="kicker">Claude Code</div> <h1>年始は設定点検の好機 — advisor 廃止1/5・利用上限2倍は1/4朝まで・「検証手段を渡す」運用論</h1> <p class="lede">公式は9日連続で更新停止だが、1月は既存告知の発効・廃止が日付順に集中する。新機能を待つより、5.6 移行の点検と1月の期限チェックに向く時期。Boris Cherny 氏が1年でやめた／続けたことも併せて読む。</p> <div class="meta"> <span>📅 2027年1月2日</span> <span>⏱ 約4分</span> <span>🔗 出典 5 件</span> </div> </section> <div class="article-layout" style="--topic:#7b3fe4"> <div> <article class="prose" data-has-mermaid="0"><p>JST 2027/1/2（土）時点でも公式 CHANGELOG の最新は <code>v2.1.358</code>（米国12/24）のままで、<strong>12/25〜1/2 の9日連続で新規リリースはなし</strong>（年末年始の更新停止が継続）。実質の最新機能ウェーブは依然 <code>v2.1.354</code>(12/21)＝Opus 5.6／Sonnet 5.6 の既定化だ。年始に効くのは新機能ではなく、<strong>1月に集中する「発効・廃止日」への備え</strong>と、5.6 既定化に伴う移行点検（effort・thinking・CLAUDE.md・CI のモデルID固定）である。</p>
+<h4 id="sec-1">まず押さえる1月の日付 — advisor 廃止とプロキシ経路変更</h4>
+<p>第三者が公式告知を集約したチェックリストによれば、年始の変更は日付順に並ぶ。<strong>1/5</strong>：試験運用版「アドバイザー」（タスク中に上位モデルへ第二意見を求める機能）が Anthropic API／アプリ経由で既定オフ。併せて有料プランのプロキシ／独自証明書利用時、リクエストが <code>/v1/messages/</code> 配下へ動くため、プロキシ許可を完全一致でなく<strong>プレフィックス許可</strong>へ変える必要がある。<strong>1/6</strong>：ネイティブ版の自動更新が <code>2.1.353</code> 未満へは上げない。<strong>1/8</strong>：Amazon Bedrock で Opus 4.1 廃止（<code>opus-4-1</code> を新モデルへ）。<strong>1/20</strong>：AWS／Google Cloud 経由の advisor も無効化。<strong>2/16 18:00 UTC</strong>：auto mode はサーバ側の安全判定のみに一本化される。advisor を当面残すなら環境変数 <code>CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1</code>（v2.1.353 以降・枠を消費）だが、代替は <code>/model</code> で強力モデルを選ぶか、別モデルのサブエージェントにレビューさせる運用への移行だ。</p>
+<figure class='fig'><svg viewBox='0 0 600 172' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='172' fill='#fff7ed' rx='10'></rect><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#9a3412'>2027年1〜2月 Claude Code の発効・廃止カレンダー</text><line x1='30' y1='96' x2='570' y2='96' stroke='#fdba74' stroke-width='2'></line><g font-size='8.4' fill='#7c2d12'><circle cx='90' cy='96' r='4' fill='#ea580c'></circle><text x='90' y='120' text-anchor='middle' font-weight='bold'>1/5</text><text x='90' y='78' text-anchor='middle'>advisor オフ</text><text x='90' y='133' text-anchor='middle' fill='#92400e'>/v1/messages/</text><circle cx='200' cy='96' r='4' fill='#ea580c'></circle><text x='200' y='120' text-anchor='middle' font-weight='bold'>1/6</text><text x='200' y='78' text-anchor='middle'>ネイティブ版</text><text x='200' y='133' text-anchor='middle' fill='#92400e'>2.1.353固定</text><circle cx='310' cy='96' r='4' fill='#ea580c'></circle><text x='310' y='120' text-anchor='middle' font-weight='bold'>1/8</text><text x='310' y='78' text-anchor='middle'>Bedrock</text><text x='310' y='133' text-anchor='middle' fill='#92400e'>Opus4.1廃止</text><circle cx='420' cy='96' r='4' fill='#ea580c'></circle><text x='420' y='120' text-anchor='middle' font-weight='bold'>1/20</text><text x='420' y='78' text-anchor='middle'>AWS/GCP</text><text x='420' y='133' text-anchor='middle' fill='#92400e'>advisorオフ</text><circle cx='530' cy='96' r='4' fill='#b91c1c'></circle><text x='530' y='120' text-anchor='middle' font-weight='bold'>2/16</text><text x='530' y='78' text-anchor='middle'>auto mode</text><text x='530' y='133' text-anchor='middle' fill='#92400e'>サーバ判定一本化</text></g><text x='300' y='160' text-anchor='middle' font-size='8.6' fill='#9a3412'>まず <tspan font-weight='bold'>claude --version</tspan> で 2.1.353 以降を確認 → claude update ＋再起動</text></svg><figcaption>図1：年始の期限は日付順のチェックリストで潰す。プロキシはプレフィックス許可へ変更が要る。</figcaption></figure>
+<h4 id="sec-2">利用上限2倍は本日まで有効 — 重い作業を前倒し</h4>
+<p>年末年始の一時措置で、Pro／Max／Ultra／Team とシートベースの Enterprise に通常<strong>最大2倍</strong>の利用上限が付いている。期限は米国太平洋時間 <strong>1/3 16:00＝JST 1/4（日）朝9時ごろ</strong>で、本日はまだ有効だ。重めのリファクタ・バッチ処理・大規模レビューなど消費の多い作業は、本日〜明日に回すのが得になる。一次情報はプラン内の利用状況表示で確認を。</p>
+<h4 id="sec-3">運用論 — 「やめたこと」より「続けたこと」が効く</h4>
+<p>作者 Boris Cherny 氏が1年で<strong>やめた</strong>のは、ターミナル5タブの並行操作・手元作業（ほぼ全てクラウド Projects へ）・<code>/permissions</code> での事前許可（今は auto mode）・CLAUDE.md への書き足し・つきっきり監視。逆に<strong>続けている</strong>のはただ一つ、Claude に「作業を確かめる手段を渡す」ことだ。実践では検証手順を <code>.claude/skills/verify/SKILL.md</code> にスキル化し、<code>/context</code> で CLAUDE.md を「消す・残す・移す」に棚卸しする（禁止事項は CLAUDE.md でなく hooks で止めるのが公式案内）。指示は手順でなく<strong>目的＋範囲・頻度</strong>で書く。注意点として、クラウド Projects では手元 <code>settings.json</code> の hooks／権限が効かないため、守りたい操作は GitHub のブランチ保護等で別途担保し、auto mode でも本番変更は人の確認を挟む。日本語の実践記事（bps_tomoya 氏）では、<code>worktime.py</code> を <code>UserPromptSubmit</code>＋<code>Stop</code> フックで実行して時刻・曜日・祝日・勤務状態を注入し、AI に時刻計算をさせない設計が参考になる。</p>
+<h4 id="sec-4">ひとことまとめ</h4>
+<p>年始は「新機能待ち」より「期限つぶしと設定棚卸し」。<strong>1/5 の advisor 廃止＋プロキシ経路変更</strong>を起点に日付を潰し、<code>2.1.353</code> 以降へ更新。運用は「検証手段を渡す・禁止は hooks・指示は目的で」に寄せるのが、作者自身の1年の結論だ。</p></article> <aside class="sources"> <h4>出典 / 参考</h4> <ol> <li> <a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener noreferrer"> 公式 CHANGELOG（Claude Code） </a> </li><li> <a href="https://claude.com/ja/changelog/claude-code-advisor-turns-off-by-default" target="_blank" rel="noopener noreferrer"> 公式 CHANGELOG：advisor を既定で無効化 </a> </li><li> <a href="https://www.abdulqudoos.dev/blog/claude-code-changes-january-february-2027" target="_blank" rel="noopener noreferrer"> Claude Code の2027年1〜2月の変更点（abdulqudoos.dev） </a> </li><li> <a href="https://note.com/zephel01/n/nf7a4ad68a34d" target="_blank" rel="noopener noreferrer"> Boris Cherny 氏が1年でやめた／続けたこと（note・zephel01） </a> </li><li> <a href="https://bps-tomoya.hateblo.jp/entry/2026/12/28/211915" target="_blank" rel="noopener noreferrer"> Claude Code で過ごす1日 at 2026（bps_tomoya） </a> </li> </ol> </aside> </div> <nav class="toc-rail" aria-label="目次"> <div class="toc-title">目次</div> <ul> <li> <a href="#sec-1" data-toc="sec-1"> まず押さえる1月の日付 — advisor 廃止とプロキシ経路変更 </a> </li><li> <a href="#sec-2" data-toc="sec-2"> 利用上限2倍は本日まで有効 — 重い作業を前倒し </a> </li><li> <a href="#sec-3" data-toc="sec-3"> 運用論 — 「やめたこと」より「続けたこと」が効く </a> </li><li> <a href="#sec-4" data-toc="sec-4"> ひとことまとめ </a> </li> </ul> <div class="reading-box"> <div>📅 2027-01-02</div> <div>⏱ 読了 約4分</div> <div>🏷 Claude Code</div> </div> </nav> </div>  </main> <footer class="site-footer"> <div class="container inner"> <span>© デイリー技術深掘り 読み物 — 自分用の知識アーカイブ</span> <span> <a href="/tech-daily-reading-web/feed.xml">RSS</a> ·
+<a href="/tech-daily-reading-web/archive">アーカイブ</a> ·
+<a href="https://github.com/DevForge-Dev/tech-daily-reading-web">GitHub</a> </span> </div> </footer> <!-- OS のカラースキーム変更に追従（手動設定が無いときのみ） --> <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        mq.addEventListener &&
+          mq.addEventListener('change', function (e) {
+            try {
+              if (localStorage.getItem('theme')) return;
+            } catch (err) {}
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            document.dispatchEvent(
+              new CustomEvent('themechange', { detail: e.matches ? 'dark' : 'light' })
+            );
+          });
+      })();
+    </script> <!-- 軽量 Service Worker 登録（PWA / オフライン閲覧） --> <script>(function(){const swPath = "/tech-daily-reading-web/sw.js";
+const scope = "/tech-daily-reading-web/";
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(swPath, { scope: scope }).catch(function () {});
+        });
+      }
+    })();</script> </body> </html> <!-- 見出しアンカー + TOC アクティブ表示 + コードハイライト --> <script type="module" src="/tech-daily-reading-web/_astro/_id_.astro_astro_type_script_index_0_lang.BJQeLdWV.js"></script>
