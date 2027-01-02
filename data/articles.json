@@ -1,6 +1,6 @@
 {
   "schema": "tech-daily-reading/v1",
-  "generatedAt": "2027-01-01T04:50:11.005Z",
+  "generatedAt": "2027-01-02T04:40:00.904Z",
   "topics": [
     "Claude Code",
     "Next.js",
@@ -8,6 +8,106 @@
     "GitHub Trending"
   ],
   "articles": [
+    {
+      "date": "2027-01-02",
+      "topic": "Claude Code",
+      "title": "年始は設定点検の好機 — advisor 廃止1/5・利用上限2倍は1/4朝まで・「検証手段を渡す」運用論",
+      "lede": "公式は9日連続で更新停止だが、1月は既存告知の発効・廃止が日付順に集中する。新機能を待つより、5.6 移行の点検と1月の期限チェックに向く時期。Boris Cherny 氏が1年でやめた／続けたことも併せて読む。",
+      "articleHtml": "<p>JST 2027/1/2（土）時点でも公式 CHANGELOG の最新は <code>v2.1.358</code>（米国12/24）のままで、<strong>12/25〜1/2 の9日連続で新規リリースはなし</strong>（年末年始の更新停止が継続）。実質の最新機能ウェーブは依然 <code>v2.1.354</code>(12/21)＝Opus 5.6／Sonnet 5.6 の既定化だ。年始に効くのは新機能ではなく、<strong>1月に集中する「発効・廃止日」への備え</strong>と、5.6 既定化に伴う移行点検（effort・thinking・CLAUDE.md・CI のモデルID固定）である。</p>\n<h4>まず押さえる1月の日付 — advisor 廃止とプロキシ経路変更</h4>\n<p>第三者が公式告知を集約したチェックリストによれば、年始の変更は日付順に並ぶ。<strong>1/5</strong>：試験運用版「アドバイザー」（タスク中に上位モデルへ第二意見を求める機能）が Anthropic API／アプリ経由で既定オフ。併せて有料プランのプロキシ／独自証明書利用時、リクエストが <code>/v1/messages/</code> 配下へ動くため、プロキシ許可を完全一致でなく<strong>プレフィックス許可</strong>へ変える必要がある。<strong>1/6</strong>：ネイティブ版の自動更新が <code>2.1.353</code> 未満へは上げない。<strong>1/8</strong>：Amazon Bedrock で Opus 4.1 廃止（<code>opus-4-1</code> を新モデルへ）。<strong>1/20</strong>：AWS／Google Cloud 経由の advisor も無効化。<strong>2/16 18:00 UTC</strong>：auto mode はサーバ側の安全判定のみに一本化される。advisor を当面残すなら環境変数 <code>CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1</code>（v2.1.353 以降・枠を消費）だが、代替は <code>/model</code> で強力モデルを選ぶか、別モデルのサブエージェントにレビューさせる運用への移行だ。</p>\n<figure class='fig'><svg viewBox='0 0 600 172' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='172' fill='#fff7ed' rx='10'/><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#9a3412'>2027年1〜2月 Claude Code の発効・廃止カレンダー</text><line x1='30' y1='96' x2='570' y2='96' stroke='#fdba74' stroke-width='2'/><g font-size='8.4' fill='#7c2d12'><circle cx='90' cy='96' r='4' fill='#ea580c'/><text x='90' y='120' text-anchor='middle' font-weight='bold'>1/5</text><text x='90' y='78' text-anchor='middle'>advisor オフ</text><text x='90' y='133' text-anchor='middle' fill='#92400e'>/v1/messages/</text><circle cx='200' cy='96' r='4' fill='#ea580c'/><text x='200' y='120' text-anchor='middle' font-weight='bold'>1/6</text><text x='200' y='78' text-anchor='middle'>ネイティブ版</text><text x='200' y='133' text-anchor='middle' fill='#92400e'>2.1.353固定</text><circle cx='310' cy='96' r='4' fill='#ea580c'/><text x='310' y='120' text-anchor='middle' font-weight='bold'>1/8</text><text x='310' y='78' text-anchor='middle'>Bedrock</text><text x='310' y='133' text-anchor='middle' fill='#92400e'>Opus4.1廃止</text><circle cx='420' cy='96' r='4' fill='#ea580c'/><text x='420' y='120' text-anchor='middle' font-weight='bold'>1/20</text><text x='420' y='78' text-anchor='middle'>AWS/GCP</text><text x='420' y='133' text-anchor='middle' fill='#92400e'>advisorオフ</text><circle cx='530' cy='96' r='4' fill='#b91c1c'/><text x='530' y='120' text-anchor='middle' font-weight='bold'>2/16</text><text x='530' y='78' text-anchor='middle'>auto mode</text><text x='530' y='133' text-anchor='middle' fill='#92400e'>サーバ判定一本化</text></g><text x='300' y='160' text-anchor='middle' font-size='8.6' fill='#9a3412'>まず <tspan font-weight='bold'>claude --version</tspan> で 2.1.353 以降を確認 → claude update ＋再起動</text></svg><figcaption>図1：年始の期限は日付順のチェックリストで潰す。プロキシはプレフィックス許可へ変更が要る。</figcaption></figure>\n<h4>利用上限2倍は本日まで有効 — 重い作業を前倒し</h4>\n<p>年末年始の一時措置で、Pro／Max／Ultra／Team とシートベースの Enterprise に通常<strong>最大2倍</strong>の利用上限が付いている。期限は米国太平洋時間 <strong>1/3 16:00＝JST 1/4（日）朝9時ごろ</strong>で、本日はまだ有効だ。重めのリファクタ・バッチ処理・大規模レビューなど消費の多い作業は、本日〜明日に回すのが得になる。一次情報はプラン内の利用状況表示で確認を。</p>\n<h4>運用論 — 「やめたこと」より「続けたこと」が効く</h4>\n<p>作者 Boris Cherny 氏が1年で<strong>やめた</strong>のは、ターミナル5タブの並行操作・手元作業（ほぼ全てクラウド Projects へ）・<code>/permissions</code> での事前許可（今は auto mode）・CLAUDE.md への書き足し・つきっきり監視。逆に<strong>続けている</strong>のはただ一つ、Claude に「作業を確かめる手段を渡す」ことだ。実践では検証手順を <code>.claude/skills/verify/SKILL.md</code> にスキル化し、<code>/context</code> で CLAUDE.md を「消す・残す・移す」に棚卸しする（禁止事項は CLAUDE.md でなく hooks で止めるのが公式案内）。指示は手順でなく<strong>目的＋範囲・頻度</strong>で書く。注意点として、クラウド Projects では手元 <code>settings.json</code> の hooks／権限が効かないため、守りたい操作は GitHub のブランチ保護等で別途担保し、auto mode でも本番変更は人の確認を挟む。日本語の実践記事（bps_tomoya 氏）では、<code>worktime.py</code> を <code>UserPromptSubmit</code>＋<code>Stop</code> フックで実行して時刻・曜日・祝日・勤務状態を注入し、AI に時刻計算をさせない設計が参考になる。</p>\n<h4>ひとことまとめ</h4>\n<p>年始は「新機能待ち」より「期限つぶしと設定棚卸し」。<strong>1/5 の advisor 廃止＋プロキシ経路変更</strong>を起点に日付を潰し、<code>2.1.353</code> 以降へ更新。運用は「検証手段を渡す・禁止は hooks・指示は目的で」に寄せるのが、作者自身の1年の結論だ。</p>",
+      "sources": [
+        {
+          "title": "公式 CHANGELOG（Claude Code）",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "公式 CHANGELOG：advisor を既定で無効化",
+          "url": "https://claude.com/ja/changelog/claude-code-advisor-turns-off-by-default"
+        },
+        {
+          "title": "Claude Code の2027年1〜2月の変更点（abdulqudoos.dev）",
+          "url": "https://www.abdulqudoos.dev/blog/claude-code-changes-january-february-2027"
+        },
+        {
+          "title": "Boris Cherny 氏が1年でやめた／続けたこと（note・zephel01）",
+          "url": "https://note.com/zephel01/n/nf7a4ad68a34d"
+        },
+        {
+          "title": "Claude Code で過ごす1日 at 2026（bps_tomoya）",
+          "url": "https://bps-tomoya.hateblo.jp/entry/2026/12/28/211915"
+        }
+      ],
+      "id": "2027-01-02-claude-code"
+    },
+    {
+      "date": "2027-01-02",
+      "topic": "Next.js",
+      "title": "Motion の Reorder で並び替えリスト — 制御コンポーネント設計・ドラッグハンドル・キーボード操作・Server Actions 楽観更新",
+      "lede": "Todo やプレイリストの「順番入れ替え」を自前で作ると FLIP・吸着・キーボード・自動スクロールまで抱え込む。Motion の Reorder は values と onReorder を渡すだけでそれらを面倒見る。App Router で楽観更新まで繋ぐ実装の勘所。",
+      "articleHtml": "<p>Todo・プレイリスト・カンバン列・設定項目など「ユーザーが順番を入れ替えるリスト」はプロダクトで頻出するが、自前実装すると Pointer Events・距離判定・<strong>FLIP</strong>（First-Last-Invert-Play）のレイアウトアニメ・落とし先への吸着・キーボード操作・端の自動スクロールまで自作する羽目になり崩れやすい。Motion（旧 Framer Motion）の <strong>Reorder</strong> コンポーネントは、<code>values</code>（順序配列）と <code>onReorder</code>（新順序コールバック）を渡すだけで、ドラッグ・並び替え時の自動レイアウトアニメ・キーボード操作（2026年に標準搭載）・スクロールコンテナでの端自動スクロールまでを面倒見てくれる。12/6 の <code>drag</code> ジェスチャーに続く実戦パターンだ。</p>\n<h4>肝は「制御コンポーネント」設計 — onReorder で state を更新し忘れると何も起きない</h4>\n<p><code>&lt;Reorder.Group&gt;</code> に <code>values</code> と <code>onReorder</code>、各 <code>&lt;Reorder.Item&gt;</code> に <code>value</code> を渡す。<code>value</code> は <code>onReorder</code> が返す配列の中身になり、React の <code>key</code> は安定 id で付ける（定石は <code>key={item.id} value={item}</code>）。最多のハマりどころは、<strong><code>onReorder</code> で state を更新し忘れると一瞬動いて元に戻る</strong>こと——Reorder は見た目を state に従わせる制御コンポーネントだからだ。重なり順が崩れるときは item に <code>position: relative</code> を付けると、ドラッグ中の自動 <code>z-index</code> が効く。退場アニメは <code>AnimatePresence</code> で包み item に <code>initial/animate/exit</code> を付ける。</p>\n<figure class='fig'><pre class='mermaid'>flowchart LR\n  A[\"ドラッグで掴む\"] --> B[\"掴んだ要素を指に追従 transform\"]\n  A --> C[\"他アイテムを FLIP で押しのけ\"]\n  B --> D[\"落とした瞬間に確定\"]\n  C --> D\n  D --> E[\"onReorder が新順序で発火\"]\n  E --> F[\"setItems で state 更新 必須\"]\n  F --> G[\"Server Action へ id 配列を送信\"]\n  G --> H{\"保存成功?\"}\n  H -->|\"はい\"| I[\"revalidateTag で整合\"]\n  H -->|\"いいえ\"| J[\"前の順序へロールバック\"]\n</pre><figcaption>図1：ドラッグ確定→onReorderで楽観更新→Server Actionで永続化→失敗時ロールバック、の一筆書き。</figcaption></figure>\n<h4>カスタムハンドルとキーボード操作（アクセシビリティ）</h4>\n<p>既定はアイテム全体が掴めるが、⠿アイコンなどハンドルだけで掴ませたいときは <code>useDragControls()</code> で controls を作り、<code>Reorder.Item</code> に <code>dragListener={false}</code> と <code>dragControls={controls}</code> を渡し、ハンドルの <code>onPointerDown={(e)=&gt;controls.start(e)}</code> で開始する。こうするとハンドル以外をボタンやリンクにしても誤ドラッグしない。キーボードは、グループに Tab →（アイテム上で）<strong>Space で掴む → 矢印で移動 → Space か Esc で離す</strong>（Esc は直前の順序へ戻す）で、WCAG 2.1.1 を標準で満たせる。<code>useReducedMotion()</code> が true のときは <code>transition={{duration:0}}</code> で滑り移動だけ止めれば、並び替え機能自体は維持される。</p>\n<h4>App Router での組み込みと Server Actions 楽観更新</h4>\n<p>パッケージは <code>npm i motion</code>、インポートは <code>motion/react</code> から。フック・Pointer Events を使うため並び替えリストは <code>'use client'</code> の島に切り出し、<strong>初期順序は props でサーバーから渡す</strong>（初期レンダーは決定的なのでハイドレーション mismatch は起きない）。永続化は、<code>onReorder</code> で即 <code>setItems</code> して<strong>楽観的に</strong>UIを並べ替え、確定した id 配列を <code>startTransition</code> で Server Action へ送り、失敗時は前の順序へ戻す。</p>\n<pre><code>onReorder={(next) =&gt; {\n  const prev = items;\n  setItems(next);                         // 先にUIへ反映（楽観）\n  start(async () =&gt; {\n    try { await saveOrder(next.map(i =&gt; i.id)); }\n    catch { setItems(prev); }             // 失敗でロールバック\n  });\n}}</code></pre>\n<h4>ひとことまとめ</h4>\n<p>肝は「<strong>values＋onReorder の制御コンポーネント・state 更新必須・position:relative で z-index・Space/矢印/Esc のキーボード・楽観更新＋startTransition で永続化</strong>」。自前 FLIP を書かずに、アクセシブルで永続化まで繋がる並び替えが最短で組める。</p>",
+      "sources": [
+        {
+          "title": "Motion 公式：Reorder",
+          "url": "https://motion.dev/docs/react-reorder"
+        },
+        {
+          "title": "Motion 公式：Reorder 例（items / grid）",
+          "url": "https://motion.dev/examples/react-reorder-items"
+        },
+        {
+          "title": "Motion 公式：Accessibility（useReducedMotion / MotionConfig）",
+          "url": "https://motion.dev/docs/react-accessibility"
+        },
+        {
+          "title": "Chrome for Developers：Rearrange items with drag and drop",
+          "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/drag-and-drop"
+        }
+      ],
+      "id": "2027-01-02-nextjs"
+    },
+    {
+      "date": "2027-01-02",
+      "topic": "Flutter",
+      "title": "組み込み explicit *Transition ウィジェット総ざらい — controller で1プロパティを回す既製 AnimatedWidget 群と、任意行列の MatrixTransition",
+      "lede": "stable 3.50.4／Dart 3.14.4 は据え置きで年越し。本日は controller を明示して回す explicit 版の *Transition ウィジェット一式を公式カタログで整理。1プロパティは専用 Transition、任意行列は MatrixTransition、複数は AnimatedBuilder という使い分け。",
+      "articleHtml": "<p>現況は公式 <code>releases_macos.json</code> で確認して stable <strong>3.50.4／Dart 3.14.4</strong>（12/21）、beta <strong>3.52.0-0.2.pre／Dart 3.15.0</strong>（12/19）ともに据え置きで年越し。版が止まっている間に効くのは、現 stable でそのまま使える標準機能の棚卸しだ。本日は 12/19 の implicit <code>Animated*</code> 群（controller 不要・<code>setState</code> で target 変更）に対する<strong>explicit 版＝controller／Animation を明示して回す既製ウィジェット</strong>を、公式ウィジェットカタログで総ざらいする。いずれも <code>AnimatedWidget</code> のサブクラスで、<code>Animation</code> を listenable として受け、tick 毎に該当プロパティだけを補間する。公式の指針は「まず組み込み Transition を探し、無ければ <code>AnimatedBuilder</code>／<code>AnimatedWidget</code> 自作」だ。</p>\n<h4>値域で3グループに分かれる</h4>\n<p>第一に<strong>変形・不透明（値域 double）</strong>＝<code>FadeTransition</code>（opacity）・<code>ScaleTransition</code>・<code>RotationTransition</code>（turns）・<code>SlideTransition</code>（通常位置からの相対 Offset）・<code>SizeTransition</code>（自身のサイズを animate しつつ child を clip）。<code>AnimationController</code> は <code>Animation&lt;double&gt;</code> なので <code>FadeTransition(opacity: _controller, child: …)</code> のように controller をそのまま渡せる。第二に<strong>レイアウト系</strong>＝<code>AlignTransition</code>・<code>PositionedTransition</code>・<code>RelativePositionedTransition</code>（後2つは親 <code>Stack</code> 必須）。第三に<strong>装飾・テキスト</strong>＝<code>DecoratedBoxTransition</code>（背景色・枠線・角丸・影）・<code>DefaultTextStyleTransition</code>。後2グループは値域が <code>double</code> でないので、<code>DecorationTween</code>／<code>TextStyleTween</code>／<code>RelativeRectTween</code> を <code>tween.animate(controller)</code> して渡すのがコツ。</p>\n<figure class='fig'><svg viewBox='0 0 600 200' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='200' fill='#eff6ff' rx='10'/><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#1e3a8a'>explicit *Transition を値域で選ぶ</text><rect x='16' y='36' width='184' height='150' fill='#dbeafe' rx='8' stroke='#60a5fa'/><rect x='208' y='36' width='184' height='150' fill='#e0e7ff' rx='8' stroke='#818cf8'/><rect x='400' y='36' width='184' height='150' fill='#ede9fe' rx='8' stroke='#a78bfa'/><text x='108' y='56' text-anchor='middle' font-size='10' font-weight='bold' fill='#1d4ed8'>double を動かす</text><text x='300' y='56' text-anchor='middle' font-size='10' font-weight='bold' fill='#4338ca'>レイアウト（Stack）</text><text x='492' y='56' text-anchor='middle' font-size='10' font-weight='bold' fill='#6d28d9'>装飾 / テキスト</text><g font-size='8.6' fill='#1e293b'><text x='108' y='78' text-anchor='middle'>FadeTransition</text><text x='108' y='94' text-anchor='middle'>ScaleTransition</text><text x='108' y='110' text-anchor='middle'>RotationTransition</text><text x='108' y='126' text-anchor='middle'>SlideTransition</text><text x='108' y='142' text-anchor='middle'>SizeTransition</text><text x='300' y='82' text-anchor='middle'>AlignTransition</text><text x='300' y='100' text-anchor='middle'>PositionedTransition</text><text x='300' y='118' text-anchor='middle'>RelativePositioned-</text><text x='300' y='130' text-anchor='middle'>Transition</text><text x='492' y='82' text-anchor='middle'>DecoratedBox-</text><text x='492' y='94' text-anchor='middle'>Transition</text><text x='492' y='114' text-anchor='middle'>DefaultTextStyle-</text><text x='492' y='126' text-anchor='middle'>Transition</text></g><text x='108' y='166' text-anchor='middle' font-size='7.6' fill='#2563eb'>controller をそのまま渡せる</text><text x='300' y='160' text-anchor='middle' font-size='7.6' fill='#4f46e5'>RelativeRectTween を</text><text x='300' y='171' text-anchor='middle' font-size='7.6' fill='#4f46e5'>animate して渡す</text><text x='492' y='150' text-anchor='middle' font-size='7.6' fill='#7c3aed'>Decoration/TextStyle-</text><text x='492' y='161' text-anchor='middle' font-size='7.6' fill='#7c3aed'>Tween を渡す</text></svg><figcaption>図1：animate したいプロパティの値域で専用 *Transition を選ぶ。double 以外は対応する Tween を噛ませる。</figcaption></figure>\n<h4>最上位の MatrixTransition と使い分け</h4>\n<p>上の個別 Transition の総元締めが <code>MatrixTransition</code> だ。<code>onTransform</code>（<code>Matrix4 Function(double)</code>）で animation の値から毎フレーム任意の <code>Matrix4</code> を返せる——公式いわく <code>ScaleTransition</code>／<code>RotationTransition</code> はこの特殊形に過ぎない。<code>alignment</code> で変換原点、<code>filterQuality</code> でビットマップ化品質を指定する。01/01 に手組みした <code>Transform</code>＋<code>Matrix4</code> を「controller 駆動の既製ウィジェット」へ載せ替えた形で、3D フリップなら次のように書ける。</p>\n<pre><code>MatrixTransition(\n  animation: _c,\n  onTransform: (v) =&gt; Matrix4.identity()\n    ..setEntry(3, 2, 0.001)   // 遠近\n    ..rotateY(v * math.pi),   // Y軸フリップ\n  child: card,\n)</code></pre>\n<h4>ひとことまとめ</h4>\n<p>使い分けは明快で、<strong>1プロパティは専用 *Transition・任意行列は MatrixTransition・複数プロパティまとめは AnimatedBuilder</strong>。まず組み込みを探し、double 以外の値域は対応 Tween を <code>animate(controller)</code> して渡す——これが公式カタログの読み方だ。</p>",
+      "sources": [
+        {
+          "title": "Animation and motion widgets（公式ウィジェットカタログ）",
+          "url": "https://docs.flutter.dev/ui/widgets/animation"
+        },
+        {
+          "title": "MatrixTransition class（公式 API）",
+          "url": "https://api.flutter.dev/flutter/widgets/MatrixTransition-class.html"
+        },
+        {
+          "title": "releases_macos.json（公式リリース manifest）",
+          "url": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json"
+        }
+      ],
+      "id": "2027-01-02-flutter"
+    },
+    {
+      "date": "2027-01-02",
+      "topic": "GitHub Trending",
+      "title": "1/2の話題リポジトリ — コンパイラをまるごとGPUへ(gpucc)・89KBの音声合成(lvdou-tts)・即応するPC操作エージェント(SkyCUA)",
+      "lede": "年始2日目に急上昇した3本は、コンパイラ・音声合成・エージェントとジャンルは別々だが、いずれも「常識の前提をずらす」新星。各リポジトリの『解決したい課題』と『提供する機能』を対で読む。",
+      "articleHtml": "<p>本日 GitHub で勢い（当日増加÷総スター）のあった注目3本は、<strong>コンパイラ・音声合成・PC操作エージェント</strong>と畑はばらばらだが、共通点は「<strong>常識の前提を一つずらした</strong>」こと——処理を丸ごと GPU へ、モデルを 89KB へ、エージェントを即応×熟考へ。言語も Cuda／Python と新規性が高い。各リポジトリを「<strong>解決したい課題</strong>」と「<strong>提供する機能</strong>」で読む。※スター・言語は GitHub Search API 実測、当日増加は公開日数からの平均の概算で、実験・研究段階ゆえ完成度・安定性は要検証。</p>\n<figure class='fig'><svg viewBox='0 0 600 196' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif'><rect x='0' y='0' width='600' height='196' fill='#f0fdf4' rx='10'/><text x='300' y='22' text-anchor='middle' font-size='13' font-weight='bold' fill='#166534'>今日の3本：解決したい課題 → 提供する機能</text><text x='20' y='44' font-size='8.6' font-weight='bold' fill='#15803d'>repo（言語・⭐）</text><text x='212' y='44' font-size='8.6' font-weight='bold' fill='#991b1b'>解決したい課題</text><text x='404' y='44' font-size='8.6' font-weight='bold' fill='#1e40af'>提供する機能</text><line x1='14' y1='50' x2='586' y2='50' stroke='#86efac'/><text x='20' y='72' font-size='8.2' font-weight='bold' fill='#0f172a'>gpucc</text><text x='20' y='84' font-size='7.2' fill='#64748b'>Cuda ⭐約1.2k</text><text x='212' y='70' font-size='7.4' fill='#334155'>CPU前提のコンパイル処理を</text><text x='212' y='81' font-size='7.4' fill='#334155'>GPUで回せないか</text><text x='404' y='70' font-size='7.4' fill='#334155'>前処理〜x86-64生成・ELF出力を</text><text x='404' y='81' font-size='7.4' fill='#334155'>全部CUDAで実装しGPU実行</text><line x1='14' y1='96' x2='586' y2='96' stroke='#dcfce7'/><text x='20' y='118' font-size='8.2' font-weight='bold' fill='#0f172a'>lvdou-tts</text><text x='20' y='130' font-size='7.2' fill='#64748b'>Python ⭐約458</text><text x='212' y='116' font-size='7.4' fill='#334155'>数百MB級のTTSは重く</text><text x='212' y='127' font-size='7.4' fill='#334155'>ブラウザ内オフラインに不向き</text><text x='404' y='116' font-size='7.4' fill='#334155'>89KBの中国語ニューラルTTSを</text><text x='404' y='127' font-size='7.4' fill='#334155'>拼音→24kHzでブラウザ合成</text><line x1='14' y1='142' x2='586' y2='142' stroke='#dcfce7'/><text x='20' y='164' font-size='8.2' font-weight='bold' fill='#0f172a'>SkyCUA</text><text x='20' y='176' font-size='7.2' fill='#64748b'>Python ⭐約967</text><text x='212' y='162' font-size='7.4' fill='#334155'>PC操作エージェントの</text><text x='212' y='173' font-size='7.4' fill='#334155'>反応速度と判断の両立</text><text x='404' y='162' font-size='7.4' fill='#334155'>即応しつつ必要時だけ熟考する</text><text x='404' y='173' font-size='7.4' fill='#334155'>リアルタイムCUA（論文/重み付)</text></svg><figcaption>図1：3本とも「重い・遅い・大きい」前提を一段ずらした構図。課題と機能を対で見ると新規性が際立つ。</figcaption></figure>\n<h4>kklemon/gpucc（Cuda・⭐約1.2k・MIT）</h4>\n<p><strong>解決したい課題</strong>：C のコンパイルは前処理・字句解析・構文解析・最適化・コード生成と、どの段も CPU で逐次に回すのが常識だった。これを並列計算機である GPU に載せられないか、という問いがこのプロジェクトの出発点だ。<strong>提供する機能</strong>：前処理から x86-64 コード生成・ELF 出力までコンパイルの全パイプラインを <strong>CUDA で実装し、まるごと NVIDIA GPU 上で実行</strong>する実験的な C99／GNU-C コンパイラ。ベンチマークや Linux カーネルのブート検証まで同梱する。12/25 公開から約8日で★約1.2k（平均約152★/日・fork約91）。「処理を GPU へ総移植する」という前例の少ない発想がコンパイラ／GPU 界隈で拡散した——ただし実験段階で実用性・対応範囲は要検証。</p>\n<h4>di404/lvdou-tts（Python／C++・⭐約458・MIT）</h4>\n<p><strong>解決したい課題</strong>：ニューラル音声合成モデルは数百MB級が当たり前で、ブラウザ内で完結させたりオフラインで動かしたりするには重すぎた。<strong>提供する機能</strong>：わずか <strong>89KB</strong> の中国語ニューラル TTS を<strong>ブラウザ内でオフライン実行</strong>し、拼音入力から 24kHz 音声を生成する。CLI と C++ 実装も同梱し、漢字認識エラー率（CER）や UTMOS／NISQA の評価値も公開している。12/31 公開から約2日で★約458（平均約229★/日＝本日屈指の増加率）。「小さく速い」方向に振り切った極小モデルという切り口が注目を集めた。中国語特化で品質・汎用性は要検証。</p>\n<h4>Accio-org/SkyCUA（Python・⭐約967・Apache-2.0）</h4>\n<p><strong>解決したい課題</strong>：画面を見て操作する computer-use エージェント（CUA）は、速く動かすと判断が雑になり、熟考させると反応が遅れる——<strong>反応速度と判断のバランス</strong>が実課題だった。<strong>提供する機能</strong>：画面を見て即座に操作しつつ、<strong>必要なときだけ熟考する「リアルタイム CUA」</strong>の研究実装。arXiv 論文・プロジェクトページ・Hugging Face 重みを伴う。12/30 公開から約3日で★約967（平均約322★/日＝本日最速級・fork約60）。DevForge 的には「1人開発×Claude Code×複数PJ＝エージェント運用効率」に直結し、各PJの自動化や tool-use ループを速い CUA で回す設計の比較・試験先になる。まず1PJの自動化で試すのが現実的（研究段階ゆえ実運用精度は要検証）。</p>\n<h4>まとめ — 自分が試すなら</h4>\n<p>自分の運用にすぐ効くのは <strong>SkyCUA</strong>。computer-use の自動化は既に日々回しているので、即応×熟考の切り替えが実際どれだけ速度と精度を両立するかを1PJで実測する価値がある。gpucc と lvdou-tts は実務投入より「前提をずらす設計」の読み物として面白い枠——特に lvdou-tts の89KBは、端末内オフライン推論をどこまで削れるかの好例として、将来の軽量モデル選定時に思い出したい。</p>",
+      "sources": [
+        {
+          "title": "kklemon/gpucc",
+          "url": "https://github.com/kklemon/gpucc"
+        },
+        {
+          "title": "di404/lvdou-tts",
+          "url": "https://github.com/di404/lvdou-tts"
+        },
+        {
+          "title": "Accio-org/SkyCUA",
+          "url": "https://github.com/Accio-org/SkyCUA"
+        }
+      ],
+      "id": "2027-01-02-github-trending"
+    },
     {
       "id": "2027-01-01-claude-code",
       "date": "2027-01-01",
